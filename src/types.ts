@@ -1,0 +1,126 @@
+export type StrandKey = 'physics' | 'biology' | 'chemistry' | 'earth' | 'space';
+export type LangMode = 'en' | 'both' | 'vi';
+export type ThemeMode = 'light' | 'dark';
+export type AppTab = 'home' | 'exam' | 'labs' | 'calendar' | 'parent';
+export type LabId = 'circuit' | 'lever' | 'eclipse';
+export type ScoringMode = 'vanda' | 'iksc';
+export type ExamMode = 'quick10' | 'full30';
+
+export interface GlossaryEntry {
+  vi: string;
+  ipa: string;
+  strand: string;
+  explain: string;
+  example: string;
+}
+
+export interface QuestionOption {
+  key: 'A' | 'B' | 'C' | 'D';
+  en: string;
+  vi: string;
+}
+
+export interface Question {
+  id: string;
+  skillNode: string;
+  strandKey: StrandKey;
+  strandLabel: string;
+  level: 'L1' | 'L2' | 'L3';
+  tags: string[];
+  labTarget?: LabId;
+  labBtnLabel?: string;
+  enHtml: string;
+  viText: string;
+  options: QuestionOption[];
+  correct: 'A' | 'B' | 'C' | 'D';
+  distractors: Record<'A' | 'B' | 'C' | 'D', string>;
+  vocabKeys: string[];
+  socratic: string[];
+  audit: string;
+  svg: string;
+}
+
+export interface StrandMeta {
+  key: StrandKey;
+  label: string;
+  en: string;
+  colorVar: string;
+}
+
+export interface ExpertProfile {
+  name: string;
+  title: string;
+  institution: string;
+  bio: string;
+  highlights: string[];
+}
+
+export interface SiteConfig {
+  brandName: string;
+  tagline: string;
+  parentPin: string;
+  bank: {
+    name: string;
+    code: string;
+    accountNumber: string;
+    accountNameAscii: string;
+    accountNameDisplay: string;
+  };
+  pricing: {
+    earlyBird: number;
+    listPrice: number;
+    bundleTwo: number;
+    earlyBirdDeadline: string;
+  };
+  contact: {
+    zaloPhone: string;
+    zaloGroupUrl: string;
+    email: string;
+  };
+  expert: ExpertProfile;
+}
+
+export interface ExamAttempt {
+  id: string;
+  createdAt: string;
+  examMode: ExamMode;
+  scoringMode: ScoringMode;
+  questionIds: string[];
+  answers: Record<string, 'A' | 'B' | 'C' | 'D'>;
+  correctCount: number;
+  wrongCount: number;
+  blankCount: number;
+  score: number;
+  maxScore: number;
+  durationSec: number;
+}
+
+export interface BugReport {
+  id: string;
+  questionId: string;
+  category: 'answer' | 'typo' | 'diagram' | 'other';
+  note: string;
+  createdAt: string;
+  starsEarned: number;
+}
+
+export interface PreSaleOrder {
+  orderCode: string;
+  parentName: string;
+  zaloPhone: string;
+  childGrade: string;
+  refCode: string;
+  amount: number;
+  memo: string;
+  createdAt: string;
+  status: 'pending_transfer' | 'notified_paid';
+}
+
+export interface LeadEntry {
+  id: string;
+  parentName: string;
+  zaloPhone: string;
+  childGrade: string;
+  source: string;
+  createdAt: string;
+}
