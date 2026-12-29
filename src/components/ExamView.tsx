@@ -2,7 +2,8 @@ import { useEffect, useMemo, useState } from 'react';
 import { AlertTriangle, Bookmark, CheckCircle2, FileDown, Flag, Pause, Play, RotateCcw, X } from 'lucide-react';
 import type { ExamAttempt, ExamMode, LabId, LangMode, Question, ScoringMode } from '../types';
 import { getQuestionsForMode, STRANDS } from '../data';
-import { getExamDraft, saveAttempt, saveBugReport, saveExamDraft } from '../lib/storage';
+import { canSubmitBugReport, getExamDraft, saveAttempt, saveBugReport, saveExamDraft } from '../lib/storage';
+import { gradeExam, SCORING_RULES } from '../domain/scoring';
 
 interface ExamViewProps {
   lang: LangMode;
@@ -11,23 +12,6 @@ interface ExamViewProps {
   onOpenReview: () => void;
   onAttemptSaved: () => void;
 }
-
-const SCORING_RULES: Record<ScoringMode, { name: string; right: number; blank: number; wrong: number; badge: string }> = {
-  vanda: {
-    name: 'Luật VANDA (Không trừ điểm sai)',
-    right: 4,
-    blank: 0,
-    wrong: 0,
-    badge: 'Đúng +4 · Bỏ trống 0 · Sai 0',
-  },
-  iksc: {
-    name: 'Luật Kangaroo IKSC (Trừ điểm sai)',
-    right: 3,
-    blank: 0,
-    wrong: -0.75,
-    badge: 'Đúng +3 · Bỏ trống 0 · Sai −0,75',
-  },
-};
 
 function renderStemWithGlossary(raw: string, onOpen: (t: string) => void) {
   const parts = raw.split(/(\[\[[^\]]+\]\])/g);
@@ -146,20 +130,7 @@ export function ExamView({ lang, onOpenGlossary, onOpenLab, onOpenReview, onAtte
   }
 
   function submitExam() {
-    const total = questions.length;
-    let correctCount = 0;
-    let wrongCount = 0;
-    let blankCount = 0;
-    questions.forEach((q) => {
-      const pick = answers[q.id];
-      if (!pick) blankCount++;
-      else if (pick === q.correct) correctCount++;
-      else wrongCount++;
-    });
-
-    const rawScore = correctCount * rule.right + wrongCount * rule.wrong + blankCount * rule.blank;
-    const score = Math.max(0, Math.round(rawScore * 100) / 100);
-    const maxScore = total * rule.right;
+    const graded = gradeExam(questions, answers, scoringMode);
     const fullTime = examMode === 'quick10' ? 15 * 60 : 60 * 60;
 
     const attempt: ExamAttempt = {
@@ -169,11 +140,11 @@ export function ExamView({ lang, onOpenGlossary, onOpenLab, onOpenReview, onAtte
       scoringMode,
       questionIds: questions.map((q) => q.id),
       answers: { ...answers },
-      correctCount,
-      wrongCount,
-      blankCount,
-      score,
-      maxScore,
+      correctCount: graded.correctCount,
+      wrongCount: graded.wrongCount,
+      blankCount: graded.blankCount,
+      score: graded.score,
+      maxScore: graded.maxScore,
       durationSec: Math.max(1, fullTime - timeLeft),
     };
     saveAttempt(attempt);
@@ -188,6 +159,13 @@ export function ExamView({ lang, onOpenGlossary, onOpenLab, onOpenReview, onAtte
   function handleBugSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!bugTarget || !bugNote.trim()) return;
+    const gate = canSubmitBugReport(bugTarget.id);
+    if (!gate.allowed) {
+      setBugToast(gate.reason || 'Bạn đã đạt giới hạn báo lỗi hôm nay.');
+      setBugTarget(null);
+      setTimeout(() => setBugToast(''), 4000);
+      return;
+    }
     const stars = bugCat === 'answer' ? 30 : bugCat === 'diagram' ? 20 : 10;
     saveBugReport({
       id: `bug-${Date.now()}`,
@@ -195,9 +173,9 @@ export function ExamView({ lang, onOpenGlossary, onOpenLab, onOpenReview, onAtte
       category: bugCat,
       note: bugNote.trim(),
       createdAt: new Date().toISOString(),
-      starsEarned: stars,
+      starsEarned: 0,
     });
-    setBugToast(`Cảm ơn Thám tử Khoa học! Đã ghi nhận báo lỗi (+${stars} ★ thưởng dự kiến).`);
+    setBugToast(`Cảm ơn Thám tử Khoa học! Đã ghi nhận báo lỗi (+${stars} ★ thưởng sau khi giáo viên duyệt).`);
     setBugTarget(null);
     setBugNote('');
     onAttemptSaved();

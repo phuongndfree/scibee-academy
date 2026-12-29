@@ -1,0 +1,66 @@
+# SciBee Academy — Progress Tracker & Verification Log
+
+> **Rule (Mandatory):** Every time a task is completed, update its checkbox `[x]`, record the exact **Verification Proof** (test suite / SQL count / HTTP status / screenshot), and link the commit or PR. Never mark a task `[x]` without running `npm run verify` (or the relevant cloud check).
+
+**Last Updated:** 2026-12-29 · **Live URL:** https://phuongndfree.github.io/scibee-academy/
+
+---
+
+## M0 — Foundation & Anti-Decay Armor (CI + Tests + Governance)
+| Status | ID | Deliverable | Verification Proof |
+| :---: | :--- | :--- | :--- |
+| [x] | `M0-1` | Install `zod` + `vitest`, add `typecheck` / `test` / `verify` scripts in `package.json` | `npm run verify` green |
+| [x] | `M0-2` | Generate Supabase TS types (`src/lib/database.generated.ts`) & type `src/lib/supabase.ts` | `tsc --noEmit` exits 0 |
+| [x] | `M0-3` | Extract pure domain layer (`src/domain/scoring.ts`, `physics.ts`, `schemas.ts`) with ZERO React/Supabase deps | `ExamView.tsx` & `LabsView.tsx` refactored; build green |
+| [x] | `M0-4` | Automated Vitest suite (`scoring.test.ts`, `physics.test.ts`, `content-integrity.test.ts`) | `vitest run` passes all tests (30 Qs, 5 strands, all `[[term]]` tags verified) |
+| [x] | `M0-5` | Harden "Thám tử báo lỗi" anti-spam (`stars_awarded: 0` until verified + daily cap 3/day & 1/Q/day) | `scoring.test.ts` covers rate-limit invariants |
+| [x] | `M0-6` | Versioned migration baseline (`supabase/migrations/001_init_atomic_skill_graph.sql`) | Matches deployed Supabase schema `gnknstycuylfxrxvuowj` |
+| [x] | `M0-7` | GitHub Actions CI Quality Gate (`.github/workflows/ci.yml`) + gate `deploy.yml` with tests | Triggered on GitHub `main` |
+| [x] | `M0-8` | Governance pack (`AGENTS.md`, `docs/PRD_AND_STRATEGY.md`, `docs/HANDOFF_ROADMAP.md`, `docs/ADR/`, `.env.example`) | Pushed to `phuongndfree/scibee-academy@main` |
+
+---
+
+## M1 — Nấc 0 Validation Live Web (30 Qs · 3 Labs · VPBank VietQR · Supabase)
+| Status | ID | Deliverable | Verification Proof |
+| :---: | :--- | :--- | :--- |
+| [x] | `M1-1` | Clean B2C Landing Page (0 shareholder/MRR leaks, 0 unsourced `90%` claim) | Live on GitHub Pages |
+| [x] | `M1-2` | 30 Grade 4–5 Science Qs (6/strand, inline SVG, 4 distractors, Socratic hints, audit source) + 49 glossary terms | Verified by `content-integrity.test.ts` & Supabase seed |
+| [x] | `M1-3` | Exam Engine: 10Q/30Q, VANDA (`+4/0/0`) & IKSC (`+3/0/-0.75`), 3-2-1 countdown, Deselect, Flag, auto-save draft, Radar vs 80% | Verified by `scoring.test.ts` |
+| [x] | `M1-4` | 3 Real-Physics Interactive Labs (Ohm's Law Circuit, Archimedes Lever, Eclipse & Moon Phases) | Verified by `physics.test.ts` |
+| [x] | `M1-5` | Real VPBank VietQR Checkout (`906288528 · Hộ kinh doanh sách APP ANBEE`), `?ref=` affiliate tracking | Inserts into `public.orders` |
+| [x] | `M1-6` | Supabase Cloud `gnknstycuylfxrxvuowj` (10 tables, RLS enabled on all, 0 security lints) | Verified via Security Advisor & live REST check |
+| [x] | `M1-7` | GitHub Pages Live Deployment (HTTP 200) | https://phuongndfree.github.io/scibee-academy/ |
+| [ ] | `M1-8` | Link Vercel project (`prj_8fGBjlaE8WGVwwZyCNdYjAj57dWl`) to GitHub for SePay/Casso webhook (`api/vietqr-webhook.ts`) | Pending user `Connect GitHub` in Vercel Dashboard |
+| [ ] | `M1-9` | Run 14-day real traffic validation sprint (Ads 2.5M VND, measure against Traffic Light rules) | Pending launch |
+
+---
+
+## M2 — Real Admin Portal (`/admin`) & Global Site Settings (Ticket `P0-1`)
+| Status | ID | Deliverable | Verification Proof |
+| :---: | :--- | :--- | :--- |
+| [ ] | `M2-1` | Migration `002_admin_and_settings.sql` (`site_settings` table, `is_admin()` helper, strict RLS policies) | Security Advisor 0 lints |
+| [ ] | `M2-2` | Supabase Auth login screen for `/admin` (Email/Password; roles `admin` / `teacher_qa`) | Unauthenticated requests blocked by RLS |
+| [ ] | `M2-3` | Traffic Light Nấc 0 Dashboard (live counts from `exam_attempts`, `leads`, `orders` using `evaluateTrafficLight()`) | Unit test + live query check |
+| [ ] | `M2-4` | Orders & Leads CRM (`pending_transfer` → `paid` → `activated` / `refunded`, filter by `ref_code`, CSV export) | Verified in staging/test account |
+| [ ] | `M2-5` | CMS Questions & Glossary CRUD + 2-layer QA (`draft` → `teacher_reviewed` → `approved`) + Zod validation | `npm run verify` green |
+| [ ] | `M2-6` | "Thám tử báo lỗi" Triage Inbox (`open` → `verified` awards stars / `rejected`) + Global `site_settings` editor | Updates reflect across devices |
+
+---
+
+## M3 — Wave 1–3 Content Scale (Ticket `P1-1`)
+| Status | ID | Deliverable | Verification Proof |
+| :---: | :--- | :--- | :--- |
+| [ ] | `M3-1` | Wave 1 (`15/02/2027`): 250 QA-approved Grade 4–5 Qs + Circuit Lab | All 250 Qs pass `QuestionSchema` |
+| [ ] | `M3-2` | Wave 2 (`01/03/2027`): +150 Qs (400 total) + Lever & Eclipse Labs | All 400 Qs pass `QuestionSchema` |
+| [ ] | `M3-3` | Wave 3 (`15/03/2027`): ~550 Qs total + 5 Hero Labs | Ready 4 weeks before VANDA `03/04/2027` |
+
+---
+
+## M4 — Phase 2 Retention & Monetization (Tickets `P1-2`, `P2-1`)
+| Status | ID | Deliverable | Verification Proof |
+| :---: | :--- | :--- | :--- |
+| [ ] | `M4-1` | Household Auth & Multi-Child Profiles (1 family account, PIN-protected parent corner) | RLS household isolation verified |
+| [ ] | `M4-2` | `ts-fsrs` Spaced Repetition for "Phòng thí nghiệm lỗi sai" (`003_fsrs_and_prereqs.sql`) | Pure domain tests in `src/domain/__tests__/` |
+| [ ] | `M4-3` | Prerequisite Skill Graph DAG SQL query ("Gợi ý kỹ năng bị hổng") — per `ADR-001` | SQL + domain test |
+| [ ] | `M4-4` | Embedded PhET Interactive Simulations catalog (CC-BY 4.0 attribution) — per `ADR-002` | Responsive embed QA |
+| [ ] | `M4-5` | Grounded Socratic AI Copilot via Supabase Edge Function (99k–199k/month) — per `ADR-003` | Schema-validated responses |

@@ -1,20 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { Pause, Play, RotateCcw } from 'lucide-react';
 import type { LabId } from '../types';
+import { MATERIALS, solveCircuit, solveEclipse, solveLever } from '../domain/physics';
 
 interface LabsViewProps {
   activeLab: LabId;
   onSelectLab: (lab: LabId) => void;
 }
-
-const R_BULB = 6;
-const MATERIALS: Record<string, { label: string; short: string; r: number; conductor: boolean }> = {
-  copper: { label: 'Dây đồng — Copper (0 Ω)', short: 'Đồng 0Ω', r: 0, conductor: true },
-  graphite: { label: 'Than chì — Graphite (3 Ω)', short: 'Than 3Ω', r: 3, conductor: true },
-  saltwater: { label: 'Nước muối — Salt water (6 Ω)', short: 'N.muối 6Ω', r: 6, conductor: true },
-  plastic: { label: 'Nhựa — Plastic (Cách điện)', short: 'Nhựa (∞)', r: Infinity, conductor: false },
-  wood: { label: 'Gỗ khô — Dry wood (Cách điện)', short: 'Gỗ (∞)', r: Infinity, conductor: false },
-};
 
 export function LabsView({ activeLab, onSelectLab }: LabsViewProps) {
   // Lab 1: Circuit
@@ -56,38 +48,16 @@ export function LabsView({ activeLab, onSelectLab }: LabsViewProps) {
     };
   }, [playing, activeLab]);
 
-  // Physics calculations for Circuit
-  const mat = MATERIALS[matKey];
-  let iTotal = 0;
-  let i1 = 0;
-  let i2 = 0;
-  let p1 = 0;
-  let p2 = 0;
-  let vBranch = 0;
-  if (switchOn && mat.conductor) {
-    if (cMode === 'series') {
-      if (b1Ok && b2Ok) {
-        const I = voltage / (mat.r + R_BULB * 2);
-        iTotal = I;
-        i1 = I;
-        i2 = I;
-        p1 = I * I * R_BULB;
-        p2 = p1;
-        vBranch = I * R_BULB;
-      }
-    } else {
-      const n = (b1Ok ? 1 : 0) + (b2Ok ? 1 : 0);
-      if (n > 0) {
-        const rPar = n === 2 ? R_BULB / 2 : R_BULB;
-        iTotal = voltage / (mat.r + rPar);
-        vBranch = iTotal * rPar;
-        i1 = b1Ok ? vBranch / R_BULB : 0;
-        i2 = b2Ok ? vBranch / R_BULB : 0;
-        p1 = i1 * i1 * R_BULB;
-        p2 = i2 * i2 * R_BULB;
-      }
-    }
-  }
+  // Physics calculations for Circuit (pure domain module)
+  const mat = MATERIALS[matKey] ?? MATERIALS.copper;
+  const { iTotal, i1, i2, p1, p2, vBranch } = solveCircuit({
+    mode: cMode,
+    voltage,
+    switchOn,
+    b1Ok,
+    b2Ok,
+    matKey,
+  });
 
   const speedFor = (c: number) => (c > 0.01 ? `${Math.max(0.28, Math.min(2.2, 1.2 / c)).toFixed(2)}s` : '0s');
   const matStroke = mat.conductor ? (mat.r === 0 ? 'var(--ok)' : 'var(--amber)') : 'var(--bad)';
@@ -132,23 +102,23 @@ export function LabsView({ activeLab, onSelectLab }: LabsViewProps) {
     );
   }
 
-  // Torque calculations for Lever
-  const tLeft = m1 * 10 * d1;
-  const tRight = m2 * 10 * d2;
-  const tDiff = tRight - tLeft;
-  const tiltDeg = Math.max(-16, Math.min(16, tDiff * 0.08));
-  const balanced = Math.abs(tDiff) < 0.01;
+  // Torque calculations for Lever (pure domain module)
+  const {
+    torqueLeft: tLeft,
+    torqueRight: tRight,
+    netTorque: tDiff,
+    tiltDeg,
+    balanced,
+  } = solveLever({ m1, d1, m2, d2 });
 
-  // Eclipse calculations
-  const normAngle = ((angle % 360) + 360) % 360;
-  const rad = (normAngle * Math.PI) / 180;
+  // Eclipse calculations (pure domain module)
+  const { normAngle, rad, illumination: illum, eclipseType } = solveEclipse(angle);
   const ex = 265;
   const ey = 140;
   const mx = ex + 96 * Math.cos(rad);
   const my = ey + 96 * Math.sin(rad);
-  const isSolar = Math.abs(normAngle - 180) <= 12;
-  const isLunar = normAngle <= 12 || normAngle >= 348;
-  const illum = (1 + Math.cos(rad)) / 2;
+  const isSolar = eclipseType === 'solar';
+  const isLunar = eclipseType === 'lunar';
   const litW = Math.max(0, illum * 76);
 
   return (

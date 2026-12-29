@@ -55,18 +55,44 @@ export function getBugReports(): BugReport[] {
   return readJson<BugReport[]>(KEYS.bugs, []);
 }
 
+export const MAX_BUG_REPORTS_PER_DAY = 3;
+
+export function canSubmitBugReport(
+  questionId: string,
+  existing: BugReport[] = getBugReports(),
+  now: Date = new Date()
+): { allowed: boolean; reason?: string } {
+  const today = now.toISOString().slice(0, 10);
+  const todaysReports = existing.filter((r) => r.createdAt.slice(0, 10) === today);
+  if (todaysReports.some((r) => r.questionId === questionId)) {
+    return {
+      allowed: false,
+      reason: 'Bạn đã báo lỗi câu hỏi này hôm nay rồi. Giáo viên sẽ kiểm tra sớm nhé!',
+    };
+  }
+  if (todaysReports.length >= MAX_BUG_REPORTS_PER_DAY) {
+    return {
+      allowed: false,
+      reason: `Hôm nay bạn đã gửi tối đa ${MAX_BUG_REPORTS_PER_DAY} báo lỗi. Quay lại vào ngày mai nhé!`,
+    };
+  }
+  return { allowed: true };
+}
+
 export function saveBugReport(report: BugReport): void {
   const list = getBugReports();
-  writeJson(KEYS.bugs, [report, ...list].slice(0, 50));
+  // Never award stars before Teacher/Admin QA marks the ticket verified
+  const safeReport: BugReport = { ...report, starsEarned: 0 };
+  writeJson(KEYS.bugs, [safeReport, ...list].slice(0, 50));
 
   if (supabase) {
     void supabase
       .from('bug_reports')
       .insert({
-        question_id: report.questionId,
-        category: report.category,
-        note: report.note,
-        stars_awarded: report.starsEarned,
+        question_id: safeReport.questionId,
+        category: safeReport.category,
+        note: safeReport.note,
+        stars_awarded: 0,
       })
       .then(({ error }) => {
         if (error) console.warn('[SciBee] Supabase bug_reports sync failed:', error.message);
