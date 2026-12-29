@@ -4,6 +4,7 @@ import type { SiteConfig } from '../types';
 import { ALL_QUESTIONS, GLOSSARY } from '../data';
 import { formatVnd, resetSiteConfig, saveSiteConfig } from '../config/site';
 import { getAttempts, getBugReports, getLeads, getOrders } from '../lib/storage';
+import { isSupabaseEnabled } from '../lib/supabase';
 
 interface ParentCornerViewProps {
   config: SiteConfig;
@@ -286,13 +287,24 @@ export function ParentCornerView({ config, refreshTick, onConfigChange, onOpenGl
       {subTab === 'settings' && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
           <form onSubmit={handleSaveConfig} className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-5 space-y-3 text-xs">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="inline-flex items-center gap-1.5 font-extrabold text-sm text-[var(--ink)]">
                 <Settings size={15} /> Chỉnh sửa Zalo &amp; Hồ sơ Chuyên gia
               </span>
-              <button type="button" onClick={handleResetConfig} className="inline-flex items-center gap-1 text-[var(--muted)] hover:text-[var(--ink)] cursor-pointer">
-                <RotateCcw size={12} /> Mặc định
-              </button>
+              <div className="flex items-center gap-2">
+                <span
+                  className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold border ${
+                    isSupabaseEnabled
+                      ? 'border-[var(--ok)] bg-[var(--ok-soft)] text-[var(--ok)]'
+                      : 'border-[var(--border)] bg-[var(--bg)] text-[var(--muted)]'
+                  }`}
+                >
+                  {isSupabaseEnabled ? '● Supabase Cloud đã kết nối' : '○ Chế độ cục bộ'}
+                </span>
+                <button type="button" onClick={handleResetConfig} className="inline-flex items-center gap-1 text-[var(--muted)] hover:text-[var(--ink)] cursor-pointer">
+                  <RotateCcw size={12} /> Mặc định
+                </button>
+              </div>
             </div>
             <label className="block font-bold">
               Tên thương hiệu

@@ -1,4 +1,5 @@
 import type { BugReport, ExamAttempt, LeadEntry, PreSaleOrder } from '../types';
+import { supabase } from './supabase';
 
 const KEYS = {
   attempts: 'scibee_attempts_v1',
@@ -32,6 +33,22 @@ export function getAttempts(): ExamAttempt[] {
 export function saveAttempt(attempt: ExamAttempt): void {
   const list = getAttempts();
   writeJson(KEYS.attempts, [attempt, ...list].slice(0, 30));
+
+  if (supabase) {
+    void supabase
+      .from('exam_attempts')
+      .insert({
+        exam_mode: attempt.examMode,
+        scoring_mode: attempt.scoringMode,
+        answers_json: attempt.answers,
+        score: attempt.score,
+        max_score: attempt.maxScore,
+        duration_sec: attempt.durationSec,
+      })
+      .then(({ error }) => {
+        if (error) console.warn('[SciBee] Supabase exam_attempts sync failed:', error.message);
+      });
+  }
 }
 
 export function getBugReports(): BugReport[] {
@@ -41,6 +58,20 @@ export function getBugReports(): BugReport[] {
 export function saveBugReport(report: BugReport): void {
   const list = getBugReports();
   writeJson(KEYS.bugs, [report, ...list].slice(0, 50));
+
+  if (supabase) {
+    void supabase
+      .from('bug_reports')
+      .insert({
+        question_id: report.questionId,
+        category: report.category,
+        note: report.note,
+        stars_awarded: report.starsEarned,
+      })
+      .then(({ error }) => {
+        if (error) console.warn('[SciBee] Supabase bug_reports sync failed:', error.message);
+      });
+  }
 }
 
 export function getOrders(): PreSaleOrder[] {
@@ -50,6 +81,23 @@ export function getOrders(): PreSaleOrder[] {
 export function saveOrder(order: PreSaleOrder): void {
   const list = getOrders();
   writeJson(KEYS.orders, [order, ...list]);
+
+  if (supabase) {
+    void supabase
+      .from('orders')
+      .insert({
+        order_code: order.orderCode,
+        parent_name: order.parentName,
+        zalo_phone: order.zaloPhone,
+        child_grade: order.childGrade,
+        amount: order.amount,
+        ref_code: order.refCode || null,
+        status: 'pending_transfer',
+      })
+      .then(({ error }) => {
+        if (error) console.warn('[SciBee] Supabase orders sync failed:', error.message);
+      });
+  }
 }
 
 export function updateOrderStatus(orderCode: string, status: PreSaleOrder['status']): void {
@@ -64,6 +112,21 @@ export function getLeads(): LeadEntry[] {
 export function saveLead(lead: LeadEntry): void {
   const list = getLeads();
   writeJson(KEYS.leads, [lead, ...list]);
+
+  if (supabase) {
+    void supabase
+      .from('leads')
+      .insert({
+        parent_name: lead.parentName,
+        zalo_phone: lead.zaloPhone,
+        child_grade: lead.childGrade,
+        source: lead.source,
+        ref_code: getRefCodeFromUrl() || null,
+      })
+      .then(({ error }) => {
+        if (error) console.warn('[SciBee] Supabase leads sync failed:', error.message);
+      });
+  }
 }
 
 export interface ExamDraft {

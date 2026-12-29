@@ -1,6 +1,6 @@
 -- =====================================================================
--- SciBee Academy — Atomic Skill Graph Database Schema (Supabase Postgres)
--- Scales cleanly from Wave 1 (550 Qs, G4–5) to Full K–12 (17,000+ Qs)
+-- SciBee Academy — Hardened Atomic Skill Graph Schema (Supabase Postgres)
+-- Scales from Wave 1 (550 Qs, G4–5) to Full K–12 (17,000+ Qs)
 -- =====================================================================
 
 create extension if not exists "pgcrypto";
@@ -30,7 +30,7 @@ create table if not exists public.students (
 
 -- 3. Atomic Skill Nodes (K–12 x 5 Strands)
 create table if not exists public.skill_nodes (
-  id text primary key, -- e.g. 'PHY-ELEC-04'
+  id text primary key,
   grade smallint not null check (grade between 1 and 12),
   strand text not null check (strand in ('physics', 'biology', 'chemistry', 'earth', 'space')),
   title_en text not null,
@@ -59,7 +59,7 @@ create table if not exists public.questions (
   grade smallint not null check (grade between 1 and 12),
   strand text not null check (strand in ('physics', 'biology', 'chemistry', 'earth', 'space')),
   level text not null check (level in ('L1', 'L2', 'L3')),
-  curriculum_tags text[] not null default '{}', -- e.g. {'VANDA','IKSC','CAMBRIDGE_P4','GDPT2018'}
+  curriculum_tags text[] not null default '{}',
   lane text not null default 'human_ai' check (lane in ('code_param', 'human_ai')),
   stem_en text not null,
   stem_vi text not null,
@@ -129,7 +129,7 @@ create table if not exists public.leads (
 -- 10. Orders (VietQR Auto-Activation via SePay / Casso Webhook)
 create table if not exists public.orders (
   id uuid primary key default gen_random_uuid(),
-  order_code text unique not null, -- e.g. 'SCIBEE 885281'
+  order_code text unique not null,
   household_id uuid references public.profiles(id) on delete set null,
   parent_name text not null,
   zalo_phone text not null,
@@ -144,13 +144,169 @@ create table if not exists public.orders (
   created_at timestamptz not null default now()
 );
 
--- Basic Row Level Security (enable before production)
+-- Indexes on hot query paths
+create index if not exists idx_questions_filter on public.questions (strand, grade, qa_status);
+create index if not exists idx_questions_skill on public.questions (skill_node_id);
+create index if not exists idx_orders_code on public.orders (order_code);
+create index if not exists idx_orders_status_created on public.orders (status, created_at desc);
+create index if not exists idx_exam_attempts_created on public.exam_attempts (created_at desc);
+create index if not exists idx_students_household on public.students (household_id);
+create index if not exists idx_wrong_items_student on public.wrong_items (student_id, status, next_review_at);
+create index if not exists idx_bug_reports_question on public.bug_reports (question_id);
+
+-- Explicit schema & table grants for Data API (paired with RLS below)
+grant usage on schema public to anon, authenticated;
+grant select on public.skill_nodes, public.glossary_terms, public.questions to anon, authenticated;
+grant insert on public.leads, public.orders, public.exam_attempts, public.bug_reports to anon, authenticated;
+grant select, insert, update on public.profiles, public.students, public.wrong_items to authenticated;
+grant delete on public.wrong_items to authenticated;
+
+-- Enable Row Level Security on EVERY table in public
+alter table public.profiles enable row level security;
+alter table public.students enable row level security;
+alter table public.skill_nodes enable row level security;
+alter table public.glossary_terms enable row level security;
 alter table public.questions enable row level security;
-create policy "Public can read approved questions"
+alter table public.exam_attempts enable row level security;
+alter table public.wrong_items enable row level security;
+alter table public.bug_reports enable row level security;
+alter table public.leads enable row level security;
+alter table public.orders enable row level security;
+
+-- Public read-only catalog policies
+drop policy if exists "Public read skill nodes" on public.skill_nodes;
+create policy "Public read skill nodes"
+  on public.skill_nodes for select
+  to anon, authenticated
+  using (true);
+
+drop policy if exists "Public read glossary terms" on public.glossary_terms;
+create policy "Public read glossary terms"
+  on public.glossary_terms for select
+  to anon, authenticated
+  using (true);
+
+drop policy if exists "Public read approved questions" on public.questions;
+create policy "Public read approved questions"
   on public.questions for select
+  to anon, authenticated
   using (qa_status = 'approved');
 
-alter table public.leads enable row level security;
-create policy "Anyone can submit a lead"
+-- Anonymous-friendly write-only submission policies (NO public SELECT on PII!)
+drop policy if exists "Submit lead" on public.leads;
+create policy "Submit lead"
   on public.leads for insert
-  with check (true);
+  to anon, authenticated
+  with check (length(trim(zalo_phone)) >= 8);
+
+drop policy if exists "Submit presale order" on public.orders;
+create policy "Submit presale order"
+  on public.orders for insert
+  to anon, authenticated
+  with check (length(trim(order_code)) >= 4 and amount > 0);
+
+drop policy if exists "Submit exam attempt" on public.exam_attempts;
+create policy "Submit exam attempt"
+  on public.exam_attempts for insert
+  to anon, authenticated
+  with check (max_score > 0);
+
+drop policy if exists "Submit bug report" on public.bug_reports;
+create policy "Submit bug report"
+  on public.bug_reports for insert
+  to anon, authenticated
+  with check (length(trim(note)) >= 3);
+
+-- Authenticated household ownership policies
+drop policy if exists "Read own profile" on public.profiles;
+create policy "Read own profile"
+  on public.profiles for select
+  to authenticated
+  using ((select auth.uid()) = id);
+
+drop policy if exists "Insert own profile" on public.profiles;
+create policy "Insert own profile"
+  on public.profiles for insert
+  to authenticated
+  with check ((select auth.uid()) = id);
+
+drop policy if exists "Update own profile" on public.profiles;
+create policy "Update own profile"
+  on public.profiles for update
+  to authenticated
+  using ((select auth.uid()) = id)
+  with check ((select auth.uid()) = id);
+
+drop policy if exists "Read own students" on public.students;
+create policy "Read own students"
+  on public.students for select
+  to authenticated
+  using ((select auth.uid()) = household_id);
+
+drop policy if exists "Insert own students" on public.students;
+create policy "Insert own students"
+  on public.students for insert
+  to authenticated
+  with check ((select auth.uid()) = household_id);
+
+drop policy if exists "Update own students" on public.students;
+create policy "Update own students"
+  on public.students for update
+  to authenticated
+  using ((select auth.uid()) = household_id)
+  with check ((select auth.uid()) = household_id);
+
+drop policy if exists "Read own wrong items" on public.wrong_items;
+create policy "Read own wrong items"
+  on public.wrong_items for select
+  to authenticated
+  using (
+    exists (
+      select 1 from public.students s
+      where s.id = wrong_items.student_id
+        and s.household_id = (select auth.uid())
+    )
+  );
+
+drop policy if exists "Insert own wrong items" on public.wrong_items;
+create policy "Insert own wrong items"
+  on public.wrong_items for insert
+  to authenticated
+  with check (
+    exists (
+      select 1 from public.students s
+      where s.id = wrong_items.student_id
+        and s.household_id = (select auth.uid())
+    )
+  );
+
+drop policy if exists "Update own wrong items" on public.wrong_items;
+create policy "Update own wrong items"
+  on public.wrong_items for update
+  to authenticated
+  using (
+    exists (
+      select 1 from public.students s
+      where s.id = wrong_items.student_id
+        and s.household_id = (select auth.uid())
+    )
+  )
+  with check (
+    exists (
+      select 1 from public.students s
+      where s.id = wrong_items.student_id
+        and s.household_id = (select auth.uid())
+    )
+  );
+
+drop policy if exists "Delete own wrong items" on public.wrong_items;
+create policy "Delete own wrong items"
+  on public.wrong_items for delete
+  to authenticated
+  using (
+    exists (
+      select 1 from public.students s
+      where s.id = wrong_items.student_id
+        and s.household_id = (select auth.uid())
+    )
+  );
