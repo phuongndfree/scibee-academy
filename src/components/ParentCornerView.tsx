@@ -285,7 +285,22 @@ export function ParentCornerView({ config, refreshTick, onConfigChange, onOpenGl
 
       {/* SUBTAB 3: ADMIN LITE CONFIG & ORDERS */}
       {subTab === 'settings' && (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div className="space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--primary)]/40 bg-[var(--primary-soft)] p-4 text-xs">
+            <div>
+              <div className="font-extrabold text-[var(--primary)]">⚙ Cổng Quản trị Cloud thật (`#admin`)</div>
+              <p className="text-[var(--ink-soft)] mt-0.5">
+                Cấu hình dưới đây chỉ lưu cục bộ trên trình duyệt này. Để quản lý Đơn hàng/Lead thật, CMS 2 lớp QA, Báo lỗi và cập nhật Zalo/Chuyên gia cho <strong>mọi phụ huynh</strong>, hãy đăng nhập Cổng Quản trị Supabase.
+              </p>
+            </div>
+            <a
+              href="#admin"
+              className="shrink-0 rounded-xl bg-[var(--primary)] px-4 py-2 font-extrabold text-white hover:opacity-95"
+            >
+              Mở Cổng Quản trị →
+            </a>
+          </div>
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
           <form onSubmit={handleSaveConfig} className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-5 space-y-3 text-xs">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="inline-flex items-center gap-1.5 font-extrabold text-sm text-[var(--ink)]">
@@ -375,6 +390,7 @@ export function ParentCornerView({ config, refreshTick, onConfigChange, onOpenGl
                 ))
               )}
             </div>
+          </div>
           </div>
         </div>
       )}

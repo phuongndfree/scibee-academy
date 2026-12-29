@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import type { AppTab, LabId, LangMode, SiteConfig, ThemeMode } from './types';
 import { getSiteConfig } from './config/site';
 import { getAttempts } from './lib/storage';
+import { fetchPublicSiteSettings } from './lib/adminService';
 import { ALL_QUESTIONS } from './data';
 import { Header } from './components/Header';
 import { HomeView } from './components/HomeView';
@@ -11,10 +12,12 @@ import { CalendarView } from './components/CalendarView';
 import { ParentCornerView } from './components/ParentCornerView';
 import { GlossaryModal } from './components/GlossaryModal';
 import { VietQrModal } from './components/VietQrModal';
+import { AdminPortal } from './features/admin/AdminPortal';
 
 export function App() {
   const [config, setConfig] = useState<SiteConfig>(() => getSiteConfig());
   const [tab, setTab] = useState<AppTab>('home');
+  const [isAdminRoute, setIsAdminRoute] = useState(() => window.location.hash === '#admin');
   const [lang, setLang] = useState<LangMode>('en');
   const [theme, setTheme] = useState<ThemeMode>('light');
   const [activeLab, setActiveLab] = useState<LabId>('circuit');
@@ -26,6 +29,22 @@ export function App() {
     document.documentElement.setAttribute('data-theme', theme);
   }, [theme]);
 
+  // Sync global site settings from Supabase Postgres (overrides local defaults for all users)
+  useEffect(() => {
+    void fetchPublicSiteSettings().then((remote) => {
+      if (remote) {
+        setConfig((prev) => ({ ...remote, parentPin: prev.parentPin }));
+      }
+    });
+  }, []);
+
+  // Hash-based #admin routing (reload-safe on GitHub Pages)
+  useEffect(() => {
+    const onHash = () => setIsAdminRoute(window.location.hash === '#admin');
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
+  }, []);
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
@@ -36,6 +55,19 @@ export function App() {
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, []);
+
+  if (isAdminRoute) {
+    return (
+      <AdminPortal
+        config={config}
+        onExit={() => {
+          window.location.hash = '';
+          setIsAdminRoute(false);
+        }}
+        onGlobalConfigUpdated={(next) => setConfig(next)}
+      />
+    );
+  }
 
   const latest = getAttempts()[0];
   const wrongCount = latest
@@ -97,8 +129,16 @@ export function App() {
           <div>
             <strong>{config.brandName}</strong> · Đơn vị thụ hưởng: <strong>{config.bank.accountNameDisplay}</strong> ({config.bank.name} · {config.bank.accountNumber})
           </div>
-          <div>
-            {config.contact.zaloPhone ? `Zalo hỗ trợ: ${config.contact.zaloPhone}` : 'Số Zalo hỗ trợ đang cập nhật'} · Bản Nấc 0 (VANDA &amp; IKSC 2027)
+          <div className="flex flex-wrap items-center gap-3">
+            <span>
+              {config.contact.zaloPhone ? `Zalo hỗ trợ: ${config.contact.zaloPhone}` : 'Số Zalo hỗ trợ đang cập nhật'} · Bản Nấc 0 (VANDA &amp; IKSC 2027)
+            </span>
+            <a
+              href="#admin"
+              className="font-bold text-[var(--muted)] hover:text-[var(--primary)] underline decoration-dotted"
+            >
+              ⚙ Quản trị
+            </a>
           </div>
         </div>
       </footer>

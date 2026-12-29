@@ -35,15 +35,15 @@
 
 ---
 
-## M2 — Real Admin Portal (`/admin`) & Global Site Settings (Ticket `P0-1`)
+## M2 — Real Admin Portal (`#admin`) & Global Site Settings (Ticket `P0-1`)
 | Status | ID | Deliverable | Verification Proof |
 | :---: | :--- | :--- | :--- |
-| [ ] | `M2-1` | Migration `002_admin_and_settings.sql` (`site_settings` table, `is_admin()` helper, strict RLS policies) | Security Advisor 0 lints |
-| [ ] | `M2-2` | Supabase Auth login screen for `/admin` (Email/Password; roles `admin` / `teacher_qa`) | Unauthenticated requests blocked by RLS |
-| [ ] | `M2-3` | Traffic Light Nấc 0 Dashboard (live counts from `exam_attempts`, `leads`, `orders` using `evaluateTrafficLight()`) | Unit test + live query check |
-| [ ] | `M2-4` | Orders & Leads CRM (`pending_transfer` → `paid` → `activated` / `refunded`, filter by `ref_code`, CSV export) | Verified in staging/test account |
-| [ ] | `M2-5` | CMS Questions & Glossary CRUD + 2-layer QA (`draft` → `teacher_reviewed` → `approved`) + Zod validation | `npm run verify` green |
-| [ ] | `M2-6` | "Thám tử báo lỗi" Triage Inbox (`open` → `verified` awards stars / `rejected`) + Global `site_settings` editor | Updates reflect across devices |
+| [x] | `M2-1` | Migration `002_admin_and_settings.sql` (`site_settings` table, `private.staff_allowlist`, `private.is_admin()` / `is_staff()`, strict RLS policies, zero-DROP idempotent) | Applied on `gnknstycuylfxrxvuowj`; Security Advisor `lints: []` |
+| [x] | `M2-2` | Supabase Auth login screen for `#admin` (pre-filled `phuongndfree@gmail.com`; Login / First-time signup / Magic Link; roles `admin` / `teacher_qa`) | `src/features/admin/AdminPortal.tsx` + `bootstrap_my_staff_profile()` |
+| [x] | `M2-3` | Traffic Light Nấc 0 Dashboard (live counts from `exam_attempts`, `leads`, `orders` using `computeAdminMetrics()` & affiliate rollup) | `src/domain/__tests__/admin.test.ts` green |
+| [x] | `M2-4` | Orders & Leads CRM (`pending_transfer` → `paid` → `activated` / `refunded`, filter by `ref_code`, Vietnamese Excel CSV export) | `toCsv()` & `summarizeAffiliateOrders()` tested in `admin.test.ts` |
+| [x] | `M2-5` | CMS Questions & Glossary CRUD + 2-layer QA (`draft` → `teacher_reviewed` → `approved`) + Zod bulk JSON import | Enforced both in `canTransitionQaStatus()` and Postgres RLS |
+| [x] | `M2-6` | "Thám tử báo lỗi" Triage Inbox (`open` → `verified` awards stars / `rejected`) + Global `site_settings` editor | Anon REST `GET /site_settings` returns 1 row; `orders`/`leads` return `[]` |
 
 ---
 

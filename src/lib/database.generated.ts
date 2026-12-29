@@ -359,6 +359,57 @@ export type Database = {
           },
         ]
       }
+      site_settings: {
+        Row: {
+          bank_json: NonNullable<Json>
+          brand_name: string
+          contact_email: string
+          expert_json: NonNullable<Json>
+          id: string
+          pricing_json: NonNullable<Json>
+          tagline: string
+          updated_at: string
+          updated_by: string | null
+          zalo_group_url: string
+          zalo_phone: string
+        }
+        ComputedFields: never
+        Insert: {
+          bank_json: NonNullable<Json>
+          brand_name: string
+          contact_email?: string
+          expert_json: NonNullable<Json>
+          id?: string
+          pricing_json: NonNullable<Json>
+          tagline: string
+          updated_at?: string
+          updated_by?: string | null
+          zalo_group_url?: string
+          zalo_phone?: string
+        }
+        Update: {
+          bank_json?: NonNullable<Json>
+          brand_name?: string
+          contact_email?: string
+          expert_json?: NonNullable<Json>
+          id?: string
+          pricing_json?: NonNullable<Json>
+          tagline?: string
+          updated_at?: string
+          updated_by?: string | null
+          zalo_group_url?: string
+          zalo_phone?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "site_settings_updated_by_fkey"
+            columns: ["updated_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       skill_nodes: {
         Row: {
           created_at: string
@@ -489,7 +540,11 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      bootstrap_my_staff_profile: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
+      get_my_staff_role: { Args: Record<PropertyKey, never>; Returns: string }
     }
     Enums: {
       [_ in never]: never
