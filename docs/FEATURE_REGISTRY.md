@@ -32,7 +32,8 @@
 | **`F-06`** | **Tuân thủ dữ liệu cá nhân NĐ 13/2023:** `PrivacyModal`, `ConsentFields` (tích đồng ý + honeypot chống bot), gắn vào Home & VietQR | **Agent của Châu** *(tác giả gốc `chaund-N0`)* + **Agent của Phương** *(tích hợp `main`)* | `27cf413` | E2E Test 7 `PASS` |
 | **`F-07`** | **Bộ nhập/xuất CSV tiếng Việt (`questionsCsv.ts`):** tự nhận diện `,`/`;`/`\t`, mẫu câu hỏi & từ điển, gắn vào CMS `#admin` | **Agent của Châu** *(tác giả gốc `chaund-N0`)* + **Agent của Phương** *(tích hợp `main`)* | `27cf413` | `questions-csv.test.ts` `4/4`, ESLint `0` |
 | **`F-10`** | **Live SePay VietQR Webhook (`vietqr-webhook`):** Supabase Edge Function `ACTIVE` + guard tiền vào/tài khoản `906288528`/chống trùng + `vercel.json` + guide `docs/SEPAY_WEBHOOK_SETUP.md` | **Agent của Phương** | `feat/F-10` → `main` | `GET` `200` (`supabaseConfigured: true`), `POST` unauth `503`, `webhook.test.ts` `7/7` |
-| **`F-14`** | **Exam Hubs chuẩn `Trang tính2` (`#exams` / `#exams/<slug>`):** 8 kỳ thi (đủ 5 khối: Tổng quan thể lệ, Lịch thi, Đề thi thử miễn phí, Gói lẻ/Combo, Sách/App gợi ý APP ANBEE) + Skill bàn giao `.agents/skills/exam-hub-cleanroom/SKILL.md` (Zero-PDF Clean-room) | **Agent của Phương** | `main` (`F-14`) | `exams.test.ts` `7/7`, Vitest `8/8` (`53/53`), E2E `8/8` (`13.2s`), main chunk `408.45 kB`, `0` PDFs in `src/` |
+| **`F-14`** | **Exam Hubs chuẩn `Trang tính2` (`#exams` / `#exams/<slug>`):** 8 kỳ thi (đủ 5 khối: Tổng quan thể lệ, Lịch thi, Đề thi thử miễn phí, Gói lẻ/Combo, Sách/App gợi ý APP ANBEE) + Skill bàn giao `.agents/skills/exam-hub-cleanroom/SKILL.md` (Zero-PDF Clean-room) | **Agent của Phương** | `9d556e0c` (`main`) | `exams.test.ts` `7/7`, Vitest `8/8` (`53/53`), E2E `8/8` (`13.2s`), main chunk `408.45 kB`, `0` PDFs in `src/` |
+| **`F-11-Pilot`** | **Khuôn mẫu Clean-Room Khối 4–5 (HKISO + IKSC) + Khóa Sinh học 4 bước + CI `content-staging/`:** `20` câu hỏi 5 trụ cột + `32` thuật ngữ CSV chuẩn `F-07`, `contentStaging.ts`, khóa *Quang hợp & Thoát hơi nước* kèm Lab tương tác thật, `content-staging.test.ts` tự chặn `.pdf`/Drive/watermark/`L3` ở Khối 1–3 | **Agent của Phương** | `main` (`F-11-Pilot`) | `eslint` `0`, `tsc` `0`, Vitest `9/9` (`62/62`), E2E `9/9` (`18.7s`), main chunk `408.45 kB` |
 
 ---
 
@@ -42,6 +43,6 @@
 | :---: | :---: | :--- | :---: | :--- | :---: |
 | **`F-08`** | `INT-1` | Migration cầu nối `003_learning_and_entitlements.sql` + Docker Local DB + 69 test RLS | `[ ] Chờ đăng ký` | Đề xuất: **Agent của Châu** | `002` |
 | **`F-09`** | `INT-3` | Tài khoản Gia đình nhiều con (giữ email thật cho nhân sự) + Quản lý Gói học/Cấp quyền + Docker VPS | `[ ] Chờ đăng ký` | Đề xuất: **Agent của Châu** | `F-08` |
-| **`F-11`** | `P1-1` | Dây chuyền 2 làn sinh 250 → 550 câu Khối 4–5 (khung Usborne + Drive PIMSO) + QA | `[ ] Chờ đăng ký` | Đề xuất: **Hợp tác Phương + Châu** | `F-07` |
+| **`F-11`** | `P1-1` | Nhân bản khuôn `F-11-Pilot` sang **Khối 2–3** (`g2-3_hkiso_iksc.csv`) & **Khối 6–7** (`g6-7_hkiso_imso.csv`) + mở rộng 250 → 550 câu Khối 4–5 | `[ ] Chờ đăng ký` | Đề xuất: **Agent của Châu** (Khối 2–3, 6–7) | `F-11-Pilot` |
 | **`F-12`** | `P1-2` | Thuật toán `ts-fsrs` cho Phòng thí nghiệm lỗi sai + SQL DAG `prerequisite_ids` (`ADR-001`) | `[ ] Chờ đăng ký` | Đề xuất: **Agent của Phương** | `F-08` |
 | **`F-13`** | `P2-1` | Nhúng PhET Interactive Simulations (`ADR-002`) + Edge Function Socratic AI (`ADR-003`) | `[ ] Chờ đăng ký` | Đề xuất: **Agent của Phương** | `F-08` |

@@ -1,0 +1,276 @@
+{
+  "title_vi": "Quang hợp & Thoát hơi nước",
+  "title_en": "Photosynthesis & Transpiration",
+  "strand": "Sinh học",
+  "grades": "Lớp 4–5",
+  "summary": "Hiểu sâu cách lá cây tạo đường glucose, thải O₂ và thoát hơi nước qua khí khổng. Có Lab mô phỏng trực tiếp yếu tố giới hạn (ánh sáng, CO₂, nước, khí khổng).",
+  "access": "free",
+  "lab": "photosynthesis",
+  "position": 2,
+  "terms": [
+    {
+      "term_id": "t_photosynthesis",
+      "term_en": "photosynthesis",
+      "ipa": "/ˌfoʊtoʊˈsɪnθəsɪs/",
+      "term_vi": "quang hợp",
+      "def_vi_simple": "Quá trình cây xanh dùng ánh sáng mặt trời để tạo thức ăn (đường glucose) từ CO₂ và nước.",
+      "example_en": "Green leaves carry out photosynthesis in sunlight."
+    },
+    {
+      "term_id": "t_chlorophyll",
+      "term_en": "chlorophyll",
+      "ipa": "/ˈklɔːrəfɪl/",
+      "term_vi": "diệp lục",
+      "def_vi_simple": "Sắc tố xanh trong lá giúp hấp thụ năng lượng ánh sáng mặt trời.",
+      "example_en": "Chlorophyll traps sunlight inside the leaf."
+    },
+    {
+      "term_id": "t_stomata",
+      "term_en": "stomata",
+      "ipa": "/ˈstoʊmətə/",
+      "term_vi": "khí khổng",
+      "def_vi_simple": "Những lỗ nhỏ li ti trên bề mặt lá giúp trao đổi khí và thoát hơi nước.",
+      "example_en": "Carbon dioxide enters the leaf through stomata."
+    },
+    {
+      "term_id": "t_guard_cells",
+      "term_en": "guard cells",
+      "ipa": "/ɡɑːrd sɛlz/",
+      "term_vi": "tế bào bảo vệ",
+      "def_vi_simple": "Hai tế bào bao quanh khí khổng giúp điều khiển việc mở hoặc đóng lỗ khí.",
+      "example_en": "Guard cells close stomata when water is scarce."
+    },
+    {
+      "term_id": "t_transpiration",
+      "term_en": "transpiration",
+      "ipa": "/ˌtrænspəˈreɪʃən/",
+      "term_vi": "sự thoát hơi nước",
+      "def_vi_simple": "Quá trình hơi nước thoát ra khỏi lá cây qua khí khổng vào không khí.",
+      "example_en": "Transpiration helps pull water up from the roots."
+    },
+    {
+      "term_id": "t_glucose",
+      "term_en": "glucose",
+      "ipa": "/ˈɡluːkoʊs/",
+      "term_vi": "đường glucose",
+      "def_vi_simple": "Loại đường do lá tạo ra khi quang hợp để nuôi sống cây.",
+      "example_en": "Plants make glucose as their food."
+    },
+    {
+      "term_id": "t_co2",
+      "term_en": "carbon dioxide",
+      "ipa": "/ˈkɑːrbən daɪˈɒksaɪd/",
+      "term_vi": "khí cacbonic (CO₂)",
+      "def_vi_simple": "Khí trong không khí mà cây lấy vào qua khí khổng để quang hợp.",
+      "example_en": "Leaves absorb carbon dioxide during the day."
+    },
+    {
+      "term_id": "t_oxygen",
+      "term_en": "oxygen",
+      "ipa": "/ˈɒksɪdʒən/",
+      "term_vi": "khí oxy (O₂)",
+      "def_vi_simple": "Khí do cây thải ra trong quá trình quang hợp.",
+      "example_en": "Plants release oxygen into the air."
+    },
+    {
+      "term_id": "t_xylem",
+      "term_en": "xylem",
+      "ipa": "/ˈzaɪləm/",
+      "term_vi": "mạch gỗ",
+      "def_vi_simple": "Hệ thống ống nhỏ dẫn nước và muối khoáng từ rễ lên lá.",
+      "example_en": "Water travels up the stem through xylem tubes."
+    },
+    {
+      "term_id": "t_evaporation",
+      "term_en": "evaporation",
+      "ipa": "/ɪˌvæpəˈreɪʃən/",
+      "term_vi": "sự bay hơi",
+      "def_vi_simple": "Sự chuyển từ thể lỏng sang thể khí khi nước nóng lên.",
+      "example_en": "Evaporation turns liquid water into vapor."
+    }
+  ],
+  "concepts": [
+    { "concept_id": "c_equation", "topic": "Inputs & Outputs", "topic_vi": "Đầu vào & Đầu ra của Quang hợp" },
+    { "concept_id": "c_stomata", "topic": "Stomata & Guard Cells", "topic_vi": "Khí khổng & Tế bào bảo vệ" },
+    { "concept_id": "c_transpiration", "topic": "Transpiration & Xylem", "topic_vi": "Thoát hơi nước & Dẫn nước ở mạch gỗ" },
+    { "concept_id": "c_limiting", "topic": "Limiting Factors", "topic_vi": "Yếu tố giới hạn tốc độ quang hợp" }
+  ],
+  "misconceptions": [
+    {
+      "misconception_id": "m_soil_food",
+      "concept_id": "c_equation",
+      "label_vi": "Nhầm cây 'ăn đất' để lớn thay vì tự tạo đường glucose",
+      "fix_vi": "Rễ chỉ hút nước và muối khoáng hòa tan. Thức ăn chính (glucose) do lá tự tạo ra nhờ ánh sáng, CO₂ và nước."
+    },
+    {
+      "misconception_id": "m_dark_photo",
+      "concept_id": "c_limiting",
+      "label_vi": "Tưởng cây vẫn quang hợp mạnh vào ban đêm",
+      "fix_vi": "Không có ánh sáng thì quang hợp dừng hoàn toàn (tạo O₂ = 0). Ban đêm cây vẫn hô hấp như sinh vật sống."
+    },
+    {
+      "misconception_id": "m_stomata_only_water",
+      "concept_id": "c_stomata",
+      "label_vi": "Nhầm khí khổng chỉ để giữ nước hoặc hút nắng",
+      "fix_vi": "Khí khổng là 'cửa trao đổi khí' cho CO₂ đi vào, O₂ và hơi nước thoát ra. Diệp lục mới là nơi hấp thụ ánh sáng."
+    },
+    {
+      "misconception_id": "m_plastic_bag_soil",
+      "concept_id": "c_transpiration",
+      "label_vi": "Nghĩ giọt nước trong túi chụp lá bay lên từ đất",
+      "fix_vi": "Khi chậu và đất đã bọc kín, hơi nước chỉ có thể thoát ra từ khí khổng trên lá rồi ngưng tụ thành giọt trên mặt kính."
+    }
+  ],
+  "questions": [
+    {
+      "question_id": "bq_d1",
+      "stage": "diagnostic",
+      "concept_id": "c_equation",
+      "term_ids": ["t_photosynthesis", "t_co2", "t_glucose"],
+      "stem_en": "Which gas do green leaves take in during photosynthesis?",
+      "stem_vi_hint": "Lá xanh lấy vào khí nào trong quá trình quang hợp?",
+      "options": [
+        { "id": "a", "text_en": "Carbon dioxide", "is_correct": true },
+        { "id": "b", "text_en": "Oxygen only", "is_correct": false, "misconception_id": "m_soil_food" },
+        { "id": "c", "text_en": "Soil dust", "is_correct": false, "misconception_id": "m_soil_food" },
+        { "id": "d", "text_en": "Liquid wax", "is_correct": false, "misconception_id": "m_stomata_only_water" }
+      ],
+      "explanation_vi": "Trong quang hợp, lá lấy khí carbon dioxide (CO₂) từ không khí kết hợp với nước và ánh sáng để tạo đường glucose và thải oxy (O₂)."
+    },
+    {
+      "question_id": "bq_d2",
+      "stage": "diagnostic",
+      "concept_id": "c_limiting",
+      "term_ids": ["t_photosynthesis", "t_oxygen"],
+      "stem_en": "A potted plant is kept in a completely dark box for 24 hours. What happens to its oxygen production by photosynthesis?",
+      "stem_vi_hint": "Cây đặt trong hộp tối hoàn toàn 24 giờ thì lượng oxy do quang hợp tạo ra thế nào?",
+      "options": [
+        { "id": "a", "text_en": "It drops to zero because sunlight is missing", "is_correct": true },
+        { "id": "b", "text_en": "It doubles during the night", "is_correct": false, "misconception_id": "m_dark_photo" },
+        { "id": "c", "text_en": "It stays exactly the same as in bright sun", "is_correct": false, "misconception_id": "m_dark_photo" },
+        { "id": "d", "text_en": "The roots absorb oxygen to make light", "is_correct": false, "misconception_id": "m_soil_food" }
+      ],
+      "explanation_vi": "Ánh sáng là nguồn năng lượng bắt buộc của quang hợp. Trong tối hoàn toàn, quang hợp dừng hẳn nên tốc độ tạo O₂ bằng 0."
+    },
+    {
+      "question_id": "bq_d3",
+      "stage": "diagnostic",
+      "concept_id": "c_stomata",
+      "term_ids": ["t_stomata", "t_chlorophyll"],
+      "stem_en": "What is the main function of stomata on a leaf?",
+      "stem_vi_hint": "Chức năng chính của khí khổng trên lá cây là gì?",
+      "options": [
+        { "id": "a", "text_en": "Allowing gases and water vapor to enter and leave", "is_correct": true },
+        { "id": "b", "text_en": "Absorbing sunlight energy like chlorophyll", "is_correct": false, "misconception_id": "m_stomata_only_water" },
+        { "id": "c", "text_en": "Storing soil inside the leaf", "is_correct": false, "misconception_id": "m_soil_food" },
+        { "id": "d", "text_en": "Holding the plant down in the ground", "is_correct": false, "misconception_id": "m_stomata_only_water" }
+      ],
+      "explanation_vi": "Khí khổng là các lỗ mở cho CO₂ vào, O₂ và hơi nước thoát ra. Diệp lục (chlorophyll) mới là chất hấp thụ ánh sáng."
+    },
+    {
+      "question_id": "bq_d4",
+      "stage": "diagnostic",
+      "concept_id": "c_transpiration",
+      "term_ids": ["t_transpiration", "t_stomata"],
+      "stem_en": "If the pot and soil are sealed with a plastic bag, droplets still appear inside a clear jar placed over the leaves. Why?",
+      "stem_vi_hint": "Khi đất đã bọc kín bằng túi nilon, vì sao chụp kính trùm lên lá vẫn đọng giọt nước?",
+      "options": [
+        { "id": "a", "text_en": "Leaves release water vapor through transpiration", "is_correct": true },
+        { "id": "b", "text_en": "Soil water flies through the sealed bag", "is_correct": false, "misconception_id": "m_plastic_bag_soil" },
+        { "id": "c", "text_en": "Sunlight melts the glass jar", "is_correct": false, "misconception_id": "m_plastic_bag_soil" },
+        { "id": "d", "text_en": "Dry air contains no gases", "is_correct": false, "misconception_id": "m_stomata_only_water" }
+      ],
+      "explanation_vi": "Bọc kín đất để loại trừ hơi nước bay từ đất. Các giọt nước xuất hiện là bằng chứng trực tiếp của quá trình thoát hơi nước qua lá."
+    },
+    {
+      "question_id": "bq_p1",
+      "stage": "practice",
+      "concept_id": "c_equation",
+      "term_ids": ["t_glucose", "t_photosynthesis"],
+      "stem_en": "What useful food substance do green plants make during photosynthesis?",
+      "stem_vi_hint": "Chất dinh dưỡng nào được cây tạo ra khi quang hợp?",
+      "options": [
+        { "id": "a", "text_en": "Glucose", "is_correct": true },
+        { "id": "b", "text_en": "Wet sand", "is_correct": false, "misconception_id": "m_soil_food" },
+        { "id": "c", "text_en": "Table salt", "is_correct": false, "misconception_id": "m_soil_food" },
+        { "id": "d", "text_en": "Carbon dioxide", "is_correct": false, "misconception_id": "m_stomata_only_water" }
+      ],
+      "explanation_vi": "Cây tạo ra đường glucose làm nguồn năng lượng và có thể chuyển thành tinh bột dự trữ."
+    },
+    {
+      "question_id": "bq_p2",
+      "stage": "practice",
+      "concept_id": "c_stomata",
+      "term_ids": ["t_guard_cells", "t_stomata"],
+      "stem_en": "Which cells open and close each stoma when a plant loses too much water?",
+      "stem_vi_hint": "Cặp tế bào nào đóng mở khí khổng khi cây bị mất nước?",
+      "options": [
+        { "id": "a", "text_en": "Guard cells", "is_correct": true },
+        { "id": "b", "text_en": "Xylem tubes", "is_correct": false, "misconception_id": "m_stomata_only_water" },
+        { "id": "c", "text_en": "Root hairs", "is_correct": false, "misconception_id": "m_plastic_bag_soil" },
+        { "id": "d", "text_en": "Flower petals", "is_correct": false, "misconception_id": "m_stomata_only_water" }
+      ],
+      "explanation_vi": "Tế bào bảo vệ (guard cells) thay đổi độ căng để khép khí khổng lại, giúp hạn chế mất nước khi trời khô hạn."
+    },
+    {
+      "question_id": "bq_p3",
+      "stage": "practice",
+      "concept_id": "c_limiting",
+      "term_ids": ["t_co2", "t_stomata", "t_oxygen"],
+      "stem_en": "Even under bright sunlight, if all stomata stay tightly closed, what happens to oxygen release?",
+      "stem_vi_hint": "Ngay cả khi trời nắng mạnh, nếu toàn bộ khí khổng đóng kín thì lượng O₂ thoát ra thế nào?",
+      "options": [
+        { "id": "a", "text_en": "It drops sharply because CO₂ cannot enter", "is_correct": true },
+        { "id": "b", "text_en": "It increases to maximum speed", "is_correct": false, "misconception_id": "m_stomata_only_water" },
+        { "id": "c", "text_en": "It stays constant forever", "is_correct": false, "misconception_id": "m_dark_photo" },
+        { "id": "d", "text_en": "Soil immediately replaces CO₂", "is_correct": false, "misconception_id": "m_soil_food" }
+      ],
+      "explanation_vi": "Khi khí khổng đóng kín, CO₂ không vào được lá nên quang hợp bị nghẽn đầu vào và tốc độ tạo O₂ giảm rất mạnh."
+    },
+    {
+      "question_id": "bq_p4",
+      "stage": "practice",
+      "concept_id": "c_transpiration",
+      "term_ids": ["t_xylem", "t_transpiration"],
+      "stem_en": "Which tubes carry water upward from the roots to the leaves?",
+      "stem_vi_hint": "Ống dẫn nào đưa nước từ rễ lên lá?",
+      "options": [
+        { "id": "a", "text_en": "Xylem", "is_correct": true },
+        { "id": "b", "text_en": "Stomata", "is_correct": false, "misconception_id": "m_stomata_only_water" },
+        { "id": "c", "text_en": "Guard cells", "is_correct": false, "misconception_id": "m_stomata_only_water" },
+        { "id": "d", "text_en": "Chlorophyll", "is_correct": false, "misconception_id": "m_dark_photo" }
+      ],
+      "explanation_vi": "Mạch gỗ (xylem) vận chuyển nước và khoáng từ rễ lên thân và lá; sự thoát hơi nước ở lá tạo lực kéo dòng nước này đi lên."
+    },
+    {
+      "question_id": "bq_p5",
+      "stage": "practice",
+      "concept_id": "c_limiting",
+      "term_ids": ["t_photosynthesis", "t_co2"],
+      "stem_en": "A plant receives plenty of sunlight and water, and its stomata are open, but carbon dioxide drops to 5%. What limits photosynthesis?",
+      "stem_vi_hint": "Cây đủ nắng, đủ nước, khí khổng mở nhưng CO₂ chỉ còn 5%. Yếu tố nào đang giới hạn quang hợp?",
+      "options": [
+        { "id": "a", "text_en": "Low carbon dioxide concentration", "is_correct": true },
+        { "id": "b", "text_en": "Too much oxygen in the roots", "is_correct": false, "misconception_id": "m_soil_food" },
+        { "id": "c", "text_en": "Excess moonlight", "is_correct": false, "misconception_id": "m_dark_photo" },
+        { "id": "d", "text_en": "Water freezing inside xylem", "is_correct": false, "misconception_id": "m_plastic_bag_soil" }
+      ],
+      "explanation_vi": "Quang hợp luôn bị giới hạn bởi yếu tố thiếu hụt nhất. Trong tình huống này, CO₂ thấp là yếu tố kìm hãm tốc độ tạo glucose."
+    },
+    {
+      "question_id": "bq_p6",
+      "stage": "practice",
+      "concept_id": "c_transpiration",
+      "term_ids": ["t_evaporation", "t_transpiration", "t_stomata"],
+      "stem_en": "Why does a plant's rate of transpiration usually rise on a warm sunny morning?",
+      "stem_vi_hint": "Vì sao tốc độ thoát hơi nước của cây thường tăng vào buổi sáng ấm áp có nắng?",
+      "options": [
+        { "id": "a", "text_en": "Stomata open wider and evaporation happens faster", "is_correct": true },
+        { "id": "b", "text_en": "The plastic bag leaks water from the soil", "is_correct": false, "misconception_id": "m_plastic_bag_soil" },
+        { "id": "c", "text_en": "Plants stop needing water when sunny", "is_correct": false, "misconception_id": "m_dark_photo" },
+        { "id": "d", "text_en": "Roots push liquid oxygen out of flowers", "is_correct": false, "misconception_id": "m_soil_food" }
+      ],
+      "explanation_vi": "Ánh sáng và hơi ấm làm khí khổng mở rộng hơn để lấy CO₂ quang hợp, đồng thời nước bay hơi nhanh hơn khỏi bề mặt lá."
+    }
+  ]
+}

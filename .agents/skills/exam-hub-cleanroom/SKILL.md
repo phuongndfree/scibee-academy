@@ -76,8 +76,14 @@ Dùng đúng định dạng cột trong `src/domain/questionsCsv.ts` (hỗ trợ
   - `L1`: Nhận biết khái niệm/thuật ngữ cơ bản (Lớp 2–4).
   - `L2`: Hiểu cơ chế, đọc hình/bảng dữ liệu đơn giản (Lớp 4–5 · lõi IKSC/VANDA/HKISO).
   - `L3`: Suy luận HOTS, thí nghiệm nâng cao (Lớp 6–8 · IMSO / THCS) — **KHÔNG** trộn vào gói tiểu học cơ bản.
-- **Khóa học tương tác 4 bước (`CoursePlayer` — `F-05`):**
-  Chuyển các chủ đề lớn thành JSON theo `src/domain/courses/types.ts` (Chẩn đoán → Lab/Lý thuyết ngắn → Luyện tập → Báo cáo lỗi tư duy + Từ vựng).
+- **Khóa học tương tác 4 bước (`CoursePlayer` — `F-05` & `F-11-Pilot`):**
+  Chuyển các chủ đề lớn thành JSON theo `src/domain/courses/types.ts` (Chẩn đoán → Lab/Tóm tắt → Luyện tập → Báo cáo lỗi tư duy + Từ vựng). Hỗ trợ `lab: 'circuit' | 'photosynthesis' | 'none'`.
+  - Mẫu có sẵn trong repo: `src/data/course_circuit_sample.json` (Vật lý) và `src/data/courses/bio_photosynthesis_g45.json` (Sinh học).
+- **Quy ước thư mục `content-staging/` (CI tự chấm qua `content-staging.test.ts`):**
+  - **Phương (mẫu chuẩn Khối 4–5):** `content-staging/questions/g4-5_hkiso_iksc_pilot.csv` & `content-staging/glossary/g4-5_hkiso_iksc_pilot.csv`.
+  - **Châu (Khối 2–3):** `content-staging/questions/g2-3_hkiso_iksc.csv` & `content-staging/glossary/g2-3_science_core.csv`.
+  - **Châu (Khối 6–7):** `content-staging/questions/g6-7_hkiso_imso.csv` & `content-staging/glossary/g6-7_bio_imso.csv`.
+  - Tuyệt đối không sửa chung 1 file CSV — mỗi khối tạo file riêng để mở PR song song 0% xung đột.
 
 ---
 

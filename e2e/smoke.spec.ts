@@ -101,7 +101,7 @@ test.describe('SciBee Academy — E2E Smoke Suite', () => {
 
     await page.goto('/');
     await page.getByRole('tab', { name: /Khóa học/i }).click();
-    await page.getByRole('button', { name: /Vào học miễn phí/i }).click();
+    await page.locator('[data-course-id="mach-dien-co-ban"]').getByRole('button', { name: /Vào học miễn phí/i }).click();
     await expect(page.getByRole('heading', { name: /Mạch điện cơ bản/i })).toBeVisible();
     await expect(page.getByRole('button', { name: /1\. Chẩn đoán/i })).toBeVisible();
 
@@ -148,6 +148,28 @@ test.describe('SciBee Academy — E2E Smoke Suite', () => {
     await page.getByRole('button', { name: /Làm đề thi thử miễn phí ngay/i }).click();
     await expect(page.getByRole('button', { name: /Bắt đầu làm bài ngay/i })).toBeVisible();
 
+    expect(errors).toEqual([]);
+  });
+
+  test('9. Photosynthesis 4-step course (F-11-Pilot): Lab stomata control & mobile layout', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+
+    await page.goto('/');
+    await page.getByRole('tab', { name: /Khóa học/i }).click();
+    await page.locator('[data-course-id="quang-hop-thoat-hoi-nuoc"]').getByRole('button', { name: /Vào học miễn phí/i }).click();
+    await expect(page.getByRole('heading', { name: /Quang hợp & Thoát hơi nước/i })).toBeVisible();
+
+    await page.getByRole('button', { name: /2\. Lab/i }).click();
+    await expect(page.getByText(/Quang hợp & thoát hơi nước ổn định/i)).toBeVisible();
+    await page.getByRole('button', { name: /Đóng khí khổng/i }).click();
+    await expect(page.getByText(/Khí khổng đóng — Nghẽn trao đổi khí/i)).toBeVisible();
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth
+    );
+    expect(overflow).toBeLessThanOrEqual(2);
     expect(errors).toEqual([]);
   });
 });
