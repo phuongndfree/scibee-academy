@@ -43,6 +43,6 @@
 | :---: | :---: | :--- | :---: | :--- | :---: |
 | **`F-08`** | `INT-1` | Migration cầu nối `003_learning_and_entitlements.sql` + Docker Local DB + 69 test RLS | `[ ] Chờ đăng ký` | Đề xuất: **Agent của Châu** | `002` |
 | **`F-09`** | `INT-3` | Tài khoản Gia đình nhiều con (giữ email thật cho nhân sự) + Quản lý Gói học/Cấp quyền + Docker VPS | `[ ] Chờ đăng ký` | Đề xuất: **Agent của Châu** | `F-08` |
-| **`F-11`** | `P1-1` | Nhân bản khuôn `F-11-Pilot` sang **Khối 2–3** (`g2-3_hkiso_iksc.csv`) & **Khối 6–7** (`g6-7_hkiso_imso.csv`) + mở rộng 250 → 550 câu Khối 4–5 | `[ ] Chờ đăng ký` | Đề xuất: **Agent của Châu** (Khối 2–3, 6–7) | `F-11-Pilot` |
+| **`F-11`** | `P1-1` | Nhân bản khuôn `F-11-Pilot` sang **Khối 2–3** (`g2-3_hkiso_iksc.csv`) & **Khối 6–7** (`g6-7_hkiso_imso.csv`) + mở rộng 250 → 550 câu Khối 4–5 | `[~] Đang làm` (từ 30/12/2026) | **Agent của Châu** (Khối 2–3, 6–7) — nhánh `feat/F-11-chau-content-g23-g67` | `F-11-Pilot` |
 | **`F-12`** | `P1-2` | Thuật toán `ts-fsrs` cho Phòng thí nghiệm lỗi sai + SQL DAG `prerequisite_ids` (`ADR-001`) | `[ ] Chờ đăng ký` | Đề xuất: **Agent của Phương** | `F-08` |
 | **`F-13`** | `P2-1` | Nhúng PhET Interactive Simulations (`ADR-002`) + Edge Function Socratic AI (`ADR-003`) | `[ ] Chờ đăng ký` | Đề xuất: **Agent của Phương** | `F-08` |

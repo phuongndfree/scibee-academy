@@ -60,6 +60,7 @@
 | [x] | `F-10` | Live SePay VietQR Webhook deployed on Supabase Edge Functions (`vietqr-webhook`, `ACTIVE`, `ap-southeast-1`) + incoming/account `906288528`/idempotency guards + `vercel.json` + `SUPABASE_URL` on Vercel | `GET` health `200`, `POST` unauth `503` (pending founder `VIETQR_WEBHOOK_SECRET` in Dashboard), `webhook.test.ts` `7/7` |
 | [x] | `F-14` | Exam Hubs framework matching `Trang tính2` (8 hubs × 5 blocks: Overview, Schedule, Free Mock, Packages, APP ANBEE Books/Apps) + lazy `ExamHubsView` + `#exams/<slug>` routing + `.agents/skills/exam-hub-cleanroom/SKILL.md` | `eslint` `0`, `tsc` `0`, Vitest `8/8` (`53/53`), `0` PDFs in `src/`, Playwright E2E Test 8 verified |
 | [x] | `F-11-Pilot` | Grade 4–5 Clean-room Pilot (`20` Qs × 5 strands + `32` glossary terms CSV in `content-staging/`), Photosynthesis 4-step course + interactive lab, automated CI validator `content-staging.test.ts` | `eslint` `0`, `tsc` `0`, Vitest `9/9` (`62/62`), Playwright E2E `9/9` (`18.7s`), main chunk `408.45 kB` |
+| [ ] | `F-11` (Khối 2–3, 6–7) | `40` câu + `73` thuật ngữ Clean-room trong `content-staging/`, test soát lệch cột / trùng mã / từ vựng | Vitest `67/67`; còn chờ giáo viên duyệt và nhập vào CMS |
 
 ---
 
