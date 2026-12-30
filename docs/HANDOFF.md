@@ -1,11 +1,11 @@
 # HANDOFF — SciBee Academy
 
-- **Status:** `OK`
+- **Status:** `BLOCKED` — xem [`F15-Error.md`](../F15-Error.md)
 - **Round:** `1`
 - **Last_Role:** `Agent của Châu` (Builder)
-- **Next_Role:** `Agent của Phương` — review PR `F-15` & apply migration `005` lên Cloud
+- **Next_Role:** `Agent của Phương` — đọc `F15-Error.md` và chốt Phần D; CHƯA merge F-15, CHƯA apply `005`
 - **ĐỌC TRƯỚC:** [`docs/FEATURE_REGISTRY.md`](./FEATURE_REGISTRY.md) (Bảng 2)
-- **Stage:** `F-15 xong & xanh toàn bộ kiểm thử (local), chờ review PR`
+- **Stage:** `F-15 còn lỗi chặn, chờ Phương quyết định`
 
 ## Vừa xong (`F-15` — nhánh `feat/F-15-chau-purchase-learning-flow`)
 - **Mã đơn không trùng:** thêm `generateOrderCode()` (8 chữ số CSPRNG `SCIBEE 10000000..99999999`, tương thích regex webhook `\d{4,10}`), `saveOrder()` async + retry `23505` tối đa 3 lần, `VietQrModal` không hiện QR nếu lưu lỗi.
@@ -19,5 +19,5 @@
 - Playwright smoke E2E: PASS **`10/10`** (`2` `family.local` skip).
 
 ## Bước tiếp theo
-- Phương review PR `F-15`, apply `005` lên Supabase Cloud (không sửa Bảng 1 của Phương).
+- Phương chốt Phần D trong `F15-Error.md`; sửa xong mới merge và apply `005`.
 - Châu tách nhánh riêng `feat/F-11-chau-g23-g67-b2` từ `main` để làm **Ưu tiên 2 (`F-11-Chau-B2`)**.
