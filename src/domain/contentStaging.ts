@@ -1,9 +1,21 @@
 import { findCleanroomViolations } from './exams/catalog';
-import { ANSWER_KEYS, readImport } from './questionsCsv';
+import { ANSWER_KEYS, GLOSSARY_COLUMNS, parseCsv, QUESTION_COLUMNS, readImport } from './questionsCsv';
 
 function checkCleanroom(text: string, filename: string): string[] {
   const leaks = findCleanroomViolations(text);
   return leaks.map((pattern) => `${filename}: Vi phạm Clean-room (khớp mẫu cấm "${pattern}")`);
+}
+
+function checkColumnCounts(csvText: string, expectedCols: number, filename: string): string[] {
+  const errs: string[] = [];
+  const rows = parseCsv(csvText);
+  rows.forEach((cells, idx) => {
+    if (idx === 0) return;
+    if (cells.length !== expectedCols) {
+      errs.push(`${filename} [dòng ${idx + 1}]: Có ${cells.length} cột nhưng chuẩn là ${expectedCols} cột (kiểm tra dấu phẩy chưa bọc ngoặc kép).`);
+    }
+  });
+  return errs;
 }
 
 /**
@@ -11,7 +23,10 @@ function checkCleanroom(text: string, filename: string): string[] {
  * Returns an array of human-readable error strings (empty array = PASS).
  */
 export function validateStagingQuestionsCsv(csvText: string, filename: string): string[] {
-  const errors: string[] = [...checkCleanroom(csvText, filename)];
+  const errors: string[] = [
+    ...checkCleanroom(csvText, filename),
+    ...checkColumnCounts(csvText, QUESTION_COLUMNS.length, filename),
+  ];
 
   let parsed;
   try {
@@ -66,7 +81,10 @@ export function validateStagingQuestionsCsv(csvText: string, filename: string): 
  * Returns an array of human-readable error strings (empty array = PASS).
  */
 export function validateStagingGlossaryCsv(csvText: string, filename: string): string[] {
-  const errors: string[] = [...checkCleanroom(csvText, filename)];
+  const errors: string[] = [
+    ...checkCleanroom(csvText, filename),
+    ...checkColumnCounts(csvText, GLOSSARY_COLUMNS.length, filename),
+  ];
 
   let parsed;
   try {

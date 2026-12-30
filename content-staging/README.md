@@ -21,9 +21,9 @@ Mỗi khi mở Pull Request hoặc chạy `npm run verify`, bài test `src/domai
 - Mọi câu hỏi đủ: đề song ngữ EN/VI, 4 đáp án A–D song ngữ, đủ 4 giải thích `giai_a..giai_d`, ít nhất 2 gợi ý Socratic, `ky_thi`, `nguon`.
 - **Chặn lệch độ khó:** Không cho phép câu mức `L3` nằm trong `khoi` Lớp 1–3.
 
-## 3. Đưa dữ liệu lên web (QA 2 lớp)
+## 3. Đưa dữ liệu lên web (Quy tắc Auto-Draft + QA 2 lớp)
 
-1. Mở `#admin` → tab **CMS Câu hỏi & Từ điển**.
-2. Bấm **Nhập CSV** → chọn file trong `content-staging/`.
-3. Dữ liệu vào hệ thống ở trạng thái **`draft`**.
-4. Giáo viên chuyên môn duyệt (`teacher_reviewed`) → Admin duyệt phát hành (`approved`) → tự động live ra B2C qua `contentService.ts`.
+1. **Từ 30/12/2026 (quy tắc chính thức của sếp):** Mọi lô CSV sau khi pass `npm run verify` sẽ được **đẩy thẳng lên Supabase Cloud (`gnknstycuylfxrxvuowj`) ở trạng thái `qa_status = 'draft'`** (không tự bật `approved`).
+2. Giáo viên / Admin mở `#admin` → tab **CMS Câu hỏi & Từ điển** để xem ngay các câu **`draft`** đang chờ duyệt.
+3. Khi bấm duyệt sang **`approved`** → `contentService.ts` tự động kéo lên web live B2C (không cần build lại).
+4. *(Tùy chọn thủ công)* Vẫn có thể dùng nút **Nhập CSV** trong `#admin` để nạp file rời nếu chưa đẩy qua Supabase MCP.
