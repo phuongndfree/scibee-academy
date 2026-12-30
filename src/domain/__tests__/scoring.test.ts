@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { evaluateTrafficLight, gradeExam } from '../scoring';
+import { evaluateTrafficLight, gradeExam, selectQuestionsForMode } from '../scoring';
 import { canSubmitBugReport } from '../../lib/storage';
 import type { BugReport, StrandKey } from '../../types';
 
@@ -59,6 +59,42 @@ describe('gradeExam — VANDA & IKSC scoring rules', () => {
     expect(result.wrongCount).toBe(0);
     expect(result.blankCount).toBe(8);
     expect(result.score).toBe(6);
+  });
+
+  it('scores HKISO (+2 / 0 / -1) and PIMSO (+4 / 0 / -1) accurately', () => {
+    const qs = makeSampleQuestions(10);
+    const answers = Object.fromEntries(
+      qs.map((q, idx) => [q.id, idx < 7 ? 'A' : idx < 9 ? 'B' : undefined])
+    ) as Record<string, 'A' | 'B' | undefined>;
+
+    const hk = gradeExam(qs, answers, 'hkiso');
+    expect(hk.score).toBe(12); // 7*2 - 2*1
+    expect(hk.maxScore).toBe(20);
+
+    const pm = gradeExam(qs, answers, 'pimso');
+    expect(pm.score).toBe(26); // 7*4 - 2*1
+    expect(pm.maxScore).toBe(40);
+  });
+
+  it('filters questions by strand when mode is strand_practice', () => {
+    const qs = makeSampleQuestions(10).map((q) => ({
+      ...q,
+      skillNode: q.id,
+      strandLabel: q.strandKey,
+      level: 'L1' as const,
+      tags: ['IKSC'],
+      enHtml: 'q',
+      viText: 'q',
+      options: [],
+      distractors: { A: '', B: '', C: '', D: '' },
+      vocabKeys: [],
+      socratic: [],
+      audit: '',
+      svg: '',
+    }));
+    const bioOnly = selectQuestionsForMode(qs, 'strand_practice', 'biology');
+    expect(bioOnly.length).toBe(2);
+    expect(bioOnly.every((q) => q.strandKey === 'biology')).toBe(true);
   });
 });
 

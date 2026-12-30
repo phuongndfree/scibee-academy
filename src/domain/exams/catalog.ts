@@ -94,7 +94,7 @@ export const ExamHubSchema = z.object({
   gradeBands: z.array(ConcreteGradeBandSchema).min(1),
   languages: z.string().min(1),
   heroSummary: z.string().min(1),
-  mockScoringMode: z.enum(['iksc', 'vanda']),
+  mockScoringMode: z.enum(['iksc', 'vanda', 'hkiso', 'pimso']),
   mockTagHint: z.string().min(1),
   overview: z.object({
     formatSummary: z.string().min(1),
@@ -111,7 +111,7 @@ export const ExamHubSchema = z.object({
     description: z.string().min(1),
     questionCount: z.number().int().positive(),
     durationMin: z.number().int().positive(),
-    scoringMode: z.enum(['iksc', 'vanda']),
+    scoringMode: z.enum(['iksc', 'vanda', 'hkiso', 'pimso']),
     features: z.array(z.string().min(1)).min(1),
   }),
   packages: z.array(ExamPackageOfferSchema).min(1),

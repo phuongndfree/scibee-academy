@@ -18,7 +18,7 @@ export const EXAM_HUBS: ExamHub[] = [
     languages: 'Tiếng Anh học thuật',
     heroSummary:
       'Kỳ thi Olympic Khoa học Quốc tế Hong Kong chia 4 mảng cân bằng (Vật lý, Sinh học, Hóa học, Khoa học tích hợp). Phù hợp học sinh muốn rèn nền tảng khoa học rộng và phản xạ đọc hiểu thuật ngữ tiếng Anh.',
-    mockScoringMode: 'vanda',
+    mockScoringMode: 'hkiso',
     mockTagHint: 'HKISO',
     overview: {
       formatSummary: 'Trắc nghiệm 4 lựa chọn kết hợp câu hỏi suy luận tình huống thí nghiệm qua 3 vòng (Vòng loại, Quốc gia, Quốc tế).',
@@ -44,7 +44,7 @@ export const EXAM_HUBS: ExamHub[] = [
       description: 'Bộ câu hỏi Clean-room biên soạn mới 100% theo cấu trúc 5 trụ cột, hỗ trợ chạm-dịch thuật ngữ khoa học tiếng Anh, chấm điểm tức thì và xuất Phiếu câu làm sai A4.',
       questionCount: 10,
       durationMin: 15,
-      scoringMode: 'vanda',
+      scoringMode: 'hkiso',
       features: ['Chạm-dịch thuật ngữ EN–VI & phát âm', 'Bản đồ năng lực theo mảng kiến thức', 'Xuất Phiếu lỗi sai in A4'],
     },
     packages: [
@@ -413,7 +413,7 @@ export const EXAM_HUBS: ExamHub[] = [
     languages: 'Tiếng Anh học thuật',
     heroSummary:
       'Kỳ thi bao phủ đầy đủ cả 5 trụ cột gồm Thiên văn học (Space Sciences). Do mùa VN 2026 đã hoàn tất vào tháng 11/2026, SciBee mở gói chuẩn bị dài hơi cho mùa 2027–2028.',
-    mockScoringMode: 'vanda',
+    mockScoringMode: 'pimso',
     mockTagHint: 'PIMSO',
     overview: {
       formatSummary: '30 câu trắc nghiệm trong 75 phút, phủ đều Sinh, Hóa, Lý, Khoa học Trái Đất và Thiên văn học.',
@@ -437,7 +437,7 @@ export const EXAM_HUBS: ExamHub[] = [
       description: '30 câu chuẩn hóa Clean-room có đầy đủ cả phần Earth & Space Sciences giống cấu trúc PIMSO, giúp con tự kiểm tra độ phủ kiến thức.',
       questionCount: 30,
       durationMin: 60,
-      scoringMode: 'vanda',
+      scoringMode: 'pimso',
       features: ['Đủ 5 trụ cột gồm Thiên văn học', 'Liên kết trực tiếp Lab Nhật thực 2 góc nhìn', 'In Phiếu lỗi sai A4'],
     },
     packages: [

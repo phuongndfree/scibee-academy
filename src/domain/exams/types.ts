@@ -11,7 +11,7 @@ export type ExamSlug =
 export type GradeBand = 'all' | 'g1-3' | 'g4-5' | 'g6-8' | 'g9-12';
 export type ConcreteGradeBand = Exclude<GradeBand, 'all'>;
 export type ExamAvailability = 'early_bird' | 'upcoming' | 'waitlist';
-export type MockScoringMode = 'iksc' | 'vanda';
+export type MockScoringMode = 'iksc' | 'vanda' | 'hkiso' | 'pimso';
 export type ExamResourceKind = 'book' | 'app' | 'kit';
 
 export interface ExamLevelRow {

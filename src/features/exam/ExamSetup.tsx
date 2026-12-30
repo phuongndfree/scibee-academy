@@ -1,13 +1,16 @@
-import type { ExamMode, ScoringMode } from '../../types';
+import type { ExamMode, ScoringMode, StrandKey } from '../../types';
 import { SCORING_RULES } from '../../domain/scoring';
+import { STRANDS } from '../../data';
 
 interface ExamSetupProps {
   examMode: ExamMode;
   scoringMode: ScoringMode;
+  strandFilter: StrandKey;
   totalQuestions: number;
   hasDraft: boolean;
   onSelectMode: (mode: ExamMode) => void;
   onSelectScoring: (mode: ScoringMode) => void;
+  onSelectStrand: (strand: StrandKey) => void;
   onResumeDraft: () => void;
   onDiscardDraft: () => void;
   onStart: () => void;
@@ -16,10 +19,12 @@ interface ExamSetupProps {
 export function ExamSetup({
   examMode,
   scoringMode,
+  strandFilter,
   totalQuestions,
   hasDraft,
   onSelectMode,
   onSelectScoring,
+  onSelectStrand,
   onResumeDraft,
   onDiscardDraft,
   onStart,
@@ -29,11 +34,11 @@ export function ExamSetup({
       <div className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-6 sm:p-8 space-y-5">
         <div className="space-y-1.5">
           <span className="text-[11px] font-extrabold uppercase tracking-wider text-[var(--primary)]">
-            Thi thử miễn phí · Không cần OTP / Đăng nhập
+            Thi thử &amp; Bài tập chuyên đề miễn phí · Không cần OTP / Đăng nhập
           </span>
           <h1 className="text-2xl font-black text-[var(--ink)]">Chọn cấu trúc đề &amp; luật chấm điểm</h1>
           <p className="text-xs sm:text-sm text-[var(--muted)]">
-            Toàn bộ {totalQuestions} câu hỏi Khối 4–5 đủ 5 trụ cột (Vật lý, Sinh học, Hóa học, Trái đất, Thiên văn), kèm hình vẽ vector và từ điển chạm-dịch phát âm.
+            Toàn bộ {totalQuestions} câu hỏi đã duyệt Khối 4–5 đủ 5 trụ cột (Vật lý, Sinh học, Hóa học, Trái đất, Thiên văn), kèm hình vẽ vector và từ điển chạm-dịch phát âm.
           </p>
         </div>
 
@@ -61,11 +66,11 @@ export function ExamSetup({
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="rounded-xl border border-[var(--border)] bg-[var(--bg)] p-4 space-y-3">
-            <h2 className="text-sm font-extrabold text-[var(--ink)]">1. Chọn độ dài đề thi</h2>
+            <h2 className="text-sm font-extrabold text-[var(--ink)]">1. Chọn độ dài đề thi / bài tập</h2>
             <button
               type="button"
               onClick={() => onSelectMode('quick10')}
-              className={`w-full rounded-xl border p-3.5 text-left transition cursor-pointer ${
+              className={`w-full rounded-xl border p-3 text-left transition cursor-pointer ${
                 examMode === 'quick10'
                   ? 'border-[var(--primary)] bg-[var(--primary-soft)] ring-1 ring-[var(--primary)]'
                   : 'border-[var(--border)] bg-[var(--card)] hover:border-[var(--primary)]'
@@ -77,7 +82,7 @@ export function ExamSetup({
             <button
               type="button"
               onClick={() => onSelectMode('full30')}
-              className={`w-full rounded-xl border p-3.5 text-left transition cursor-pointer ${
+              className={`w-full rounded-xl border p-3 text-left transition cursor-pointer ${
                 examMode === 'full30'
                   ? 'border-[var(--primary)] bg-[var(--primary-soft)] ring-1 ring-[var(--primary)]'
                   : 'border-[var(--border)] bg-[var(--card)] hover:border-[var(--primary)]'
@@ -88,27 +93,60 @@ export function ExamSetup({
               </div>
               <div className="text-xs text-[var(--muted)] mt-0.5">Đủ 5 trụ cột, đầy đủ hình vẽ &amp; giải thích từng đáp án nhiễu.</div>
             </button>
+            <button
+              type="button"
+              onClick={() => onSelectMode('strand_practice')}
+              className={`w-full rounded-xl border p-3 text-left transition cursor-pointer ${
+                examMode === 'strand_practice'
+                  ? 'border-[var(--primary)] bg-[var(--primary-soft)] ring-1 ring-[var(--primary)]'
+                  : 'border-[var(--border)] bg-[var(--card)] hover:border-[var(--primary)]'
+              }`}
+            >
+              <div className="text-sm font-extrabold text-[var(--ink)]">Luyện tập theo từng Trụ cột (Bài tập chuyên đề)</div>
+              <div className="text-xs text-[var(--muted)] mt-0.5">Tập trung sâu 1 mảng khoa học trong 12 phút.</div>
+            </button>
+
+            {examMode === 'strand_practice' && (
+              <div className="flex flex-wrap gap-1.5 pt-1">
+                {STRANDS.map((s) => (
+                  <button
+                    key={s.key}
+                    type="button"
+                    onClick={() => onSelectStrand(s.key)}
+                    className={`rounded-lg border px-2.5 py-1.5 text-xs font-bold cursor-pointer ${
+                      strandFilter === s.key
+                        ? 'border-[var(--primary)] bg-[var(--primary)] text-white'
+                        : 'border-[var(--border)] bg-[var(--card)] text-[var(--ink-soft)] hover:border-[var(--primary)]'
+                    }`}
+                  >
+                    {s.label}
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
 
           <div className="rounded-xl border border-[var(--border)] bg-[var(--bg)] p-4 space-y-3">
-            <h2 className="text-sm font-extrabold text-[var(--ink)]">2. Chọn luật chấm điểm thực tế</h2>
-            {(['iksc', 'vanda'] as ScoringMode[]).map((m) => (
-              <button
-                key={m}
-                type="button"
-                onClick={() => onSelectScoring(m)}
-                className={`w-full rounded-xl border p-3.5 text-left transition cursor-pointer ${
-                  scoringMode === m
-                    ? 'border-[var(--primary)] bg-[var(--primary-soft)] ring-1 ring-[var(--primary)]'
-                    : 'border-[var(--border)] bg-[var(--card)] hover:border-[var(--primary)]'
-                }`}
-              >
-                <div className="text-sm font-extrabold text-[var(--ink)]">{SCORING_RULES[m].name}</div>
-                <div className="text-xs font-semibold text-[var(--primary)] mt-0.5">{SCORING_RULES[m].badge}</div>
-              </button>
-            ))}
+            <h2 className="text-sm font-extrabold text-[var(--ink)]">2. Chọn luật chấm điểm thực tế (4 kỳ thi)</h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              {(['iksc', 'vanda', 'hkiso', 'pimso'] as ScoringMode[]).map((m) => (
+                <button
+                  key={m}
+                  type="button"
+                  onClick={() => onSelectScoring(m)}
+                  className={`rounded-xl border p-3 text-left transition cursor-pointer ${
+                    scoringMode === m
+                      ? 'border-[var(--primary)] bg-[var(--primary-soft)] ring-1 ring-[var(--primary)]'
+                      : 'border-[var(--border)] bg-[var(--card)] hover:border-[var(--primary)]'
+                  }`}
+                >
+                  <div className="text-xs font-extrabold text-[var(--ink)]">{SCORING_RULES[m].name}</div>
+                  <div className="text-[11px] font-semibold text-[var(--primary)] mt-0.5">{SCORING_RULES[m].badge}</div>
+                </button>
+              ))}
+            </div>
             <p className="text-[11px] text-[var(--muted)]">
-              * Có sẵn nút <strong>“Bỏ chọn”</strong> trên từng câu để học sinh không mất điểm oan trên đề có trừ điểm sai.
+              * Có sẵn nút <strong>“Bỏ chọn”</strong> trên từng câu để học sinh không mất điểm oan trên đề có trừ điểm sai (IKSC, HKISO, PIMSO).
             </p>
           </div>
         </div>

@@ -1,0 +1,276 @@
+{
+  "title_vi": "Hệ Mặt Trời, Nhật thực & Pha Trăng",
+  "title_en": "Solar System, Eclipses & Moon Phases",
+  "strand": "Thiên văn",
+  "grades": "Lớp 4–5",
+  "summary": "Khám phá chuyển động quanh Mặt Trời, nguyên nhân tạo pha Mặt Trăng và sự thẳng hàng gây Nhật thực / Nguyệt thực. Có Lab quỹ đạo 2 góc nhìn trực tiếp.",
+  "access": "free",
+  "lab": "eclipse",
+  "position": 4,
+  "terms": [
+    {
+      "term_id": "t_orbit",
+      "term_en": "orbit",
+      "ipa": "/ˈɔːrbɪt/",
+      "term_vi": "quỹ đạo",
+      "def_vi_simple": "Đường cong kín mà một hành tinh hoặc mặt trăng chuyển động quanh thiên thể lớn hơn.",
+      "example_en": "Earth takes one year to complete one orbit around the Sun."
+    },
+    {
+      "term_id": "t_solar_eclipse",
+      "term_en": "solar eclipse",
+      "ipa": "/ˈsoʊlər ɪˈklɪps/",
+      "term_vi": "nhật thực",
+      "def_vi_simple": "Hiện tượng Mặt Trăng đi vào giữa Mặt Trời và Trái Đất, che khuất ánh sáng Mặt Trời.",
+      "example_en": "A solar eclipse happens only during the new moon phase."
+    },
+    {
+      "term_id": "t_lunar_eclipse",
+      "term_en": "lunar eclipse",
+      "ipa": "/ˈluːnər ɪˈklɪps/",
+      "term_vi": "nguyệt thực",
+      "def_vi_simple": "Hiện tượng Trái Đất nằm giữa Mặt Trời và Mặt Trăng, đổ bóng lên Mặt Trăng.",
+      "example_en": "The Moon looks reddish during a total lunar eclipse."
+    },
+    {
+      "term_id": "t_umbra",
+      "term_en": "umbra",
+      "ipa": "/ˈʌmbrə/",
+      "term_vi": "vùng bóng tối hoàn toàn",
+      "def_vi_simple": "Phần lõi tối nhất của bóng nơi ánh sáng Mặt Trời bị chắn hoàn toàn.",
+      "example_en": "Observers inside the umbra see a total solar eclipse."
+    },
+    {
+      "term_id": "t_new_moon",
+      "term_en": "new moon",
+      "ipa": "/njuː muːn/",
+      "term_vi": "trăng non (sóc)",
+      "def_vi_simple": "Pha Mặt Trăng khi nửa được chiếu sáng quay về phía Mặt Trời, còn nửa tối hướng về Trái Đất.",
+      "example_en": "A solar eclipse can only occur at new moon."
+    },
+    {
+      "term_id": "t_full_moon",
+      "term_en": "full moon",
+      "ipa": "/fʊl muːn/",
+      "term_vi": "trăng tròn (vọng)",
+      "def_vi_simple": "Pha khi toàn bộ nửa được Mặt Trời chiếu sáng hướng thẳng về phía Trái Đất.",
+      "example_en": "We see a bright circle at full moon."
+    },
+    {
+      "term_id": "t_reflect",
+      "term_en": "reflect",
+      "ipa": "/rɪˈflekt/",
+      "term_vi": "phản chiếu",
+      "def_vi_simple": "Sự bật ngược trở lại của ánh sáng khi gặp bề mặt một vật thể.",
+      "example_en": "The Moon does not make light; it reflects sunlight."
+    },
+    {
+      "term_id": "t_corona",
+      "term_en": "corona",
+      "ipa": "/kəˈroʊnə/",
+      "term_vi": "nhật hoa",
+      "def_vi_simple": "Lớp khí quyển ngoài cùng rực sáng của Mặt Trời, chỉ thấy rõ khi nhật thực toàn phần.",
+      "example_en": "During totality, the Sun's glowing corona appears."
+    },
+    {
+      "term_id": "t_rotation",
+      "term_en": "rotation",
+      "ipa": "/roʊˈteɪʃən/",
+      "term_vi": "sự tự quay quanh trục",
+      "def_vi_simple": "Chuyển động quay tại chỗ quanh trục của Trái Đất tạo ra ngày và đêm.",
+      "example_en": "Earth's rotation causes day and night every 24 hours."
+    },
+    {
+      "term_id": "t_phase",
+      "term_en": "moon phase",
+      "ipa": "/muːn feɪz/",
+      "term_vi": "pha Mặt Trăng",
+      "def_vi_simple": "Hình dạng phần sáng của Mặt Trăng nhìn thấy từ Trái Đất thay đổi theo chu kỳ.",
+      "example_en": "Each moon phase repeats roughly every 29.5 days."
+    }
+  ],
+  "concepts": [
+    { "concept_id": "c_light_moon", "topic": "Reflected Sunlight & Phases", "topic_vi": "Ánh sáng phản chiếu & Pha Trăng" },
+    { "concept_id": "c_solar_ec", "topic": "Solar Eclipse Alignment", "topic_vi": "Sự thẳng hàng gây Nhật thực" },
+    { "concept_id": "c_lunar_ec", "topic": "Lunar Eclipse & Earth's Shadow", "topic_vi": "Nguyệt thực & Bóng Trái Đất" },
+    { "concept_id": "c_day_year", "topic": "Rotation vs Orbit", "topic_vi": "Tự quay (ngày đêm) & Quỹ đạo (năm)" }
+  ],
+  "misconceptions": [
+    {
+      "misconception_id": "m_moon_glow",
+      "concept_id": "c_light_moon",
+      "label_vi": "Tưởng Mặt Trăng tự phát sáng như Mặt Trời",
+      "fix_vi": "Mặt Trăng là thiên thể tối, chỉ phản chiếu ánh sáng Mặt Trời đến mắt ta."
+    },
+    {
+      "misconception_id": "m_earth_shadow_phases",
+      "concept_id": "c_light_moon",
+      "label_vi": "Nhầm pha Mặt Trăng hằng đêm là do bóng Trái Đất che khuất",
+      "fix_vi": "Bóng Trái Đất chỉ gây ra Nguyệt thực (hiếm gặp). Pha Trăng hằng đêm do góc nhìn của ta thay đổi khi Mặt Trăng quay quanh Trái Đất."
+    },
+    {
+      "misconception_id": "m_swap_eclipse",
+      "concept_id": "c_solar_ec",
+      "label_vi": "Đảo ngược thứ tự Mặt Trời – Trái Đất – Mặt Trăng giữa Nhật thực và Nguyệt thực",
+      "fix_vi": "Nhật thực (che Mặt Trời): Mặt Trời – Mặt Trăng – Trái Đất (180°). Nguyệt thực (che Mặt Trăng): Mặt Trời – Trái Đất – Mặt Trăng (0°)."
+    },
+    {
+      "misconception_id": "m_sun_moves",
+      "concept_id": "c_day_year",
+      "label_vi": "Nghĩ ngày và đêm sinh ra do Mặt Trời bay vòng quanh Trái Đất",
+      "fix_vi": "Ngày và đêm xảy ra vì Trái Đất tự quay quanh trục mất 24 giờ."
+    }
+  ],
+  "questions": [
+    {
+      "question_id": "sq_d1",
+      "stage": "diagnostic",
+      "concept_id": "c_light_moon",
+      "term_ids": ["t_reflect", "t_phase"],
+      "stem_en": "Why does the Moon shine brightly in the night sky?",
+      "stem_vi_hint": "Vì sao Mặt Trăng sáng rõ trên bầu trời đêm?",
+      "options": [
+        { "id": "a", "text_en": "It reflects light from the Sun", "is_correct": true },
+        { "id": "b", "text_en": "It burns like a giant star inside", "is_correct": false, "misconception_id": "m_moon_glow" },
+        { "id": "c", "text_en": "It makes electricity from clouds", "is_correct": false, "misconception_id": "m_moon_glow" },
+        { "id": "d", "text_en": "Earth shoots laser beams at it", "is_correct": false, "misconception_id": "m_earth_shadow_phases" }
+      ],
+      "explanation_vi": "Mặt Trăng không tự phát sáng mà phản chiếu ánh sáng từ Mặt Trời về phía Trái Đất."
+    },
+    {
+      "question_id": "sq_d2",
+      "stage": "diagnostic",
+      "concept_id": "c_solar_ec",
+      "term_ids": ["t_solar_eclipse", "t_new_moon"],
+      "stem_en": "During a solar eclipse, which object lies directly in the middle?",
+      "stem_vi_hint": "Trong hiện tượng Nhật thực, thiên thể nào nằm thẳng hàng ở chính giữa?",
+      "options": [
+        { "id": "a", "text_en": "The Moon", "is_correct": true },
+        { "id": "b", "text_en": "The Earth", "is_correct": false, "misconception_id": "m_swap_eclipse" },
+        { "id": "c", "text_en": "The Sun", "is_correct": false, "misconception_id": "m_swap_eclipse" },
+        { "id": "d", "text_en": "Mars", "is_correct": false, "misconception_id": "m_swap_eclipse" }
+      ],
+      "explanation_vi": "Khi Nhật thực xảy ra, thứ tự thẳng hàng là Mặt Trời – Mặt Trăng – Trái Đất, nên Mặt Trăng chắn nắng đổ bóng xuống Trái Đất."
+    },
+    {
+      "question_id": "sq_d3",
+      "stage": "diagnostic",
+      "concept_id": "c_lunar_ec",
+      "term_ids": ["t_lunar_eclipse", "t_full_moon"],
+      "stem_en": "At which moon phase can a lunar eclipse happen?",
+      "stem_vi_hint": "Nguyệt thực chỉ có thể xảy ra vào pha nào của Mặt Trăng?",
+      "options": [
+        { "id": "a", "text_en": "Full moon", "is_correct": true },
+        { "id": "b", "text_en": "New moon", "is_correct": false, "misconception_id": "m_swap_eclipse" },
+        { "id": "c", "text_en": "First quarter", "is_correct": false, "misconception_id": "m_earth_shadow_phases" },
+        { "id": "d", "text_en": "Every night of the month", "is_correct": false, "misconception_id": "m_earth_shadow_phases" }
+      ],
+      "explanation_vi": "Nguyệt thực cần Trái Đất nằm giữa Mặt Trời và Mặt Trăng, đúng vị trí của kỳ trăng tròn (Full Moon)."
+    },
+    {
+      "question_id": "sq_d4",
+      "stage": "diagnostic",
+      "concept_id": "c_day_year",
+      "term_ids": ["t_rotation", "t_orbit"],
+      "stem_en": "What causes the regular cycle of day and night on Earth?",
+      "stem_vi_hint": "Nguyên nhân nào tạo ra chu kỳ ngày và đêm trên Trái Đất?",
+      "options": [
+        { "id": "a", "text_en": "Earth's rotation on its axis", "is_correct": true },
+        { "id": "b", "text_en": "The Sun orbiting around Earth daily", "is_correct": false, "misconception_id": "m_sun_moves" },
+        { "id": "c", "text_en": "The Moon blocking the Sun every night", "is_correct": false, "misconception_id": "m_earth_shadow_phases" },
+        { "id": "d", "text_en": "Clouds turning sunlight off", "is_correct": false, "misconception_id": "m_sun_moves" }
+      ],
+      "explanation_vi": "Trái Đất tự quay quanh trục 1 vòng mỗi 24 giờ nên mỗi nửa lần lượt hướng về Mặt Trời (ngày) rồi quay vào bóng tối (đêm)."
+    },
+    {
+      "question_id": "sq_p1",
+      "stage": "practice",
+      "concept_id": "c_solar_ec",
+      "term_ids": ["t_umbra", "t_corona", "t_solar_eclipse"],
+      "stem_en": "What is the glowing outer ring visible around the dark Moon during a total solar eclipse?",
+      "stem_vi_hint": "Vầng sáng rực rỡ bao quanh Mặt Trăng tối khi nhật thực toàn phần gọi là gì?",
+      "options": [
+        { "id": "a", "text_en": "The Sun's corona", "is_correct": true },
+        { "id": "b", "text_en": "Moonlight made by craters", "is_correct": false, "misconception_id": "m_moon_glow" },
+        { "id": "c", "text_en": "Earth's ocean reflection", "is_correct": false, "misconception_id": "m_earth_shadow_phases" },
+        { "id": "d", "text_en": "A ring of comets", "is_correct": false, "misconception_id": "m_swap_eclipse" }
+      ],
+      "explanation_vi": "Khi đĩa Mặt Trăng che kín phần lõi Mặt Trời, lớp khí quyển ngoài cùng (nhật hoa / corona) hiện ra rực sáng xung quanh."
+    },
+    {
+      "question_id": "sq_p2",
+      "stage": "practice",
+      "concept_id": "c_light_moon",
+      "term_ids": ["t_phase", "t_orbit"],
+      "stem_en": "Why do we see different moon phases over a month?",
+      "stem_vi_hint": "Vì sao trong một tháng ta thấy các pha Mặt Trăng khác nhau?",
+      "options": [
+        { "id": "a", "text_en": "As the Moon orbits Earth, we see different amounts of its sunlit half", "is_correct": true },
+        { "id": "b", "text_en": "Earth's shadow covers the Moon every week", "is_correct": false, "misconception_id": "m_earth_shadow_phases" },
+        { "id": "c", "text_en": "The Moon physically grows larger and smaller", "is_correct": false, "misconception_id": "m_moon_glow" },
+        { "id": "d", "text_en": "The Sun shuts off half of its lamps", "is_correct": false, "misconception_id": "m_sun_moves" }
+      ],
+      "explanation_vi": "Một nửa Mặt Trăng luôn được Mặt Trời chiếu sáng; khi nó quay quanh Trái Đất, góc nhìn của ta thay đổi nên thấy trăng lưỡi liềm, bán nguyệt rồi trăng tròn."
+    },
+    {
+      "question_id": "sq_p3",
+      "stage": "practice",
+      "concept_id": "c_solar_ec",
+      "term_ids": ["t_solar_eclipse", "t_new_moon"],
+      "stem_en": "In our Eclipse Lab, which orbital angle aligns Sun–Moon–Earth for a solar eclipse?",
+      "stem_vi_hint": "Trong Lab Nhật thực, góc quỹ đạo nào xếp Mặt Trời – Mặt Trăng – Trái Đất thẳng hàng gây Nhật thực?",
+      "options": [
+        { "id": "a", "text_en": "180° (New Moon)", "is_correct": true },
+        { "id": "b", "text_en": "0° (Full Moon)", "is_correct": false, "misconception_id": "m_swap_eclipse" },
+        { "id": "c", "text_en": "90° (First Quarter)", "is_correct": false, "misconception_id": "m_earth_shadow_phases" },
+        { "id": "d", "text_en": "270° (Last Quarter)", "is_correct": false, "misconception_id": "m_earth_shadow_phases" }
+      ],
+      "explanation_vi": "Tại góc 180°, Mặt Trăng nằm thẳng giữa Mặt Trời và Trái Đất, tạo hiện tượng Nhật thực (New Moon)."
+    },
+    {
+      "question_id": "sq_p4",
+      "stage": "practice",
+      "concept_id": "c_lunar_ec",
+      "term_ids": ["t_lunar_eclipse", "t_umbra"],
+      "stem_en": "Why does the Moon appear dark red during a total lunar eclipse?",
+      "stem_vi_hint": "Vì sao Mặt Trăng chuyển màu đỏ sẫm khi xảy ra nguyệt thực toàn phần?",
+      "options": [
+        { "id": "a", "text_en": "Earth's atmosphere bends red sunlight into Earth's shadow", "is_correct": true },
+        { "id": "b", "text_en": "The Moon catches on fire during full moon", "is_correct": false, "misconception_id": "m_moon_glow" },
+        { "id": "c", "text_en": "The Moon moves between Sun and Earth", "is_correct": false, "misconception_id": "m_swap_eclipse" },
+        { "id": "d", "text_en": "Clouds turn the Moon solid red", "is_correct": false, "misconception_id": "m_earth_shadow_phases" }
+      ],
+      "explanation_vi": "Khí quyển Trái Đất tán xạ ánh sáng xanh và bẻ cong ánh sáng đỏ đi vào vùng bóng tối umbra, chiếu lên bề mặt Mặt Trăng."
+    },
+    {
+      "question_id": "sq_p5",
+      "stage": "practice",
+      "concept_id": "c_day_year",
+      "term_ids": ["t_orbit", "t_rotation"],
+      "stem_en": "Roughly how long does Earth take to complete one full orbit around the Sun?",
+      "stem_vi_hint": "Trái Đất mất khoảng bao lâu để quay hết 1 vòng quanh Mặt Trời?",
+      "options": [
+        { "id": "a", "text_en": "About 365 days (1 year)", "is_correct": true },
+        { "id": "b", "text_en": "24 hours (1 day)", "is_correct": false, "misconception_id": "m_sun_moves" },
+        { "id": "c", "text_en": "29.5 days (1 lunar month)", "is_correct": false, "misconception_id": "m_earth_shadow_phases" },
+        { "id": "d", "text_en": "7 days (1 week)", "is_correct": false, "misconception_id": "m_sun_moves" }
+      ],
+      "explanation_vi": "Một vòng quỹ đạo quanh Mặt Trời mất khoảng 365,25 ngày (1 năm). Tự quay quanh trục mới mất 24 giờ (1 ngày)."
+    },
+    {
+      "question_id": "sq_p6",
+      "stage": "practice",
+      "concept_id": "c_light_moon",
+      "term_ids": ["t_phase", "t_new_moon", "t_full_moon"],
+      "stem_en": "At 90° (First Quarter), what fraction of the Moon's side facing Earth is lit by the Sun?",
+      "stem_vi_hint": "Ở góc 90° (bán nguyệt đầu kỳ), bao nhiêu phần nửa Mặt Trăng hướng về Trái Đất được chiếu sáng?",
+      "options": [
+        { "id": "a", "text_en": "50% (half)", "is_correct": true },
+        { "id": "b", "text_en": "0% (completely dark)", "is_correct": false, "misconception_id": "m_earth_shadow_phases" },
+        { "id": "c", "text_en": "100% (full circle)", "is_correct": false, "misconception_id": "m_swap_eclipse" },
+        { "id": "d", "text_en": "25% (thin sliver)", "is_correct": false, "misconception_id": "m_moon_glow" }
+      ],
+      "explanation_vi": "Ở góc 90°, tia sáng Mặt Trời chiếu vuông góc với đường nhìn từ Trái Đất nên ta thấy đúng một nửa (50%) đĩa trăng sáng."
+    }
+  ]
+}

@@ -63,8 +63,11 @@
 | [x] | `INT-1` / `F-08` | Migration cầu nối `003` (khóa học, bộ đề, gói học, quyền học, nhật ký duyệt, `prerequisite_ids`, cột FSRS, sửa `prevent_role_escalation()`) | PR #1 merged; Cloud `003` applied; Security Advisor `0` SQL/RLS lints |
 | [x] | `INT-3` / `F-09` | Tài khoản gia đình nhiều con, quản lý gói học/bộ đề trong `#admin`, Docker VPS, migration `004` | PR #2 merged; Cloud `004` applied; Security Advisor `0` SQL/RLS lints |
 | [x] | `F-11-G23-G67` | Châu PR #3: Clean-room Khối 2–3 & Khối 6–7 (`40` Qs + `73` terms) + test chống trùng toàn `content-staging/` | Integrated on `main`; seeded Cloud `draft`; `content-staging-g23-g67.test.ts` `5/5` |
-| [x] | `F-11-B1` | Phương: Lô Vật lý & Hóa học Khối 4–5 Đợt 1 (`40` Qs + `30` terms) + Khóa #3 Đòn bẩy Archimedes (`CourseLeverLab`) | Cloud `29 approved`, `101 draft`, `170` terms, `129` skill nodes; Vitest `11/11` (`75/75`) |
-| [x] | `F-11-Chau-B2` | Châu: Mở rộng Clean-room Khối 2–3 (`+40` câu `L1–L2` + `40` từ) & Khối 6–7 (`+40` câu `L1–L3` + `40` từ) | `npm run verify` xanh (`79/79`), `content-staging-g23-g67.test.ts` `9/9`; chờ seed Cloud `draft` |
+| [x] | `F-11-B1` | Phương: Lô Vật lý & Hóa học Khối 4–5 Đợt 1 (`40` Qs + `30` terms) + Khóa #3 Đòn bẩy Archimedes (`CourseLeverLab`) | `c47b0c55`; Vitest `11/11` (`75/75`), E2E `10/10` (`14.2s`) |
+| [x] | `F-11-B2` | Phương: Lô Sinh học GSA Khối 4–5 Đợt 2 (`40` Qs + `30` terms, SVG tế bào/chuỗi thức ăn) | Seeded Cloud `draft`; `content-staging*.test.ts` green |
+| [x] | `F-11-B3` | Phương: Lô Trái đất & Thiên văn Khối 4–5 Đợt 3 (`40` Qs + `30` terms, SVG chu trình đá/trục nghiêng 23,5°) | Seeded Cloud `draft`; Cloud **`29 approved`, `181 draft`, `230` terms, `209` skill_nodes** |
+| [x] | `F-16` | Sponsor Blitz: **6 Khóa học 4 bước**, **6 Lab đủ 5 trụ cột**, **4 luật chấm Olympic** (`IKSC`/`VANDA`/`HKISO`/`PIMSO`), & **Luyện tập theo chuyên đề (`strand_practice`)** | `CourseSeparationLab`, `CourseWaterCycleLab`, `LabsView`, `ExamSetup`, `courses.test.ts`, `scoring.test.ts` |
+| [x] | `F-11-Chau-B2` | Châu: Mở rộng Clean-room Khối 2–3 (`+40` câu `L1–L2` + `36` từ) & Khối 6–7 (`+40` câu `L1–L3` + `32` từ) | Synced `82251ef`; `npm run verify` xanh (`84/84`), `content-staging-g23-g67.test.ts` `9/9`; chờ seed Cloud `draft` |
 
 ---
 
