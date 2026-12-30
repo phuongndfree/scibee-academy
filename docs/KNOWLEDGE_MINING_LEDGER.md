@@ -8,14 +8,14 @@
 
 | Chỉ số | Hiện tại | Mục tiêu | Tỷ lệ đã làm | **% Chưa khai phá** |
 | :--- | :---: | :---: | :---: | :---: |
-| **Nguồn tài liệu gốc (Sheet `Database`) đã rút trực tiếp** | **`1 / 14`** *(đã bắt đầu `#3 HKISO 4–5`)* | `14` nguồn | **`7.1%`** | **`92.9%`** |
-| **Đề thi thật (`past_paper` · `usage_type = 'exam'`) đã rút** | **`25` câu `draft`** *(chờ duyệt)* | `~550` câu | **`4.5%`** | **`95.5%`** |
-| **Kho luyện tập (`original` · `usage_type = 'practice'`) live** | **`210` câu `approved`** (`g2-3: 20`, `g4-5: 170`, `g6-7: 20`) | `~1.950` câu | **`10.8%`** | **`89.2%`** |
-| **Tổng câu hỏi trên Cloud (`draft` + `approved`)** | **`235` câu** (`210` live + `25` draft) | `~2.500` câu | **`9.4%`** | **`90.6%`** |
-| **Thuật ngữ chuyên ngành (`glossary_terms` trên Cloud)** | **`246`** | `~600` từ | **`41.0%`** | **`59.0%`** |
+| **Nguồn tài liệu Olympic đang mở (đã bỏ qua `#14 Cambridge`)** | **`2 / 13`** *(đang rút `#1` & `#3`)* | `13` nguồn | **`15.4%`** | **`84.6%`** |
+| **Đề thi thật (`past_paper` · `usage_type = 'exam'`) đã rút** | **`160` câu `draft`** (`g2-3: 80`, `g4-5: 80`) | `~1.000` câu | **`16.0%`** | **`84.0%`** |
+| **Kho luyện tập (`original` · `usage_type = 'practice'`) live** | **`210` câu `approved`** (`g2-3: 20`, `g4-5: 170`, `g6-7: 20`) | `~1.500` câu | **`14.0%`** | **`86.0%`** |
+| **Tổng câu hỏi trên Cloud (`draft` + `approved`)** | **`370` câu** (`210` live + `160` draft) | `~2.500` câu | **`14.8%`** | **`85.2%`** |
+| **Thuật ngữ chuyên ngành (`glossary_terms` trên Cloud)** | **`321`** | `~600` từ | **`53.5%`** | **`46.5%`** |
 | **Khóa học tương tác 4 bước (`public.courses`)** | **`6`** (đủ 5 trụ cột) | `12` khóa | **`50.0%`** | **`50.0%`** |
 
-> **Phân tách rõ 2 bộ đề (`usage_type`):** Đã gắn lại `210` câu biên soạn gốc thành `usage_type = 'practice'`, và nạp lô **`25` câu đề thi thật đầu tiên** từ `#3 HKISO 4–5` (`Preliminary Round 2021–2022 G4 & G5`) ở chế độ `question_origin = 'past_paper'`, `usage_type = 'exam'`, `qa_status = 'draft'`.
+> **Phân công mở rộng:** Đã bật **Chế độ Hybrid** (`scripts/extract-pdf-clean.py` tiền xử lý 0 token + `flash`/DeepSeek), bỏ qua `#14 Cambridge`, và tạo bàn giao [`docs/HERMES_DEEPSEEK_BRIEF.md`](./HERMES_DEEPSEEK_BRIEF.md) để **Hermes Agent (DeepSeek)** nhận các làn **`H1` (`IKSC`) → `H2` (`HKISO 6–7` & phần còn lại `4–5`) → `H3` (`ASMO`) → `H4` (`IMSO Science`)** không trùng lặp.
 
 ---
 
@@ -23,10 +23,10 @@
 
 | # | Ưu tiên | Kỳ thi / Nhóm | Loại nguồn | Tham chiếu an toàn (ID / Host) | Ghi chú khai phá | Trạng thái | Đã rút | Đã kiểm định | Nạp Cloud `draft` |
 | :-: | :-: | :--- | :--- | :--- | :--- | :-: | :-: | :-: | :-: |
-| 1 | **P0** | **HKISO** (*Sắp thi*) | File trực tiếp (2–3 QG) | Drive File ID: `1McbCsGtM01DGJ5lkQFNSu9OKn1kPXrfh` | Rút đầu tiên cho Khối 2–3 | `pending` | 0 | 0 | 0 |
-| 2 | **P0** | **HKISO** (*Sắp thi*) | File trực tiếp (2–3 QT) | Drive File ID: `1Mk1nDfFA2vp4mTzmWX5L-m7kVvV83y2z` | Đề quốc tế Khối 2–3 | `pending` | 0 | 0 | 0 |
-| 3 | **P0** | **HKISO** (*Sắp thi*) | File trực tiếp (4–5 QG) | Drive File ID: `1V_FV3qAUw-Qfa1dcLRBA19W3WEeK8dFA` | 110 trang, đã rút `Preliminary 2021–2022 G4 & G5` (còn Phần 1 ôn tập, 2020–2021 & Heat Round) | `in_progress` | 25 | 25 | 25 |
-| 4 | **P0** | **HKISO** (*Sắp thi*) | File trực tiếp (6–7 QG) | Drive File ID: `1m8fqNjQQRnS_J-RrrM55b0BgOeTfEo2T` | Rút cho Khối 6–7 (`L2/L3`) | `pending` | 0 | 0 | 0 |
+| 1 | **P0** | **HKISO** (*Sắp thi*) | File trực tiếp (2–3 QG) | Drive File ID: `1McbCsGtM01DGJ5lkQFNSu9OKn1kPXrfh` | 87 trang; đã rút `Preliminary 2020–2022` & `Heat 2021–2022` G2–G3 (còn Phần 1 ôn tập & Heat 2019–2021) | `in_progress` | 80 | 80 | 80 |
+| 2 | **P0** | **HKISO** (*Sắp thi*) | File trực tiếp (2–3 QT) | Drive File ID: `1Mk1nDfFA2vp4mTzmWX5L-m7kVvV83y2z` | 71 trang; đã tải & xem TOC offline | `pending` | 0 | 0 | 0 |
+| 3 | **P0** | **HKISO** (*Sắp thi*) | File trực tiếp (4–5 QG) | Drive File ID: `1V_FV3qAUw-Qfa1dcLRBA19W3WEeK8dFA` | 110 trang; đã rút `Preliminary 2020–2022` & `Heat 2021–2022` G4–G5 (còn Phần 1 ôn tập & Heat 2019–2021) | `in_progress` | 80 | 80 | 80 |
+| 4 | **P0** | **HKISO** (*Sắp thi*) | File trực tiếp (6–7 QG) | Drive File ID: `1m8fqNjQQRnS_J-RrrM55b0BgOeTfEo2T` | 127 trang; giao Hermes Lane `H2` (xem `HERMES_DEEPSEEK_BRIEF.md`) | `pending` | 0 | 0 | 0 |
 | 5 | **P0** | **HKISO** (*Sắp thi*) | Thư mục tổng hợp | Drive Folder ID: `1mGHaIn42nxxorjqOVYcsioDskeWWladg` | Kiểm tra trùng với #1–#4 | `pending` | 0 | 0 | 0 |
 | 6 | **P1** | **IKSC** | Website BTC chính thức | `kangaroopakistan.org/contests/iksc` | Nguồn Past Papers gốc chuẩn | `pending` | 0 | 0 | 0 |
 | 7 | **P1** | **IKSC** | Thư mục tổng hợp | Drive Folder ID: `1_X93P-Hc7cV008Uk3dnXC5WACOQmHis2` | Lọc trùng với nguồn #6 | `pending` | 0 | 0 | 0 |
@@ -36,7 +36,7 @@
 | 11 | **P2** | **IMSO** | File tổng hợp (2011–2021) | Drive File ID: `1O1CfOKv-z3xCcRgq5l4puHEALybOVCAz` | Lọc theo mức `L2/L3` Khối 4–7 | `pending` | 0 | 0 | 0 |
 | 12 | **P2** | **ASMO** | Thư mục Drive | Drive Folder ID: `1fLxMnDkc04Rl89NZOIDaHUF7u-VBtMyr` | Chỉ lấy phân môn **Science** | `pending` | 0 | 0 | 0 |
 | 13 | **P3** | **Tổng hợp** | Thư mục Drive | Drive Folder ID: `1tTMaii0IOJuOYXGe-GcXSL3FgqQqGFxx` | Phân loại theo kỳ thi & chống trùng | `pending` | 0 | 0 | 0 |
-| 14 | **P3** | **Cambridge** | Thư mục Drive | Drive Folder ID: `150KkDfBTr8SLFx-C8Rr8yUp1f9v8nqXp` | **Lẫn Math & English — chỉ lấy Science** | `pending` | 0 | 0 | 0 |
+| 14 | **—** | **Cambridge** | Thư mục Drive | Drive Folder ID: `150KkDfBTr8SLFx-C8Rr8yUp1f9v8nqXp` | Founder chốt **bỏ qua** (tập trung 13 nguồn Olympic cốt lõi) | `skipped_by_founder` | 0 | 0 | 0 |
 
 ---
 
@@ -56,3 +56,5 @@
 | :---: | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
 | 2026-12-31 | `INIT-LEDGER` | — | — | 0 | — | — | 0 | Khởi tạo sổ theo dõi 14 nguồn; sẵn sàng chạy đợt đầu tiên (`#3 HKISO 4–5 QG`) |
 | 2026-12-31 | `HKISO-B1` | `#3` | `past_paper` / `exam` | 25 | `A=7, B=6, C=6, D=6` (`maxRun=2`) | `PASS` (`0` err, `0` warn) | 25 | Preliminary Round 2021–2022 (G4: 15, G5: 10); bỏ G4-Q15 mơ hồ, G5-Q8/Q16 thiếu hình gốc, G5-Q11/Q12 trùng; vẽ lại 4 SVG sạch + 16 thuật ngữ mới |
+| 2026-12-31 | `HKISO-B2` | `#3` | `past_paper` / `exam` | 55 | `A=14, B=14, C=13, D=14` (`maxRun=2`) | `PASS` (`0` err, `0` warn) | 55 | Hybrid `flash` từ `extract-pdf-clean.py`: Preliminary 2020–2021 + Heat 2021–2022 (G4 & G5); bỏ 17 câu lỗi/thiếu hình; kèm từ điển Wave 1 (+76 từ mới chung) |
+| 2026-12-31 | `HKISO-G23-B1` | `#1` | `past_paper` / `exam` | 80 | `A=20, B=20, C=20, D=20` (`maxRun=2`) | `PASS` (`0` err, `0` warn) | 80 | Hybrid `flash`: Preliminary 2020–2022 + Heat 2021–2022 (G2 & G3, chỉ `L1/L2`); tự lọc bỏ 4 câu trùng stem + 20 câu thiếu hình/mơ hồ |

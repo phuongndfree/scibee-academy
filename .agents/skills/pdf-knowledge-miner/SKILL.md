@@ -85,7 +85,20 @@ Script kiểm tra:
 
 ---
 
-## 3. Lan can An toàn Tuyệt đối (Hard Guardrails)
+## 3. Chế độ Hybrid Tiết kiệm 70–80% Token (Khuyên dùng)
+
+Chốt bởi Founder (31/12/2026) — **bỏ qua nguồn `#14 Cambridge`** (tập trung 13 nguồn Olympic cốt lõi):
+1. **Tiền xử lý 0 token bằng script cục bộ (`scripts/extract-pdf-clean.py`):**
+   ```bash
+   python scripts/extract-pdf-clean.py <offline.pdf> --out-txt <clean.txt> --pages 63-76,101-102
+   ```
+   Tự động cắt sạch header/footer/SĐT lặp lại (`FERMAT Education`, `Email:`, `zalo.me`, số trang) và đánh dấu `[PAGE N | diagrams=K]`.
+2. **Tách Subagent `flash` độc lập cho mỗi lát 30–50 câu:** context sạch, chỉ đọc file `.txt` đã rút gọn, xuất JSON riêng trong `scratch/` — không nạp cả PDF nặng vào hội thoại chính.
+3. **Chỉ chạy `validate-mined-batch.mjs` (0 token) sau mỗi lô**, và chạy Browser Tester sau mỗi mốc **100–150 câu** mới được duyệt lên live.
+
+---
+
+## 4. Lan can An toàn Tuyệt đối (Hard Guardrails)
 
 1. **Zero-PDF / Zero-Drive-Link:** Cấm commit file tài liệu nhị phân, ảnh crop từ tài liệu bên thứ ba, hoặc URL chia sẻ Drive vào Git hay Supabase Storage.
 2. **Không watermark:** Loại sạch tên trung tâm/cá nhân khác (`GSA`, `globalscienceacademy`, `Fermat Edu`...).
