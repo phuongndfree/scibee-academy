@@ -1,0 +1,97 @@
+import { expect, test } from '@playwright/test';
+
+test.describe('SciBee Academy — E2E Smoke Suite', () => {
+  test('1. B2C Home loads cleanly on desktop & mobile with zero internal leaks', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+
+    await page.goto('/');
+    await expect(page.getByText('SciBee Academy').first()).toBeVisible();
+
+    const bodyText = await page.locator('body').innerText();
+    expect(bodyText).not.toMatch(/Cổ đông/i);
+    expect(bodyText).not.toMatch(/\bMRR\b/);
+    expect(bodyText).not.toMatch(/90%\s*phụ huynh/i);
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth
+    );
+    expect(overflow).toBeLessThanOrEqual(2);
+    expect(errors).toEqual([]);
+  });
+
+  test('2. Full 10-question IKSC exam flow (deselect, glossary modal, submit radar)', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+
+    await page.goto('/');
+    await page.getByRole('tab', { name: /Thi thử 30 câu/i }).click();
+    await page.getByRole('button', { name: /Bắt đầu làm bài ngay/i }).click();
+    await page.getByRole('button', { name: /Vào làm luôn/i }).click();
+
+    const firstArticle = page.locator('article').first();
+    await firstArticle.locator('button').filter({ hasText: /^A/ }).first().click();
+    await expect(page.getByText('Đã trả lời: 1/10')).toBeVisible();
+
+    await firstArticle.getByRole('button', { name: 'Bỏ chọn' }).click();
+    await expect(page.getByText('Đã trả lời: 0/10')).toBeVisible();
+
+    await firstArticle.locator('button').filter({ hasText: /^A/ }).first().click();
+    await page.locator('article').nth(1).locator('button').filter({ hasText: /^B/ }).first().click();
+
+    const glossBtn = page.locator('button.gloss-term').first();
+    await glossBtn.click();
+    await expect(page.getByRole('button', { name: 'Nghe phát âm' })).toBeVisible();
+    await page.getByRole('button', { name: 'Đóng' }).click();
+
+    await page.getByRole('button', { name: /Nộp bài →/i }).click();
+    await expect(page.getByRole('button', { name: /In Phiếu Câu Làm Sai/i })).toBeVisible();
+    await expect(page.getByRole('img', { name: /Biểu đồ Radar/i })).toBeVisible();
+    expect(errors).toEqual([]);
+  });
+
+  test('3. Interactive Labs: Circuit B1 blow keeps B2 at 6.00W, Lever & Eclipse render', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+
+    await page.goto('/');
+    await page.getByRole('tab', { name: /3 Lab tương tác/i }).click();
+    await expect(page.getByText('6.00 W').first()).toBeVisible();
+
+    await page.getByRole('button', { name: /Bóng B1/i }).click();
+    await expect(page.getByText('Hở mạch')).toBeVisible();
+    await expect(page.getByText('6.00 W').first()).toBeVisible();
+
+    await page.getByRole('button', { name: /Đòn bẩy/i }).click();
+    await expect(page.getByText(/CÂN BẰNG/i)).toBeVisible();
+
+    await page.getByRole('button', { name: /Nhật thực/i }).click();
+    await expect(page.getByText(/NHẬT THỰC!/i)).toBeVisible();
+    expect(errors).toEqual([]);
+  });
+
+  test('4. VPBank VietQR modal displays real beneficiary account', async ({ page }) => {
+    await page.goto('/');
+    await page.getByRole('button', { name: /Giữ suất 249K/i }).click();
+    await expect(page.getByText('906288528').first()).toBeVisible();
+    await expect(page.getByText(/Hộ kinh doanh sách APP ANBEE/i).first()).toBeVisible();
+  });
+
+  test('5. Parent Corner PIN unlock shows A4 sheet & #admin cloud link', async ({ page }) => {
+    await page.goto('/');
+    await page.getByRole('tab', { name: /Góc Ba Mẹ/i }).click();
+    await page.getByPlaceholder(/Nhập PIN/i).fill('2027');
+    await page.getByRole('button', { name: /Mở khóa Góc Ba Mẹ/i }).click();
+    await expect(page.getByRole('button', { name: /In Phiếu A4/i })).toBeVisible();
+
+    await page.getByRole('button', { name: /Cấu hình & Quản trị/i }).click();
+    await expect(page.getByRole('link', { name: /Mở Cổng Quản trị/i })).toHaveAttribute('href', '#admin');
+  });
+
+  test('6. Admin Portal (#admin) renders Supabase Auth screen pre-filled', async ({ page }) => {
+    await page.goto('/#admin');
+    await expect(page.getByText('Cổng Quản trị SciBee')).toBeVisible();
+    await expect(page.locator('input[type="email"]')).toHaveValue('phuongndfree@gmail.com');
+  });
+});

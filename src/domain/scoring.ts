@@ -1,4 +1,4 @@
-import type { Question, ScoringMode, StrandKey } from '../types';
+import type { ExamMode, Question, ScoringMode, StrandKey } from '../types';
 
 export interface ScoringRule {
   name: string;
@@ -44,6 +44,32 @@ export interface GradeResult {
 }
 
 const ALL_STRANDS: StrandKey[] = ['physics', 'biology', 'chemistry', 'earth', 'space'];
+
+/**
+ * Selects a balanced 10-question diagnostic (2 per strand) or returns the full bank.
+ */
+export function selectQuestionsForMode(allQuestions: Question[], mode: ExamMode): Question[] {
+  if (mode === 'full30') return allQuestions;
+  const picked: Question[] = [];
+  const used = new Set<string>();
+  for (const strand of ALL_STRANDS) {
+    const items = allQuestions.filter((q) => q.strandKey === strand).slice(0, 2);
+    for (const q of items) {
+      picked.push(q);
+      used.add(q.id);
+    }
+  }
+  if (picked.length < 10) {
+    for (const q of allQuestions) {
+      if (picked.length >= 10) break;
+      if (!used.has(q.id)) {
+        picked.push(q);
+        used.add(q.id);
+      }
+    }
+  }
+  return picked;
+}
 
 export function gradeExam(
   questions: Pick<Question, 'id' | 'strandKey' | 'correct'>[],

@@ -1,0 +1,126 @@
+import type { ExamMode, ScoringMode } from '../../types';
+import { SCORING_RULES } from '../../domain/scoring';
+
+interface ExamSetupProps {
+  examMode: ExamMode;
+  scoringMode: ScoringMode;
+  totalQuestions: number;
+  hasDraft: boolean;
+  onSelectMode: (mode: ExamMode) => void;
+  onSelectScoring: (mode: ScoringMode) => void;
+  onResumeDraft: () => void;
+  onDiscardDraft: () => void;
+  onStart: () => void;
+}
+
+export function ExamSetup({
+  examMode,
+  scoringMode,
+  totalQuestions,
+  hasDraft,
+  onSelectMode,
+  onSelectScoring,
+  onResumeDraft,
+  onDiscardDraft,
+  onStart,
+}: ExamSetupProps) {
+  return (
+    <div className="space-y-5 animate-fade-in">
+      <div className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-6 sm:p-8 space-y-5">
+        <div className="space-y-1.5">
+          <span className="text-[11px] font-extrabold uppercase tracking-wider text-[var(--primary)]">
+            Thi thử miễn phí · Không cần OTP / Đăng nhập
+          </span>
+          <h1 className="text-2xl font-black text-[var(--ink)]">Chọn cấu trúc đề &amp; luật chấm điểm</h1>
+          <p className="text-xs sm:text-sm text-[var(--muted)]">
+            Toàn bộ {totalQuestions} câu hỏi Khối 4–5 đủ 5 trụ cột (Vật lý, Sinh học, Hóa học, Trái đất, Thiên văn), kèm hình vẽ vector và từ điển chạm-dịch phát âm.
+          </p>
+        </div>
+
+        {hasDraft && (
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--amber)] bg-[var(--amber-soft)] p-3.5 text-xs">
+            <span className="font-bold text-[var(--amber)]">Bạn đang có 1 bài làm dở đã được tự động lưu.</span>
+            <div className="flex gap-2">
+              <button
+                type="button"
+                onClick={onResumeDraft}
+                className="rounded-lg bg-[var(--amber)] px-3 py-1.5 font-extrabold text-white cursor-pointer"
+              >
+                Làm tiếp bài dở
+              </button>
+              <button
+                type="button"
+                onClick={onDiscardDraft}
+                className="rounded-lg border border-[var(--amber)] px-3 py-1.5 font-bold text-[var(--amber)] cursor-pointer"
+              >
+                Xóa nháp
+              </button>
+            </div>
+          </div>
+        )}
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="rounded-xl border border-[var(--border)] bg-[var(--bg)] p-4 space-y-3">
+            <h2 className="text-sm font-extrabold text-[var(--ink)]">1. Chọn độ dài đề thi</h2>
+            <button
+              type="button"
+              onClick={() => onSelectMode('quick10')}
+              className={`w-full rounded-xl border p-3.5 text-left transition cursor-pointer ${
+                examMode === 'quick10'
+                  ? 'border-[var(--primary)] bg-[var(--primary-soft)] ring-1 ring-[var(--primary)]'
+                  : 'border-[var(--border)] bg-[var(--card)] hover:border-[var(--primary)]'
+              }`}
+            >
+              <div className="text-sm font-extrabold text-[var(--ink)]">Đề chẩn đoán nhanh (10 câu · 15 phút)</div>
+              <div className="text-xs text-[var(--muted)] mt-0.5">2 câu mỗi trụ cột — hoàn hảo để học thử &amp; vẽ Radar 5 mảng.</div>
+            </button>
+            <button
+              type="button"
+              onClick={() => onSelectMode('full30')}
+              className={`w-full rounded-xl border p-3.5 text-left transition cursor-pointer ${
+                examMode === 'full30'
+                  ? 'border-[var(--primary)] bg-[var(--primary-soft)] ring-1 ring-[var(--primary)]'
+                  : 'border-[var(--border)] bg-[var(--card)] hover:border-[var(--primary)]'
+              }`}
+            >
+              <div className="text-sm font-extrabold text-[var(--ink)]">
+                Đề chuẩn kỳ thi ({totalQuestions} câu · 60 phút)
+              </div>
+              <div className="text-xs text-[var(--muted)] mt-0.5">Đủ 5 trụ cột, đầy đủ hình vẽ &amp; giải thích từng đáp án nhiễu.</div>
+            </button>
+          </div>
+
+          <div className="rounded-xl border border-[var(--border)] bg-[var(--bg)] p-4 space-y-3">
+            <h2 className="text-sm font-extrabold text-[var(--ink)]">2. Chọn luật chấm điểm thực tế</h2>
+            {(['iksc', 'vanda'] as ScoringMode[]).map((m) => (
+              <button
+                key={m}
+                type="button"
+                onClick={() => onSelectScoring(m)}
+                className={`w-full rounded-xl border p-3.5 text-left transition cursor-pointer ${
+                  scoringMode === m
+                    ? 'border-[var(--primary)] bg-[var(--primary-soft)] ring-1 ring-[var(--primary)]'
+                    : 'border-[var(--border)] bg-[var(--card)] hover:border-[var(--primary)]'
+                }`}
+              >
+                <div className="text-sm font-extrabold text-[var(--ink)]">{SCORING_RULES[m].name}</div>
+                <div className="text-xs font-semibold text-[var(--primary)] mt-0.5">{SCORING_RULES[m].badge}</div>
+              </button>
+            ))}
+            <p className="text-[11px] text-[var(--muted)]">
+              * Có sẵn nút <strong>“Bỏ chọn”</strong> trên từng câu để học sinh không mất điểm oan trên đề có trừ điểm sai.
+            </p>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          onClick={onStart}
+          className="w-full sm:w-auto rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 px-8 py-3.5 text-sm font-extrabold text-white shadow-md hover:opacity-95 cursor-pointer"
+        >
+          Bắt đầu làm bài ngay →
+        </button>
+      </div>
+    </div>
+  );
+}

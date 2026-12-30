@@ -47,6 +47,18 @@
 
 ---
 
+## M2.5 — Pre-Feature Hardening & Standardization ("Chốt Móng 100%")
+| Status | ID | Deliverable | Verification Proof |
+| :---: | :--- | :--- | :--- |
+| [x] | `M2.5-1` | Fix CMS → B2C disconnect via `src/lib/contentService.ts` (live Supabase `questions` + `glossary_terms` with static fallback) | `App.tsx` loads live catalog; `GlossaryModal` case-insensitive lookup |
+| [x] | `M2.5-2` | Split 3 God Files into modular `< 260`-line feature folders (`features/exam`, `features/labs`, `features/parent`) + `React.lazy` & `manualChunks` | `vite build` 0 chunk warnings |
+| [x] | `M2.5-3` | ESLint architectural gate (`eslint.config.js`): bans `react`/`supabase` in `domain/`, bans direct `supabase` imports in UI | `npm run lint` 0 errors |
+| [x] | `M2.5-4` | Webhook pure domain logic (`src/domain/webhook.ts`: secret check, memo parser, idempotent PATCH URL) + unit tests | `webhook.test.ts` green |
+| [x] | `M2.5-5` | Playwright real-browser E2E smoke suite (`e2e/smoke.spec.ts`, 6 flows incl. mobile `390×844` & `#admin`) | `npm run test:e2e` 6/6 passed |
+| [x] | `M2.5-6` | GitHub Branch Protection on `main` requiring green `verify` CI check | Enabled via `gh api` |
+
+---
+
 ## M3 — Wave 1–3 Content Scale (Ticket `P1-1`)
 | Status | ID | Deliverable | Verification Proof |
 | :---: | :--- | :--- | :--- |

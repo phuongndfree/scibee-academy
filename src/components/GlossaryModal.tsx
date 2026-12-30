@@ -1,13 +1,15 @@
 import { useEffect, useState } from 'react';
 import { Volume2, X } from 'lucide-react';
+import type { GlossaryEntry } from '../types';
 import { GLOSSARY } from '../data';
 
 interface GlossaryModalProps {
   termKey: string | null;
+  glossary?: Record<string, GlossaryEntry>;
   onClose: () => void;
 }
 
-export function GlossaryModal({ termKey, onClose }: GlossaryModalProps) {
+export function GlossaryModal({ termKey, glossary = GLOSSARY, onClose }: GlossaryModalProps) {
   const [speechMsg, setSpeechMsg] = useState('');
 
   useEffect(() => {
@@ -15,7 +17,10 @@ export function GlossaryModal({ termKey, onClose }: GlossaryModalProps) {
   }, [termKey]);
 
   if (!termKey) return null;
-  const entry = GLOSSARY[termKey];
+  const lower = termKey.toLowerCase();
+  const matchedKey =
+    glossary[termKey] ? termKey : Object.keys(glossary).find((k) => k.toLowerCase() === lower);
+  const entry = matchedKey ? glossary[matchedKey] : undefined;
   if (!entry) return null;
 
   function speak() {

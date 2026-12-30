@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { ArrowLeft, LogOut, RefreshCw, ShieldCheck } from 'lucide-react';
 import type { SiteConfig } from '../../types';
-import { supabase } from '../../lib/supabase';
 import {
   fetchAdminDashboardData,
   getStaffSession,
@@ -9,6 +8,7 @@ import {
   signInStaff,
   signOutStaff,
   signUpStaff,
+  subscribeAuthChanges,
   type AdminDashboardData,
   type StaffSession,
 } from '../../lib/adminService';
@@ -63,11 +63,9 @@ export function AdminPortal({ config, onExit, onGlobalConfigUpdated }: AdminPort
 
   useEffect(() => {
     void refreshSession();
-    if (!supabase) return;
-    const { data: listener } = supabase.auth.onAuthStateChange(() => {
+    return subscribeAuthChanges(() => {
       void refreshSession();
     });
-    return () => listener.subscription.unsubscribe();
   }, []);
 
   async function handleAuth(e: React.FormEvent) {

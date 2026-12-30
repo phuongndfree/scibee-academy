@@ -1,21 +1,37 @@
-import { useEffect, useState } from 'react';
-import type { AppTab, LabId, LangMode, SiteConfig, ThemeMode } from './types';
+import { lazy, Suspense, useEffect, useState } from 'react';
+import type { AppTab, GlossaryEntry, LabId, LangMode, Question, SiteConfig, ThemeMode } from './types';
 import { getSiteConfig } from './config/site';
 import { getAttempts } from './lib/storage';
 import { fetchPublicSiteSettings } from './lib/adminService';
-import { ALL_QUESTIONS } from './data';
+import { fetchPublishedCatalog } from './lib/contentService';
+import { ALL_QUESTIONS, GLOSSARY } from './data';
 import { Header } from './components/Header';
 import { HomeView } from './components/HomeView';
-import { ExamView } from './components/ExamView';
-import { LabsView } from './components/LabsView';
+import { ExamView } from './features/exam/ExamView';
 import { CalendarView } from './components/CalendarView';
-import { ParentCornerView } from './components/ParentCornerView';
+import { ParentCornerView } from './features/parent/ParentCornerView';
 import { GlossaryModal } from './components/GlossaryModal';
 import { VietQrModal } from './components/VietQrModal';
-import { AdminPortal } from './features/admin/AdminPortal';
+
+const LabsView = lazy(() =>
+  import('./features/labs/LabsView').then((m) => ({ default: m.LabsView }))
+);
+const AdminPortal = lazy(() =>
+  import('./features/admin/AdminPortal').then((m) => ({ default: m.AdminPortal }))
+);
+
+function LazyFallback({ label }: { label: string }) {
+  return (
+    <div className="mx-auto max-w-md py-16 text-center text-xs font-bold text-[var(--muted)]">
+      {label}
+    </div>
+  );
+}
 
 export function App() {
   const [config, setConfig] = useState<SiteConfig>(() => getSiteConfig());
+  const [questionsCatalog, setQuestionsCatalog] = useState<Question[]>(ALL_QUESTIONS);
+  const [glossaryCatalog, setGlossaryCatalog] = useState<Record<string, GlossaryEntry>>(GLOSSARY);
   const [tab, setTab] = useState<AppTab>('home');
   const [isAdminRoute, setIsAdminRoute] = useState(() => window.location.hash === '#admin');
   const [lang, setLang] = useState<LangMode>('en');
@@ -29,16 +45,17 @@ export function App() {
     document.documentElement.setAttribute('data-theme', theme);
   }, [theme]);
 
-  // Sync global site settings from Supabase Postgres (overrides local defaults for all users)
+  // Sync global site settings & published CMS catalog from Supabase Postgres
   useEffect(() => {
     void fetchPublicSiteSettings().then((remote) => {
-      if (remote) {
-        setConfig((prev) => ({ ...remote, parentPin: prev.parentPin }));
-      }
+      if (remote) setConfig((prev) => ({ ...remote, parentPin: prev.parentPin }));
+    });
+    void fetchPublishedCatalog().then((cat) => {
+      setQuestionsCatalog(cat.questions);
+      setGlossaryCatalog(cat.glossary);
     });
   }, []);
 
-  // Hash-based #admin routing (reload-safe on GitHub Pages)
   useEffect(() => {
     const onHash = () => setIsAdminRoute(window.location.hash === '#admin');
     window.addEventListener('hashchange', onHash);
@@ -58,21 +75,23 @@ export function App() {
 
   if (isAdminRoute) {
     return (
-      <AdminPortal
-        config={config}
-        onExit={() => {
-          window.location.hash = '';
-          setIsAdminRoute(false);
-        }}
-        onGlobalConfigUpdated={(next) => setConfig(next)}
-      />
+      <Suspense fallback={<LazyFallback label="Đang tải Cổng Quản trị..." />}>
+        <AdminPortal
+          config={config}
+          onExit={() => {
+            window.location.hash = '';
+            setIsAdminRoute(false);
+          }}
+          onGlobalConfigUpdated={(next) => setConfig(next)}
+        />
+      </Suspense>
     );
   }
 
   const latest = getAttempts()[0];
   const wrongCount = latest
     ? latest.questionIds.filter((id) => {
-        const q = ALL_QUESTIONS.find((item) => item.id === id);
+        const q = questionsCatalog.find((item) => item.id === id);
         return q && latest.answers[id] !== q.correct;
       }).length
     : 0;
@@ -105,6 +124,7 @@ export function App() {
         {tab === 'home' && <HomeView config={config} onNavigate={navigate} onOpenQr={() => setQrOpen(true)} />}
         {tab === 'exam' && (
           <ExamView
+            questionsCatalog={questionsCatalog}
             lang={lang}
             onOpenGlossary={setGlossaryKey}
             onOpenLab={openLab}
@@ -112,11 +132,17 @@ export function App() {
             onAttemptSaved={() => setRefreshTick((n) => n + 1)}
           />
         )}
-        {tab === 'labs' && <LabsView activeLab={activeLab} onSelectLab={setActiveLab} />}
+        {tab === 'labs' && (
+          <Suspense fallback={<LazyFallback label="Đang tải 3 Lab tương tác..." />}>
+            <LabsView activeLab={activeLab} onSelectLab={setActiveLab} />
+          </Suspense>
+        )}
         {tab === 'calendar' && <CalendarView onNavigate={navigate} onOpenQr={() => setQrOpen(true)} />}
         {tab === 'parent' && (
           <ParentCornerView
             config={config}
+            questionsCatalog={questionsCatalog}
+            glossaryCatalog={glossaryCatalog}
             refreshTick={refreshTick}
             onConfigChange={setConfig}
             onOpenGlossary={setGlossaryKey}
@@ -133,17 +159,14 @@ export function App() {
             <span>
               {config.contact.zaloPhone ? `Zalo hỗ trợ: ${config.contact.zaloPhone}` : 'Số Zalo hỗ trợ đang cập nhật'} · Bản Nấc 0 (VANDA &amp; IKSC 2027)
             </span>
-            <a
-              href="#admin"
-              className="font-bold text-[var(--muted)] hover:text-[var(--primary)] underline decoration-dotted"
-            >
+            <a href="#admin" className="font-bold text-[var(--muted)] hover:text-[var(--primary)] underline decoration-dotted">
               ⚙ Quản trị
             </a>
           </div>
         </div>
       </footer>
 
-      <GlossaryModal termKey={glossaryKey} onClose={() => setGlossaryKey(null)} />
+      <GlossaryModal termKey={glossaryKey} glossary={glossaryCatalog} onClose={() => setGlossaryKey(null)} />
       <VietQrModal open={qrOpen} config={config} onClose={() => setQrOpen(false)} />
     </div>
   );

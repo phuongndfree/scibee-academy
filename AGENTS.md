@@ -53,8 +53,10 @@
 ## 6. Essential Commands
 ```bash
 npm run dev        # Start local Vite dev server
+npm run lint       # ESLint architectural guard (no supabase in UI, no react in domain)
 npm run typecheck  # tsc --noEmit (strict mode)
-npm run test       # vitest run (domain + physics + content integrity)
+npm run test       # vitest run (domain + physics + webhook + admin + content integrity)
+npm run test:e2e   # playwright test (6 real Chromium flows incl. mobile 390x844)
 npm run build      # tsc --noEmit && vite build
-npm run verify     # MANDATORY gate: typecheck && test && build
+npm run verify     # MANDATORY gate: lint && typecheck && test && build
 ```

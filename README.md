@@ -23,23 +23,31 @@ npm run dev                  # start local dev server
 
 ## Mandatory Quality Gate (Run Before Every Commit / PR)
 ```bash
-npm run verify               # runs tsc --noEmit && vitest run && vite build
+npm run verify               # runs eslint && tsc --noEmit && vitest run && vite build
+npm run test:e2e             # runs 6 real Chromium E2E smoke tests (incl. mobile 390x844)
 ```
 
-## Architecture (3 Strict Layers)
+## Architecture (3 Strict Layers — Enforced by ESLint)
 ```
 src/
-├── domain/          # Pure TypeScript (ZERO React / ZERO Supabase) — scoring, physics, Zod schemas
+├── domain/          # Pure TypeScript (ZERO React / ZERO Supabase) — scoring, physics, webhook, admin, Zod
 │   └── __tests__/   # Mandatory Vitest unit & content integrity tests
-├── lib/             # Data gateway (Supabase typed client, localStorage sync, anti-spam guards)
-├── data/            # Verified Grade 4–5 Science questions (30 Qs, 5 strands) & 49-term glossary
+├── lib/             # Single data gateway (Supabase typed client, contentService, adminService, storage)
+├── data/            # Verified Grade 4–5 Science fallback catalog (30 Qs, 5 strands) & 49-term glossary
 ├── config/          # Centralized site defaults & VietQR URL builder
-└── components/      # Focused UI views (Home, Exam, Labs, Calendar, Parent Corner)
+├── features/        # Independent feature modules (each file < 260 lines):
+│   ├── exam/        # Setup, QuestionCard, ResultSummary, BugModal, ExamView
+│   ├── labs/        # CircuitLab, LeverLab, EclipseLab, LabsView (lazy-loaded)
+│   ├── parent/      # WrongAnswerSheet (A4), ParentHistoryTab, ParentSettingsTab, ParentCornerView
+│   └── admin/       # #admin Cloud Portal (5 tabs, lazy-loaded, Supabase Auth + RLS)
+└── components/      # Shared shell UI (Header, HomeView, CalendarView, GlossaryModal, VietQrModal)
 supabase/
-└── migrations/      # Versioned 1-way SQL migrations (001_init_atomic_skill_graph.sql, ...)
+└── migrations/      # Versioned 1-way SQL migrations (001_init, 002_admin_and_settings, ...)
+e2e/
+└── smoke.spec.ts    # Playwright real-browser smoke suite
 .github/workflows/
-├── ci.yml           # Automated PR/push gate (typecheck + test + build)
-└── deploy.yml       # Gated GitHub Pages deployment (runs typecheck + test before build)
+├── ci.yml           # Automated PR/push gate (lint + typecheck + test + build + E2E)
+└── deploy.yml       # Gated GitHub Pages deployment
 ```
 
 ## Current Status

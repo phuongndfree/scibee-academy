@@ -1,5 +1,9 @@
 import type { BugReport, ExamAttempt, LeadEntry, PreSaleOrder } from '../types';
-import { supabase } from './supabase';
+import { isSupabaseEnabled, supabase } from './supabase';
+
+export function isCloudConnected(): boolean {
+  return isSupabaseEnabled;
+}
 
 const KEYS = {
   attempts: 'scibee_attempts_v1',

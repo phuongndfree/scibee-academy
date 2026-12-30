@@ -138,6 +138,14 @@ export async function signOutStaff(): Promise<void> {
   await supabase.auth.signOut();
 }
 
+export function subscribeAuthChanges(onChange: () => void): () => void {
+  if (!supabase) return () => {};
+  const { data: listener } = supabase.auth.onAuthStateChange(() => {
+    onChange();
+  });
+  return () => listener.subscription.unsubscribe();
+}
+
 export async function fetchAdminDashboardData(isAdmin: boolean): Promise<AdminDashboardData> {
   if (!supabase) {
     return { orders: [], leads: [], bugs: [], attemptsCount: 0, recentAttempts: [] };

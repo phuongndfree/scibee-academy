@@ -41,6 +41,23 @@
 
 ---
 
+## Ticket `P0-3`: Learning Platform Core DB (`003_learning_platform_core.sql`)
+- **Goal:** Enable selling structured courses with **Lessons → Practice → Exams** unlocked via `orders`.
+- **Schema upgrades on existing tables:**
+  - `skill_nodes`: add `prerequisite_ids text[]`, `grade_min smallint`, `grade_max smallint`, `hero_lab_id text`, `phet_sim_url text`.
+  - `questions`: add `usage_type text check (usage_type in ('practice', 'exam', 'both'))`.
+  - `wrong_items`: add FSRS columns (`stability`, `difficulty`, `reps`, `lapses`, `last_reviewed_at`).
+- **6 new RLS-protected tables:**
+  - `courses` (sellable bundles: VANDA/IKSC G4–5, Cambridge...)
+  - `course_modules` (ordered chapters/weeks)
+  - `lessons` (bilingual summary + Hero Lab/PhET link + 3-min home experiment + `is_free_preview`)
+  - `exams` (fixed exam shell with scoring rule + `question_ids[]`)
+  - `enrollments` (365-day access granted when `orders.status = 'activated'`)
+  - `lesson_progress` (per-student completion tracking)
+- **RLS rule:** Students/households can only `SELECT` non-preview lessons when an active, unexpired `enrollments` row exists.
+
+---
+
 ## Ticket `P1-1`: Two-Lane Content Pipeline (550 Qs for Waves 1–3)
 - **Goal:** Scale from 30 Qs → 250 (`15/02`) → 400 (`01/03`) → 550 (`15/03/2027`).
 - **Allowed Folders:** `scripts/content/**`, `src/data/**`, `supabase/seed/**`.
