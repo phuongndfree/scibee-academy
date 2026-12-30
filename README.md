@@ -7,12 +7,20 @@
 
 ---
 
-## Start Here (For Humans & AI Agents)
-- **[AGENTS.md](./AGENTS.md)** — Constitution, 3-layer architecture, hard DO-NOT rules & PR workflow.
-- **[docs/PROGRESS_TRACKER.md](./docs/PROGRESS_TRACKER.md)** — Live checklist of completed & pending milestones with verification proof.
-- **[docs/HANDOFF_ROADMAP.md](./docs/HANDOFF_ROADMAP.md)** — Scoped tickets (`P0-1` Real Admin Portal, `P0-2` Webhook, `P1-1` Content Scale, etc.).
-- **[docs/PRD_AND_STRATEGY.md](./docs/PRD_AND_STRATEGY.md)** — Product strategy, pricing (`249k / 399k / 699k / 799k`), 2027 VN exam calendar & Nấc 0 rules.
-- **[docs/ADR/](./docs/ADR/)** — Accepted Architecture Decision Records.
+## Multi-Agent Workspace Map (Start Here!)
+| File / Folder | Purpose |
+| :--- | :--- |
+| **[AGENTS.md](./AGENTS.md)** | Constitution, 3-layer ESLint-enforced architecture, hard DO-NOT & anti-collision rules |
+| **[docs/HANDOFF.md](./docs/HANDOFF.md)** | Shift-handoff board (`< 30` lines) — read **first** every session |
+| **[docs/DEAD_ENDS.md](./docs/DEAD_ENDS.md)** | Banned patterns & past failures — do NOT repeat |
+| **[docs/EXPERIMENTS.md](./docs/EXPERIMENTS.md)** | Verified runs & metrics (6-column table) |
+| **[docs/PROGRESS_TRACKER.md](./docs/PROGRESS_TRACKER.md)** | Live `[x]` / `[ ]` milestones with verification proof |
+| **[docs/HANDOFF_ROADMAP.md](./docs/HANDOFF_ROADMAP.md)** | Scoped tickets (`INT-1..INT-3`, `P0-2`, `P1-1`, `P1-2`, `P2-1`) with Exclusive Folders |
+| **[docs/INTEGRATION_AUDIT_chaund-N0.md](./docs/INTEGRATION_AUDIT_chaund-N0.md)** | Side-by-side audit & 3-PR cherry-pick plan for branch `chaund-N0` |
+| **[.agents/skills/tri-agent-sync/SKILL.md](./.agents/skills/tri-agent-sync/SKILL.md)** | Unified 3-role sync & 2-round arbitration skill |
+| **[.github/PULL_REQUEST_TEMPLATE.md](./.github/PULL_REQUEST_TEMPLATE.md)** | Mandatory PR checklist (`main` branch is protected — CI `verify` required) |
+| **[docs/PRD_AND_STRATEGY.md](./docs/PRD_AND_STRATEGY.md)** | Product strategy, pricing (`249k / 399k / 699k / 799k`), 2027 VN exam calendar |
+| **[docs/ADR/](./docs/ADR/)** | Accepted Architecture Decision Records |
 
 ## Quickstart
 ```bash

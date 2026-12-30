@@ -1,6 +1,32 @@
 # SciBee Academy — Engineering Handoff Roadmap
 
-> Every ticket below is scoped to prevent cross-agent conflicts. Follow `AGENTS.md` strictly: work on `feat/<ticket-id>-<short-name>`, pass `npm run verify`, update `docs/PROGRESS_TRACKER.md`, and open a PR for CI review.
+> Every ticket below is scoped to prevent cross-agent conflicts. Follow `AGENTS.md` strictly: work on `feat/<ticket-id>-<short-name>`, open a **Draft PR early**, stay inside **Exclusive Folders**, pass `npm run verify`, update `docs/PROGRESS_TRACKER.md` + `docs/HANDOFF.md` + `docs/EXPERIMENTS.md`.
+
+---
+
+## Active Cherry-Pick Queue from `chaund-N0` (See `docs/INTEGRATION_AUDIT_chaund-N0.md`)
+
+### Ticket `INT-1`: Database Bridge Migration `003` + Local Docker Test Harness
+- **Suggested Owner:** `Collaborator Agent (chaund-N0 / Claude)` or `Antigravity`
+- **Branch:** `feat/INT-1-db-bridge-003`
+- **Exclusive Folders:** `supabase/migrations/003_learning_and_entitlements.sql`, `supabase/local/`, `tests/db/`
+- **Forbidden Files:** `supabase/migrations/001_*.sql`, `supabase/migrations/002_*.sql`, `src/features/*`
+- **Goal:** Bridge `chaund-N0`'s `courses`, `certifications/exam_levels/exam_sets`, `packages/package_levels/entitlements`, `question_reviews` + `skill_nodes.prerequisite_ids` + FSRS cols cleanly onto `002` (keeping `private` schema helpers & `site_settings`). Port Docker local Postgres/PostgREST/GoTrue harness & RLS tests.
+- **Definition of Done:** `003` passes Supabase Security Advisor (`0` lints), local DB tests green, zero `DROP` statements if executed via MCP.
+
+### Ticket `INT-2`: Courses UI + NĐ 13/2023 Privacy Compliance + CSV Importer
+- **Suggested Owner:** `Collaborator Agent (chaund-N0 / Claude)`
+- **Branch:** `feat/INT-2-courses-privacy-csv`
+- **Exclusive Folders:** `src/features/courses/`, `src/components/PrivacyModal.tsx`, `src/components/ConsentFields.tsx`, `src/questions/`, `docs/chinh-sach-du-lieu-NHAP.md`
+- **Goal:** Port `CoursePlayer` (4-step loop + Circuit sample draft), Vietnamese data privacy consent modal, and CSV question validator/importer ready to plug into `#admin`.
+- **Definition of Done:** `npm run verify` + `npm run test:e2e` green; zero direct `supabase` imports inside UI.
+
+### Ticket `INT-3`: Household Multi-Child Profiles, Package Unlock & VPS Docker
+- **Suggested Owner:** `Antigravity` or `Collaborator Agent`
+- **Branch:** `feat/INT-3-auth-entitlements-vps`
+- **Exclusive Folders:** `src/features/auth/`, extend `src/features/parent/` & `src/features/admin/`, `Dockerfile`, `Caddyfile`, `compose.yaml`, `api/server.ts`
+- **Goal:** Multi-child profiles (keep real email for staff — do NOT use `.invalid` pseudo-emails for staff!), admin UI for Packages/Entitlements/Exam Sets, and VPS deployment files.
+- **Definition of Done:** `npm run verify` + `npm run test:e2e` green.
 
 ---
 

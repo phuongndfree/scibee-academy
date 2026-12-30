@@ -9,12 +9,14 @@
 - **Supabase Project ID:** `gnknstycuylfxrxvuowj` (`ap-southeast-1` Singapore)
 - **Legal Beneficiary:** `VPBank · 906288528 · Hộ kinh doanh sách APP ANBEE`
 
-## 2. Mandatory Reading Order
-1. `AGENTS.md` (this file — architecture & hard guardrails)
-2. `docs/PROGRESS_TRACKER.md` (live status, `[x]` / `[ ]` milestones & verification proof)
-3. `docs/HANDOFF_ROADMAP.md` (scoped tickets `P0-1`, `P0-2`, `P1-1`, `P1-2`, `P2-1`)
-4. `docs/PRD_AND_STRATEGY.md` (product scope, pricing, 2027 exam calendar, compliance)
-5. `docs/ADR/` (Architecture Decision Records — do not reverse without a new ADR!)
+## 2. Mandatory Read-First (Before Touching Any File)
+1. `AGENTS.md` (this file — constitution & hard guardrails)
+2. `docs/HANDOFF.md` (`< 30` lines — current shift status, `Next_Role` & warnings)
+3. `docs/DEAD_ENDS.md` (banned patterns & past failures — **do NOT repeat**)
+4. `docs/PROGRESS_TRACKER.md` (live `[x]` / `[ ]` milestones & verification proof)
+5. `docs/HANDOFF_ROADMAP.md` (scoped tickets with **Exclusive Folders** write lock)
+6. `docs/ADR/` (Architecture Decision Records — do not reverse without a new ADR)
+7. `.agents/skills/tri-agent-sync/SKILL.md` (unified 3-role sync & 2-round escalation protocol)
 
 ## 3. Three-Layer Architecture Contract
 | Layer | Folder | Rules |
@@ -41,14 +43,18 @@
 7. **NO mutating applied migrations:** NEVER edit `supabase/migrations/001_init_atomic_skill_graph.sql`. Add new numbered migrations (`002_*.sql`, `003_*.sql`).
 8. **NO unchecked merges:** Every task MUST pass `npm run verify` (`typecheck` + `test` + `build`) and update its checkbox + proof in `docs/PROGRESS_TRACKER.md`.
 
-## 5. Git & Multi-Agent PR Workflow
-- Work on a dedicated branch: `feat/<ticket-id>-<short-name>` (e.g., `feat/P0-1-admin-portal`).
-- Keep changes strictly inside the ticket's allowed folders.
-- Open a Pull Request targeting `main` with:
-  1. Summary of changes.
-  2. Exact output of `npm run verify`.
-  3. Updated checkbox & proof in `docs/PROGRESS_TRACKER.md`.
-- Wait for **CI Quality Gate** (`.github/workflows/ci.yml`) to turn **green** before merging.
+## 5. Git, Anti-Collision & Multi-Agent PR Workflow
+- **Anti-Collision Rule:** Open a **Draft PR** or update `docs/HANDOFF.md` **BEFORE editing more than 1 file**. Never work silently in a local-only branch for multiple days (prevents duplicate Admin/CRM work).
+- Work on a dedicated branch: `feat/<ticket-id>-<short-name>` (e.g., `feat/INT-2-courses-ui`).
+- Keep changes strictly inside the ticket's **Exclusive Folders** (`docs/HANDOFF_ROADMAP.md`).
+- Use `.github/PULL_REQUEST_TEMPLATE.md` when opening a PR targeting `main`.
+- **Write-Last Rule (mandatory at end of every PR/session):**
+  1. Pass `npm run verify` (and `npm run test:e2e` if UI changed).
+  2. Log metrics in `docs/EXPERIMENTS.md`.
+  3. Record any failed/rejected approach in `docs/DEAD_ENDS.md`.
+  4. Update checkbox + proof in `docs/PROGRESS_TRACKER.md`.
+  5. Overwrite `docs/HANDOFF.md` (`< 30` lines) with exact `Next_Role`.
+- Branch `main` is **protected** — CI check **`verify`** must be **green** before merging.
 
 ## 6. Essential Commands
 ```bash
