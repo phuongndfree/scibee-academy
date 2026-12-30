@@ -88,7 +88,7 @@ export function PurchasedExamSetsPanel({ onStartSet, onOpenParent, onOpenQr }: P
         <p className="text-xs text-[var(--muted)]">Đang kiểm tra bộ đề đã mở khóa…</p>
       ) : sets.length === 0 ? (
         <p className="rounded-xl border border-[var(--border)] bg-[var(--bg)] p-3.5 text-xs text-[var(--muted)]">
-          Hiện chưa có bộ đề chính thức nào được mở trên hệ thống. Khi admin phát hành bộ đề, danh sách sẽ tự hiện tại đây.
+          Các bộ đề luyện thi chính thức mùa 2027 đang được phát hành theo lộ trình. Ba mẹ có thể cho con luyện ngay kho câu hỏi miễn phí ở phía trên.
         </p>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">

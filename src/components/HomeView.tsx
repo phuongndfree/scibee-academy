@@ -79,7 +79,7 @@ export function HomeView({ config, onNavigate, onOpenQr, onOpenPrivacy }: HomeVi
               onClick={() => onNavigate('exam')}
               className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 px-5 py-3 text-sm font-extrabold text-white shadow-md hover:opacity-95 cursor-pointer"
             >
-              <BookOpenCheck size={17} /> Làm đề thi thử miễn phí (Không OTP)
+              <BookOpenCheck size={17} /> Làm đề thi thử miễn phí
             </button>
             <button
               type="button"
@@ -167,7 +167,7 @@ export function HomeView({ config, onNavigate, onOpenQr, onOpenPrivacy }: HomeVi
               Gói Luyện Thi Khoa Học Quốc Tế · Khối 4–5 (VANDA &amp; IKSC)
             </h2>
             <p className="text-xs sm:text-sm text-[var(--muted)]">
-              1 lõi kiến thức chuẩn hóa <strong>~550 câu (10–12 đề sâu + 10 chuyên đề)</strong> · 5 trụ cột · 5 Lab tương tác · Phiếu câu sai in A4 không giới hạn · Dùng trọn <strong>365 ngày</strong>.
+              1 lõi kiến thức chuẩn hóa <strong>~550 câu (10–12 đề sâu + 10 chuyên đề)</strong> · 5 trụ cột · 6 Lab tương tác · Phiếu câu sai in A4 không giới hạn · Dùng trọn <strong>365 ngày</strong>.
             </p>
           </div>
           <div className="text-left sm:text-right shrink-0">

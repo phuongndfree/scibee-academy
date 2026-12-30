@@ -45,12 +45,6 @@ export function SiteFooter({ config, onNavigate, onOpenPrivacy, onOpenPolicy }: 
             >
               Chính sách dữ liệu cá nhân
             </button>
-            <a
-              href="#admin"
-              className="font-bold text-[var(--muted)] hover:text-[var(--primary)] underline decoration-dotted"
-            >
-              ⚙ Quản trị
-            </a>
           </div>
         </div>
 

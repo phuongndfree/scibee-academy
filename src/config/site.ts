@@ -23,9 +23,9 @@ export const DEFAULT_SITE_CONFIG: SiteConfig = {
     email: '',
   },
   expert: {
-    name: 'Cố vấn Khoa học & AI (Cập nhật hồ sơ)',
-    title: 'Nhà nghiên cứu AI · Chuyên gia Mô phỏng 3D & Machine Learning',
-    institution: 'Đại học Văn Lang · Từng nghiên cứu tại Đức',
+    name: 'Ban Cố vấn Học thuật SciBee',
+    title: 'Chuyên gia AI & Mô phỏng Khoa học · Từng nghiên cứu tại Đức',
+    institution: 'Giảng viên Đại học Văn Lang · Đồng sáng lập SciBee Academy',
     bio: 'Định hướng học thuật: giúp học sinh hiểu sâu bản chất hiện tượng khoa học qua mô phỏng tương tác và câu hỏi suy luận bậc cao (HOTS), không học vẹt.',
     highlights: [
       'Công bố khoa học quốc tế trong lĩnh vực AI & Simulation',
@@ -108,17 +108,17 @@ export const DELIVERY_WAVES = [
   {
     wave: 'Đợt 1',
     date: '15/02/2027 (Mùng 10 Tết)',
-    detail: '250 câu chuẩn hóa QA 100% trước Tết + Lab Mạch điện + Phiếu câu sai A4',
+    detail: '250 câu luyện sâu đã thẩm định chuyên môn + 6 Lab tương tác + Phiếu câu sai A4 không giới hạn',
   },
   {
     wave: 'Đợt 2',
     date: '01/03/2027',
-    detail: '+150 câu (nâng tổng 400 câu) + Lab Đòn bẩy & Lab Nhật thực (đón sóng IKSC)',
+    detail: '+150 câu nâng cao (nâng tổng 400 câu) + bộ đề bấm giờ đúng luật IKSC & VANDA',
   },
   {
     wave: 'Đợt 3',
     date: '15/03/2027',
-    detail: 'Hoàn tất ~550 câu + đủ 5 Interactive Labs (4 tuần nước rút trước VANDA 03/04)',
+    detail: 'Hoàn tất ~550 câu độc quyền đủ 5 trụ cột (kịp 4 tuần nước rút trước ngày thi VANDA 03/04)',
   },
 ];
 

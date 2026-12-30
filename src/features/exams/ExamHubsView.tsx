@@ -112,7 +112,7 @@ export function ExamHubsView({
         <div className="flex items-start gap-2 rounded-xl border border-[var(--border)] bg-[var(--bg-soft)] p-3 text-xs text-[var(--muted)]">
           <ShieldCheck size={15} className="mt-0.5 shrink-0 text-[var(--ok)]" />
           <span>
-            Toàn bộ ngân hàng đề luyện và từ điển của SciBee là dữ liệu <strong>Clean-room biên soạn mới</strong>, dùng chung 1 lõi 5 trụ cột gắn tag đa kỳ thi — không sao chép nguyên bản tài liệu có bản quyền của đơn vị thứ ba.
+            Toàn bộ ngân hàng đề luyện và từ điển của SciBee được <strong>biên soạn độc lập</strong> theo khung 5 trụ cột khoa học quốc tế, dùng chung cho nhiều kỳ thi — không sao chép nguyên bản tài liệu có bản quyền của đơn vị thứ ba.
           </span>
         </div>
       </section>
@@ -148,7 +148,7 @@ export function ExamHubsView({
                     <div><strong className="text-[var(--ink)]">Cấp độ:</strong> <span className="text-[var(--muted)]">{hub.gradesSummary}</span></div>
                     <div><strong className="text-[var(--ink)]">Ngôn ngữ:</strong> <span className="text-[var(--muted)]">{hub.languages}</span></div>
                     <div>
-                      <strong className="text-[var(--ink)]">Mốc tới:</strong>{' '}
+                      <strong className="text-[var(--ink)]">{next.round.round}:</strong>{' '}
                       <span className="font-bold text-[var(--amber)]">
                         {next.daysLeft !== null && !next.isPast ? `Còn ${next.daysLeft} ngày` : next.round.dateLabel}
                       </span>

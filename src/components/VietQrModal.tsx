@@ -113,6 +113,25 @@ export function VietQrModal({ open, config, onClose, onOpenPrivacy }: VietQrModa
 
         {!order ? (
           <form onSubmit={handleCreateOrder} className="space-y-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+              <div className="rounded-xl border border-[var(--border)] bg-[var(--bg)] p-3 space-y-1">
+                <div className="font-extrabold text-[var(--ink)]">Miễn phí (đang mở)</div>
+                <ul className="space-y-0.5 text-[11px] text-[var(--muted)]">
+                  <li>• Kho đề mẫu nền tảng</li>
+                  <li>• 6 khóa học &amp; 6 Lab tương tác</li>
+                  <li>• Sổ từ vựng 230+ thuật ngữ</li>
+                </ul>
+              </div>
+              <div className="rounded-xl border border-[var(--primary)] bg-[var(--primary-soft)]/50 p-3 space-y-1">
+                <div className="font-extrabold text-[var(--primary)]">Gói {formatVnd(amount)} · Dùng trọn 365 ngày</div>
+                <ul className="space-y-0.5 text-[11px] text-[var(--ink-soft)]">
+                  <li>• Mở khóa ~550 câu luyện sâu (10–12 đề chuẩn + 10 chuyên đề)</li>
+                  <li>• Giao đủ 3 đợt theo lộ trình mùa thi 2027</li>
+                  <li>• Phiếu câu sai in A4 không giới hạn</li>
+                </ul>
+              </div>
+            </div>
+
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <label className="space-y-1 text-xs font-bold text-[var(--ink)]">
                 Họ tên bố / mẹ *
@@ -143,8 +162,10 @@ export function VietQrModal({ open, config, onClose, onOpenPrivacy }: VietQrModa
                   onChange={(e) => setChildGrade(e.target.value)}
                   className="mt-1 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg)] px-3 py-2 text-sm font-normal text-[var(--ink)] outline-none focus:border-[var(--primary)]"
                 >
-                  <option value="Lớp 4–5">Khối 4–5 (VANDA &amp; IKSC — mở 15/02)</option>
-                  <option value="Lớp 3–4">Khối 3–4 (Đăng ký phiếu bình chọn mở sớm)</option>
+                  <option value="Lớp 4–5">Lớp 4–5 (VANDA &amp; IKSC — mở 15/02)</option>
+                  <option value="Lớp 4">Lớp 4 (Ôn luyện Khối 4–5)</option>
+                  <option value="Lớp 5">Lớp 5 (Ôn luyện Khối 4–5)</option>
+                  <option value="Lớp 3">Lớp 3 (Ôn sớm Khối 4–5)</option>
                 </select>
               </label>
               <label className="space-y-1 text-xs font-bold text-[var(--ink)]">
@@ -166,7 +187,10 @@ export function VietQrModal({ open, config, onClose, onOpenPrivacy }: VietQrModa
                   • <strong>{w.wave} ({w.date}):</strong> {w.detail}
                 </div>
               ))}
-              <div className="pt-1 font-bold text-[var(--ok)] flex items-center gap-1.5">
+              <div className="pt-1 text-[var(--ink-soft)]">
+                Thụ hưởng: <strong>{config.bank.accountNameDisplay}</strong> ({config.bank.name} · <strong>{config.bank.accountNumber}</strong>). Sau khi chuyển khoản đúng mã đơn <code>SCIBEE xxxxxxxx</code>, đội ngũ sẽ đối soát và kích hoạt qua Zalo trong <strong>5–15 phút</strong>.
+              </div>
+              <div className="pt-0.5 font-bold text-[var(--ok)] flex items-center gap-1.5">
                 <ShieldCheck size={14} /> Hoàn tiền 100% trong 72h nếu Đợt 1 trễ hẹn 15/02/2027.
               </div>
             </div>
@@ -247,7 +271,7 @@ export function VietQrModal({ open, config, onClose, onOpenPrivacy }: VietQrModa
                 <div className="rounded-xl border border-[var(--ok)] bg-[var(--ok-soft)] p-3.5 space-y-1 text-[var(--ok)]">
                   <div className="font-extrabold">✓ Đã ghi nhận thông báo chuyển khoản!</div>
                   <p className="text-[var(--ink-soft)]">
-                    Mã đơn <strong>{order.orderCode}</strong> ({order.zaloPhone}) đã lưu. Khi kết nối SePay/Casso ở Phase 1, tài khoản sẽ kích hoạt tự động trong 3 giây.
+                    Mã đơn <strong>{order.orderCode}</strong> ({order.zaloPhone}) đã lưu. Đội ngũ <strong>{config.bank.accountNameDisplay}</strong> sẽ đối soát giao dịch {config.bank.name} và gửi xác nhận kích hoạt qua Zalo của phụ huynh (hoàn tiền 100% trong 72h nếu có sự cố).
                   </p>
                 </div>
               ) : (

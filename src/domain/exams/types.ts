@@ -53,7 +53,7 @@ export interface ExamResourceSuggestion {
   whyRecommended: string;
   vendorNote: string;
   actionLabel: string;
-  internalTab?: 'labs' | 'courses' | 'exam';
+  internalTab?: 'labs' | 'courses' | 'exam' | 'home';
 }
 
 export interface ExamHub {

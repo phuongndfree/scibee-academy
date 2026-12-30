@@ -98,7 +98,8 @@ export function WrongAnswerSheet({
               ))}
             </div>
             <div className="text-xs text-[var(--ink-soft)]">
-              <strong>Giải thích gốc:</strong> {q.distractors[q.correct]}
+              <strong>Vì sao đáp án {q.correct} đúng:</strong>{' '}
+              {(q.distractors[q.correct] || '').replace(/^Đúng\s*[—–-]\s*/i, '')}
             </div>
             <div className="print-only hidden text-xs">
               <strong>Phần con tự viết lại bằng lời của mình:</strong>

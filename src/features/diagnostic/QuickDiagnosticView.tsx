@@ -70,39 +70,20 @@ function renderStem(
   });
 }
 
-function renderOption(
+function extractOptionTerms(
   raw: string,
   vocabKeys: string[],
-  glossaryKeys: string[],
-  highlightKeywords: boolean,
-  onOpen: (term: string) => void
-) {
-  if (!highlightKeywords) return stripGlossaryBrackets(raw);
-  return tokenizeScienceTerms(raw, vocabKeys, glossaryKeys).map((seg, i) => {
-    if (!seg.termKey) return <span key={i}>{seg.text}</span>;
-    return (
-      <span
-        key={i}
-        role="button"
-        tabIndex={0}
-        onClick={(e) => {
-          e.stopPropagation();
-          onOpen(seg.termKey!);
-        }}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            e.stopPropagation();
-            onOpen(seg.termKey!);
-          }
-        }}
-        className="gloss-term"
-        title="Chạm để tra thuật ngữ chuyên ngành"
-      >
-        {seg.text}
-      </span>
-    );
-  });
+  glossaryKeys: string[]
+): Array<{ text: string; termKey: string }> {
+  const seen = new Set<string>();
+  const out: Array<{ text: string; termKey: string }> = [];
+  for (const seg of tokenizeScienceTerms(raw, vocabKeys, glossaryKeys)) {
+    if (seg.termKey && !seen.has(seg.termKey)) {
+      seen.add(seg.termKey);
+      out.push({ text: seg.text, termKey: seg.termKey });
+    }
+  }
+  return out;
 }
 
 export function QuickDiagnosticView({
@@ -253,6 +234,9 @@ export function QuickDiagnosticView({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             {q.options.map((opt) => {
               const active = picked === opt.key;
+              const optionTerms = highlightKeywords
+                ? extractOptionTerms(opt.en, q.vocabKeys, glossaryKeys)
+                : [];
               return (
                 <button
                   key={opt.key}
@@ -274,8 +258,36 @@ export function QuickDiagnosticView({
                   >
                     {opt.key}
                   </span>
-                  <span className="text-xs sm:text-sm font-semibold leading-relaxed text-[var(--ink)]">
-                    {renderOption(opt.en, q.vocabKeys, glossaryKeys, highlightKeywords, onOpenGlossary)}
+                  <span className="min-w-0 flex-1 space-y-1.5">
+                    <span className="block text-xs sm:text-sm font-semibold leading-relaxed text-[var(--ink)]">
+                      {stripGlossaryBrackets(opt.en)}
+                    </span>
+                    {optionTerms.length > 0 && (
+                      <span className="flex flex-wrap items-center gap-1">
+                        {optionTerms.map((t) => (
+                          <span
+                            key={t.termKey}
+                            role="button"
+                            tabIndex={0}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              onOpenGlossary(t.termKey);
+                            }}
+                            onKeyDown={(e) => {
+                              if (e.key === 'Enter' || e.key === ' ') {
+                                e.preventDefault();
+                                e.stopPropagation();
+                                onOpenGlossary(t.termKey);
+                              }
+                            }}
+                            className="gloss-term text-[11px]"
+                            title="Tra nghĩa từ chuyên ngành"
+                          >
+                            {t.text}
+                          </span>
+                        ))}
+                      </span>
+                    )}
                   </span>
                 </button>
               );
