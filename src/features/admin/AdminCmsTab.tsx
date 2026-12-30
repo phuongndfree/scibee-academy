@@ -9,8 +9,11 @@ import {
   buildAiVerifierPrompt,
   isFastTrackPublishable,
   normalizeOrigin,
+  normalizeUsageType,
   ORIGIN_META,
+  USAGE_LABELS,
   type QuestionOrigin,
+  type QuestionUsageType,
 } from '../../domain/qaAudit';
 import {
   bulkUpdateQuestionQaStatus,
@@ -49,6 +52,7 @@ export function AdminCmsTab({ role, userId, initialSearch = '', onToast }: Admin
   const [gradeFilter, setGradeFilter] = useState('all');
   const [strandFilter, setStrandFilter] = useState('all');
   const [fileFilter, setFileFilter] = useState('all');
+  const [usageFilter, setUsageFilter] = useState<'all' | QuestionUsageType>('all');
   const [qaFilter, setQaFilter] = useState('all');
   const [onlyFlagged, setOnlyFlagged] = useState(false);
   const [search, setSearch] = useState(initialSearch);
@@ -109,6 +113,7 @@ export function AdminCmsTab({ role, userId, initialSearch = '', onToast }: Admin
       if (gradeFilter !== 'all' && String(q.grade) !== gradeFilter) return false;
       if (strandFilter !== 'all' && q.strand !== strandFilter) return false;
       if (fileFilter !== 'all' && (q.source_file || '') !== fileFilter) return false;
+      if (usageFilter !== 'all' && normalizeUsageType(q.usage_type) !== usageFilter) return false;
       if (qaFilter !== 'all' && q.qa_status !== qaFilter) return false;
       if (onlyFlagged && auditQuestionForQa(q, glossaryKeys).length === 0) return false;
       if (!s) return true;
@@ -119,7 +124,7 @@ export function AdminCmsTab({ role, userId, initialSearch = '', onToast }: Admin
         (q.vocab_keys || []).some((k) => k.toLowerCase().includes(s))
       );
     });
-  }, [questions, originTab, examFilter, gradeFilter, strandFilter, fileFilter, qaFilter, onlyFlagged, search, glossaryKeys]);
+  }, [questions, originTab, examFilter, gradeFilter, strandFilter, fileFilter, usageFilter, qaFilter, onlyFlagged, search, glossaryKeys]);
 
   async function handleCsvFile(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
@@ -299,6 +304,12 @@ export function AdminCmsTab({ role, userId, initialSearch = '', onToast }: Admin
             <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
               <div className="flex flex-wrap items-center gap-3">
                 <select value={fileFilter} onChange={(e) => setFileFilter(e.target.value)} className="max-w-xs rounded-lg border border-[var(--border)] bg-[var(--bg)] px-2 py-1 font-mono text-[11px]"><option value="all">Mọi file nguồn ({fileOptions.length})</option>{fileOptions.map((f) => <option key={f} value={f}>{f}</option>)}</select>
+                <select value={usageFilter} onChange={(e) => setUsageFilter(e.target.value as 'all' | QuestionUsageType)} className="rounded-lg border border-[var(--border)] bg-[var(--bg)] px-2 py-1 text-[11px] font-bold" aria-label="Lọc theo bộ đề">
+                  <option value="all">Mọi bộ đề</option>
+                  <option value="exam">{USAGE_LABELS.exam} (exam)</option>
+                  <option value="practice">{USAGE_LABELS.practice} (practice)</option>
+                  <option value="both">{USAGE_LABELS.both} (both)</option>
+                </select>
                 <label className="inline-flex items-center gap-1.5 font-bold text-amber-800 dark:text-amber-300 cursor-pointer"><input type="checkbox" checked={onlyFlagged} onChange={(e) => setOnlyFlagged(e.target.checked)} className="accent-amber-600" /> Chỉ câu có cảnh báo QA</label>
                 <span className="text-[var(--muted)]">Hiển thị <strong>{filteredQs.length}</strong> câu</span>
               </div>

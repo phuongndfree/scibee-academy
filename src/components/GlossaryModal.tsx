@@ -48,7 +48,12 @@ export function GlossaryModal({ termKey, glossary = GLOSSARY, onClose }: Glossar
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="w-full max-w-md rounded-2xl border border-[var(--border)] bg-[var(--card)] p-5 shadow-2xl space-y-3.5 animate-fade-in">
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label={termKey}
+        className="w-full max-w-md rounded-2xl border border-[var(--border)] bg-[var(--card)] p-5 shadow-2xl space-y-3.5 animate-fade-in"
+      >
         <div className="flex items-start justify-between gap-3">
           <div>
             <span className="text-[11px] font-extrabold uppercase tracking-wider text-[var(--primary)]">
