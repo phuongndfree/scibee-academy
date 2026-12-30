@@ -1,4 +1,4 @@
-import type { ExamMode, ScoringMode, StrandKey } from '../../types';
+import type { ExamGradeBand, ExamMode, ScoringMode, StrandKey } from '../../types';
 import { SCORING_RULES } from '../../domain/scoring';
 import { STRANDS } from '../../data';
 
@@ -6,29 +6,45 @@ interface ExamSetupProps {
   examMode: ExamMode;
   scoringMode: ScoringMode;
   strandFilter: StrandKey;
+  gradeBand: ExamGradeBand;
+  gradeCounts: Record<ExamGradeBand, number>;
   totalQuestions: number;
   hasDraft: boolean;
   onSelectMode: (mode: ExamMode) => void;
   onSelectScoring: (mode: ScoringMode) => void;
   onSelectStrand: (strand: StrandKey) => void;
+  onSelectGradeBand: (band: ExamGradeBand) => void;
   onResumeDraft: () => void;
   onDiscardDraft: () => void;
   onStart: () => void;
 }
 
+const GRADE_BAND_PILLS: { id: ExamGradeBand; label: string }[] = [
+  { id: 'g2-3', label: 'Khối 2–3' },
+  { id: 'g4-5', label: 'Khối 4–5' },
+  { id: 'g6-7', label: 'Khối 6–7' },
+  { id: 'all', label: 'Tất cả' },
+];
+
 export function ExamSetup({
   examMode,
   scoringMode,
   strandFilter,
+  gradeBand,
+  gradeCounts,
   totalQuestions,
   hasDraft,
   onSelectMode,
   onSelectScoring,
   onSelectStrand,
+  onSelectGradeBand,
   onResumeDraft,
   onDiscardDraft,
   onStart,
 }: ExamSetupProps) {
+  const poolCount = gradeCounts[gradeBand] > 0 ? gradeCounts[gradeBand] : totalQuestions;
+  const fullExamCount = Math.min(30, poolCount);
+
   return (
     <div className="space-y-5 animate-fade-in">
       <div className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-6 sm:p-8 space-y-5">
@@ -38,8 +54,35 @@ export function ExamSetup({
           </span>
           <h1 className="text-2xl font-black text-[var(--ink)]">Chọn cấu trúc đề &amp; luật chấm điểm</h1>
           <p className="text-xs sm:text-sm text-[var(--muted)]">
-            Toàn bộ {totalQuestions} câu hỏi đã duyệt Khối 4–5 đủ 5 trụ cột (Vật lý, Sinh học, Hóa học, Trái đất, Thiên văn), kèm hình vẽ vector và từ điển chạm-dịch phát âm.
+            Kho công khai hiện có <strong>{totalQuestions}</strong> câu hỏi đã duyệt miễn phí đủ 5 trụ cột (Vật lý, Sinh học, Hóa học, Trái đất, Thiên văn), kèm từ điển chuyên ngành chạm-dịch phát âm.
           </p>
+        </div>
+
+        {/* Grade Band Filter */}
+        <div className="flex flex-wrap items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--bg)] p-3">
+          <span className="text-xs font-extrabold text-[var(--ink)] mr-1">Chọn khối lớp:</span>
+          {GRADE_BAND_PILLS.map((band) => {
+            const count = gradeCounts[band.id];
+            const disabled = band.id !== 'all' && count === 0;
+            const active = gradeBand === band.id;
+            return (
+              <button
+                key={band.id}
+                type="button"
+                disabled={disabled}
+                onClick={() => onSelectGradeBand(band.id)}
+                className={`rounded-lg border px-3 py-1.5 text-xs font-bold transition ${
+                  active
+                    ? 'border-[var(--primary)] bg-[var(--primary)] text-white cursor-pointer'
+                    : disabled
+                      ? 'border-[var(--border)] bg-[var(--bg-soft)] text-[var(--muted)] opacity-50 cursor-not-allowed'
+                      : 'border-[var(--border)] bg-[var(--card)] text-[var(--ink-soft)] hover:border-[var(--primary)] cursor-pointer'
+                }`}
+              >
+                {band.label} ({count})
+              </button>
+            );
+          })}
         </div>
 
         {hasDraft && (
@@ -89,9 +132,9 @@ export function ExamSetup({
               }`}
             >
               <div className="text-sm font-extrabold text-[var(--ink)]">
-                Đề chuẩn kỳ thi ({totalQuestions} câu · 60 phút)
+                Đề chuẩn kỳ thi ({fullExamCount} câu · 60 phút)
               </div>
-              <div className="text-xs text-[var(--muted)] mt-0.5">Đủ 5 trụ cột, đầy đủ hình vẽ &amp; giải thích từng đáp án nhiễu.</div>
+              <div className="text-xs text-[var(--muted)] mt-0.5">Cân bằng 5 trụ cột (tối đa 30 câu/đề), đầy đủ hình vẽ &amp; giải thích từng đáp án nhiễu.</div>
             </button>
             <button
               type="button"
@@ -102,7 +145,7 @@ export function ExamSetup({
                   : 'border-[var(--border)] bg-[var(--card)] hover:border-[var(--primary)]'
               }`}
             >
-              <div className="text-sm font-extrabold text-[var(--ink)]">Luyện tập theo từng Trụ cột (Bài tập chuyên đề)</div>
+              <div className="text-sm font-extrabold text-[var(--ink)]">Luyện tập theo từng Trụ cột (tối đa 10 câu · 12 phút)</div>
               <div className="text-xs text-[var(--muted)] mt-0.5">Tập trung sâu 1 mảng khoa học trong 12 phút.</div>
             </button>
 

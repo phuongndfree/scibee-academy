@@ -1,14 +1,14 @@
-import type { AppTab, LangMode, SiteConfig, ThemeMode } from '../types';
-import { Moon, Sun, Sparkles } from 'lucide-react';
+import type { AppTab, SiteConfig, ThemeMode } from '../types';
+import { BookOpen, Moon, Sun, Sparkles } from 'lucide-react';
 
 interface HeaderProps {
   config: SiteConfig;
   activeTab: AppTab;
-  lang: LangMode;
+  highlightKeywords: boolean;
   theme: ThemeMode;
   wrongCount: number;
   onTab: (tab: AppTab) => void;
-  onLang: (lang: LangMode) => void;
+  onToggleKeywords: () => void;
   onTheme: () => void;
   onOpenQr: () => void;
 }
@@ -16,11 +16,11 @@ interface HeaderProps {
 export function Header({
   config,
   activeTab,
-  lang,
+  highlightKeywords,
   theme,
   wrongCount,
   onTab,
-  onLang,
+  onToggleKeywords,
   onTheme,
   onOpenQr,
 }: HeaderProps) {
@@ -67,22 +67,19 @@ export function Header({
               ⏳ VANDA VN còn {daysLeft} ngày
             </span>
 
-            <div className="inline-flex rounded-lg border border-[var(--border)] bg-[var(--bg-soft)] p-0.5">
-              {(['en', 'both', 'vi'] as LangMode[]).map((m) => (
-                <button
-                  key={m}
-                  type="button"
-                  onClick={() => onLang(m)}
-                  className={`rounded-md px-2.5 py-1 text-xs font-bold cursor-pointer transition ${
-                    lang === m
-                      ? 'bg-[var(--card)] text-[var(--primary)] shadow-xs'
-                      : 'text-[var(--muted)] hover:text-[var(--ink)]'
-                  }`}
-                >
-                  {m === 'en' ? 'EN' : m === 'both' ? 'EN+VI' : 'VI'}
-                </button>
-              ))}
-            </div>
+            <button
+              type="button"
+              onClick={onToggleKeywords}
+              className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-bold cursor-pointer transition ${
+                highlightKeywords
+                  ? 'border-[var(--amber)] bg-[var(--amber-soft)] text-[var(--amber)]'
+                  : 'border-[var(--border)] bg-[var(--bg-soft)] text-[var(--muted)] hover:text-[var(--ink)]'
+              }`}
+              title="Bật hoặc tắt tô sáng từ chuyên ngành tiếng Anh (đề giữ nguyên gốc tiếng Anh)"
+            >
+              <BookOpen size={13} />
+              <span>Từ chuyên ngành: {highlightKeywords ? 'BẬT' : 'TẮT'}</span>
+            </button>
 
             <button
               type="button"

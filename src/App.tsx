@@ -1,5 +1,5 @@
-import { lazy, Suspense, useEffect, useState } from 'react';
-import type { AppTab, GlossaryEntry, LabId, LangMode, Question, ScoringMode, SiteConfig, ThemeMode } from './types';
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
+import type { AppTab, GlossaryEntry, LabId, Question, ScoringMode, SiteConfig, ThemeMode } from './types';
 import { getSiteConfig } from './config/site';
 import { getAttempts } from './lib/storage';
 import { fetchPublicSiteSettings } from './lib/adminService';
@@ -41,8 +41,9 @@ export function App() {
   const [selectedExamSlug, setSelectedExamSlug] = useState<ExamSlug | null>(() => parseExamHash(window.location.hash));
   const [preferredScoringMode, setPreferredScoringMode] = useState<ScoringMode | undefined>(undefined);
   const [isAdminRoute, setIsAdminRoute] = useState(() => window.location.hash === '#admin');
-  const [lang, setLang] = useState<LangMode>('en');
+  const [highlightKeywords, setHighlightKeywords] = useState(true);
   const [theme, setTheme] = useState<ThemeMode>('light');
+  const glossaryKeys = useMemo(() => Object.keys(glossaryCatalog), [glossaryCatalog]);
   const [activeLab, setActiveLab] = useState<LabId>('circuit');
   const [glossaryKey, setGlossaryKey] = useState<string | null>(null);
   const [qrOpen, setQrOpen] = useState(false);
@@ -53,14 +54,18 @@ export function App() {
     document.documentElement.setAttribute('data-theme', theme);
   }, [theme]);
 
-  useEffect(() => {
-    void fetchPublicSiteSettings().then((remote) => {
-      if (remote) setConfig((prev) => ({ ...remote, parentPin: prev.parentPin }));
-    });
+  function refreshCatalog() {
     void fetchPublishedCatalog().then((cat) => {
       setQuestionsCatalog(cat.questions);
       setGlossaryCatalog(cat.glossary);
     });
+  }
+
+  useEffect(() => {
+    void fetchPublicSiteSettings().then((remote) => {
+      if (remote) setConfig((prev) => ({ ...remote, parentPin: prev.parentPin }));
+    });
+    refreshCatalog();
   }, []);
 
   useEffect(() => {
@@ -93,7 +98,11 @@ export function App() {
       <Suspense fallback={<LazyFallback label="Đang tải Cổng Quản trị..." />}>
         <AdminPortal
           config={config}
-          onExit={() => { window.location.hash = ''; setIsAdminRoute(false); }}
+          onExit={() => {
+            window.location.hash = '';
+            setIsAdminRoute(false);
+            refreshCatalog();
+          }}
           onGlobalConfigUpdated={(next) => setConfig(next)}
         />
       </Suspense>
@@ -140,11 +149,11 @@ export function App() {
       <Header
         config={config}
         activeTab={tab}
-        lang={lang}
+        highlightKeywords={highlightKeywords}
         theme={theme}
         wrongCount={wrongCount}
         onTab={navigate}
-        onLang={setLang}
+        onToggleKeywords={() => setHighlightKeywords((v) => !v)}
         onTheme={() => setTheme((t) => (t === 'light' ? 'dark' : 'light'))}
         onOpenQr={() => setQrOpen(true)}
       />
@@ -173,7 +182,9 @@ export function App() {
         {tab === 'exam' && (
           <ExamView
             questionsCatalog={questionsCatalog}
-            lang={lang}
+            glossaryKeys={glossaryKeys}
+            highlightKeywords={highlightKeywords}
+            onToggleKeywords={() => setHighlightKeywords((v) => !v)}
             initialScoringMode={preferredScoringMode}
             onOpenGlossary={setGlossaryKey}
             onOpenLab={openLab}

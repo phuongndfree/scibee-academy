@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Pause, Play } from 'lucide-react';
-import type { ExamAttempt, ExamMode, LabId, LangMode, Question, ScoringMode, StrandKey } from '../../types';
+import { BookOpen, Pause, Play } from 'lucide-react';
+import type { ExamAttempt, ExamGradeBand, ExamMode, LabId, Question, ScoringMode, StrandKey } from '../../types';
 import { ALL_QUESTIONS } from '../../data';
 import { canSubmitBugReport, getExamDraft, saveAttempt, saveBugReport, saveExamDraft } from '../../lib/storage';
-import { gradeExam, SCORING_RULES, selectQuestionsForMode } from '../../domain/scoring';
+import { countQuestionsByGradeBand, gradeExam, SCORING_RULES, selectQuestionsForMode } from '../../domain/scoring';
 import { ExamSetup } from './ExamSetup';
 import { ExamResultSummary } from './ExamResultSummary';
 import { ExamQuestionCard } from './ExamQuestionCard';
@@ -11,7 +11,9 @@ import { ExamBugModal } from './ExamBugModal';
 
 interface ExamViewProps {
   questionsCatalog?: Question[];
-  lang: LangMode;
+  glossaryKeys?: string[];
+  highlightKeywords?: boolean;
+  onToggleKeywords?: () => void;
   initialScoringMode?: ScoringMode;
   onOpenGlossary: (term: string) => void;
   onOpenLab: (lab: LabId) => void;
@@ -27,7 +29,9 @@ function formatClock(sec: number) {
 
 export function ExamView({
   questionsCatalog = ALL_QUESTIONS,
-  lang,
+  glossaryKeys = [],
+  highlightKeywords = true,
+  onToggleKeywords,
   initialScoringMode,
   onOpenGlossary,
   onOpenLab,
@@ -38,6 +42,7 @@ export function ExamView({
   const [examMode, setExamMode] = useState<ExamMode>('quick10');
   const [scoringMode, setScoringMode] = useState<ScoringMode>(initialScoringMode ?? 'iksc');
   const [strandFilter, setStrandFilter] = useState<StrandKey>('physics');
+  const [gradeBand, setGradeBand] = useState<ExamGradeBand>('g4-5');
   const [countdown, setCountdown] = useState(3);
   const [answers, setAnswers] = useState<Record<string, 'A' | 'B' | 'C' | 'D'>>({});
   const [flagged, setFlagged] = useState<Record<string, boolean>>({});
@@ -51,9 +56,17 @@ export function ExamView({
   const [lastAttempt, setLastAttempt] = useState<ExamAttempt | null>(null);
   const [hasDraft, setHasDraft] = useState(() => Boolean(getExamDraft()));
 
+  const gradeCounts = useMemo(
+    () => countQuestionsByGradeBand(questionsCatalog),
+    [questionsCatalog]
+  );
+
+  const effectiveGradeBand: ExamGradeBand =
+    gradeBand !== 'all' && gradeCounts[gradeBand] === 0 ? 'all' : gradeBand;
+
   const questions = useMemo(
-    () => selectQuestionsForMode(questionsCatalog, examMode, strandFilter),
-    [questionsCatalog, examMode, strandFilter]
+    () => selectQuestionsForMode(questionsCatalog, examMode, strandFilter, effectiveGradeBand),
+    [questionsCatalog, examMode, strandFilter, effectiveGradeBand]
   );
   const rule = SCORING_RULES[scoringMode];
 
@@ -172,11 +185,14 @@ export function ExamView({
         examMode={examMode}
         scoringMode={scoringMode}
         strandFilter={strandFilter}
+        gradeBand={effectiveGradeBand}
+        gradeCounts={gradeCounts}
         totalQuestions={questionsCatalog.length}
         hasDraft={hasDraft}
         onSelectMode={setExamMode}
         onSelectScoring={setScoringMode}
         onSelectStrand={setStrandFilter}
+        onSelectGradeBand={setGradeBand}
         onResumeDraft={resumeDraft}
         onDiscardDraft={() => { saveExamDraft(null); setHasDraft(false); }}
         onStart={startNewExam}
@@ -224,11 +240,25 @@ export function ExamView({
               · {rule.badge}
             </span>
             <p className="text-xs text-[var(--muted)]">
-              Đã trả lời: <strong>{Object.keys(answers).length}/{questions.length}</strong> · Chạm từ gạch chân để dịch &amp; nghe phát âm (đã tự động lưu).
+              Đã trả lời: <strong>{Object.keys(answers).length}/{questions.length}</strong> · Chạm từ chuyên ngành nổi bật để tra nghĩa &amp; nghe phát âm (đã tự động lưu).
             </p>
           </div>
           {!isResult && (
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+              {onToggleKeywords && (
+                <button
+                  type="button"
+                  onClick={onToggleKeywords}
+                  className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-xs font-bold cursor-pointer transition ${
+                    highlightKeywords
+                      ? 'border-[var(--amber)] bg-[var(--amber-soft)] text-[var(--amber)]'
+                      : 'border-[var(--border)] bg-[var(--bg)] text-[var(--muted)]'
+                  }`}
+                  title="Bật hoặc tắt tô sáng từ chuyên ngành tiếng Anh"
+                >
+                  <BookOpen size={13} /> KEYWORD: {highlightKeywords ? 'BẬT' : 'TẮT'}
+                </button>
+              )}
               <span className="rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3 py-1.5 font-mono text-xs font-extrabold tabular-nums">⏱ {formatClock(timeLeft)}</span>
               <button type="button" onClick={() => setPaused((p) => !p)} className="inline-flex items-center gap-1 rounded-lg border border-[var(--border)] bg-[var(--bg)] px-2.5 py-1.5 text-xs font-bold cursor-pointer">
                 {paused ? <Play size={13} /> : <Pause size={13} />}
@@ -278,8 +308,9 @@ export function ExamView({
             question={q}
             index={questions.findIndex((item) => item.id === q.id)}
             total={questions.length}
-            lang={lang}
             ruleBadge={rule.badge}
+            glossaryKeys={glossaryKeys}
+            highlightKeywords={highlightKeywords}
             selected={answers[q.id]}
             isFlagged={Boolean(flagged[q.id])}
             isResult={isResult}

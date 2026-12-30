@@ -1,4 +1,4 @@
-import type { ExamMode, Question, ScoringMode, StrandKey } from '../types';
+import type { ExamGradeBand, ExamMode, Question, ScoringMode, StrandKey } from '../types';
 
 export interface ScoringRule {
   name: string;
@@ -59,31 +59,37 @@ export interface GradeResult {
 
 const ALL_STRANDS: StrandKey[] = ['physics', 'biology', 'chemistry', 'earth', 'space'];
 
-/**
- * Selects a balanced 10-question diagnostic (2 per strand), a single strand topic set, or returns the full bank.
- */
-export function selectQuestionsForMode(
-  allQuestions: Question[],
-  mode: ExamMode,
-  strandFilter?: StrandKey
-): Question[] {
-  if (mode === 'full30') return allQuestions;
-  if (mode === 'strand_practice' && strandFilter) {
-    const filtered = allQuestions.filter((q) => q.strandKey === strandFilter);
-    return filtered.length > 0 ? filtered : allQuestions;
-  }
+export function matchesGradeBand(grade: number | undefined, band: ExamGradeBand): boolean {
+  if (band === 'all') return true;
+  const g = grade ?? 4;
+  if (band === 'g2-3') return g >= 1 && g <= 3;
+  if (band === 'g4-5') return g >= 4 && g <= 5;
+  return g >= 6 && g <= 12;
+}
+
+export function countQuestionsByGradeBand(allQuestions: Question[]): Record<ExamGradeBand, number> {
+  return {
+    all: allQuestions.length,
+    'g2-3': allQuestions.filter((q) => matchesGradeBand(q.grade, 'g2-3')).length,
+    'g4-5': allQuestions.filter((q) => matchesGradeBand(q.grade, 'g4-5')).length,
+    'g6-7': allQuestions.filter((q) => matchesGradeBand(q.grade, 'g6-7')).length,
+  };
+}
+
+function pickBalancedQuestions(pool: Question[], targetTotal: number, perStrand: number): Question[] {
   const picked: Question[] = [];
   const used = new Set<string>();
   for (const strand of ALL_STRANDS) {
-    const items = allQuestions.filter((q) => q.strandKey === strand).slice(0, 2);
+    const items = pool.filter((q) => q.strandKey === strand).slice(0, perStrand);
     for (const q of items) {
+      if (picked.length >= targetTotal) break;
       picked.push(q);
       used.add(q.id);
     }
   }
-  if (picked.length < 10) {
-    for (const q of allQuestions) {
-      if (picked.length >= 10) break;
+  if (picked.length < targetTotal) {
+    for (const q of pool) {
+      if (picked.length >= targetTotal) break;
       if (!used.has(q.id)) {
         picked.push(q);
         used.add(q.id);
@@ -91,6 +97,30 @@ export function selectQuestionsForMode(
     }
   }
   return picked;
+}
+
+/**
+ * Selects a balanced 10-question diagnostic (2 per strand), a capped 30-question exam (6 per strand),
+ * or up to 10 questions for single-strand topic practice — always respecting gradeBand.
+ */
+export function selectQuestionsForMode(
+  allQuestions: Question[],
+  mode: ExamMode,
+  strandFilter?: StrandKey,
+  gradeBand: ExamGradeBand = 'all'
+): Question[] {
+  const bandPool =
+    gradeBand === 'all' ? allQuestions : allQuestions.filter((q) => matchesGradeBand(q.grade, gradeBand));
+  const pool = bandPool.length > 0 ? bandPool : allQuestions;
+
+  if (mode === 'full30') {
+    return pickBalancedQuestions(pool, 30, 6);
+  }
+  if (mode === 'strand_practice' && strandFilter) {
+    const filtered = pool.filter((q) => q.strandKey === strandFilter);
+    return (filtered.length > 0 ? filtered : pool).slice(0, 10);
+  }
+  return pickBalancedQuestions(pool, 10, 2);
 }
 
 export function gradeExam(

@@ -247,6 +247,32 @@ export async function updateQuestionQaStatus(
   return { error: error?.message };
 }
 
+export async function bulkUpdateQuestionQaStatus(
+  ids: string[],
+  qaStatus: QaStatus,
+  approverId?: string
+): Promise<{ error?: string }> {
+  if (!supabase) return { error: 'Supabase chưa được cấu hình.' };
+  if (ids.length === 0) return {};
+  const { error } = await supabase
+    .from('questions')
+    .update({
+      qa_status: qaStatus,
+      approved_by: qaStatus === 'approved' ? (approverId ?? null) : null,
+    })
+    .in('id', ids);
+  return { error: error?.message };
+}
+
+export async function fetchAdminExamSets(): Promise<{ id: string; name: string; access_tier: string }[]> {
+  if (!supabase) return [];
+  const { data } = await supabase
+    .from('exam_sets')
+    .select('id, name, access_tier')
+    .order('name', { ascending: true });
+  return data ?? [];
+}
+
 export async function deleteAdminQuestion(id: string): Promise<{ error?: string }> {
   if (!supabase) return { error: 'Supabase chưa được cấu hình.' };
   const { error } = await supabase.from('questions').delete().eq('id', id);

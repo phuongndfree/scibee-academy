@@ -5,6 +5,7 @@ export type AppTab = 'home' | 'exams' | 'courses' | 'exam' | 'labs' | 'calendar'
 export type LabId = 'circuit' | 'lever' | 'eclipse' | 'photosynthesis' | 'separation' | 'water_cycle';
 export type ScoringMode = 'vanda' | 'iksc' | 'hkiso' | 'pimso';
 export type ExamMode = 'quick10' | 'full30' | 'strand_practice';
+export type ExamGradeBand = 'all' | 'g2-3' | 'g4-5' | 'g6-7';
 
 export interface GlossaryEntry {
   vi: string;
@@ -23,6 +24,7 @@ export interface QuestionOption {
 export interface Question {
   id: string;
   skillNode: string;
+  grade?: number;
   strandKey: StrandKey;
   strandLabel: string;
   level: 'L1' | 'L2' | 'L3';
@@ -38,6 +40,9 @@ export interface Question {
   socratic: string[];
   audit: string;
   svg: string;
+  questionOrigin?: 'past_paper' | 'practice_variant' | 'original';
+  usageType?: 'exam' | 'practice' | 'both';
+  sourceFile?: string;
 }
 
 export interface StrandMeta {
