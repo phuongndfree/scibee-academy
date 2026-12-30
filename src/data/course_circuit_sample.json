@@ -1,0 +1,644 @@
+{
+  "title_vi": "Mạch điện cơ bản",
+  "title_en": "Electric Circuits",
+  "strand": "Vật lý",
+  "grades": "Lớp 4–6",
+  "summary": "Con đoán, tự tháo lắp mạch điện để kiểm tra, rồi làm câu hỏi tiếng Anh. Cuối khóa có phiếu cho biết con đang hiểu nhầm chỗ nào.",
+  "access": "free",
+  "lab": "circuit",
+  "position": 1,
+  "terms": [
+    {
+      "term_id": "t_circuit",
+      "term_en": "circuit",
+      "ipa": "/ˈsɜːr.kɪt/",
+      "term_vi": "mạch điện",
+      "def_vi_simple": "Đường đi khép kín để dòng điện chạy qua từ pin đến thiết bị rồi quay về pin.",
+      "example_en": "A bulb lights up when it is inside a complete circuit."
+    },
+    {
+      "term_id": "t_closed_circuit",
+      "term_en": "closed circuit",
+      "ipa": "/kloʊzd ˈsɜːr.kɪt/",
+      "term_vi": "mạch kín",
+      "def_vi_simple": "Mạch điện liền mạch không có chỗ hở, cho phép dòng điện chạy qua.",
+      "example_en": "When you press the switch on, you make a closed circuit."
+    },
+    {
+      "term_id": "t_open_circuit",
+      "term_en": "open circuit",
+      "ipa": "/ˈoʊ.pən ˈsɜːr.kɪt/",
+      "term_vi": "mạch hở",
+      "def_vi_simple": "Mạch điện bị ngắt ở đâu đó nên dòng điện không thể chạy qua.",
+      "example_en": "A broken wire creates an open circuit."
+    },
+    {
+      "term_id": "t_current",
+      "term_en": "electric current",
+      "ipa": "/ɪˈlek.trɪk ˈkʌr.ənt/",
+      "term_vi": "dòng điện",
+      "def_vi_simple": "Dòng các hạt mang điện di chuyển đều đặn trong mạch kín, đo bằng Ampe (A).",
+      "example_en": "The electric current in this simple circuit is 0.6 A."
+    },
+    {
+      "term_id": "t_voltage",
+      "term_en": "voltage",
+      "ipa": "/ˈvoʊl.tɪdʒ/",
+      "term_vi": "hiệu điện thế (điện áp)",
+      "def_vi_simple": "Sức đẩy do pin tạo ra để đẩy dòng điện đi trong mạch, đo bằng Vôn (V).",
+      "example_en": "Our ideal battery supplies a voltage of 6 V."
+    },
+    {
+      "term_id": "t_resistance",
+      "term_en": "resistance",
+      "ipa": "/rɪˈzɪs.təns/",
+      "term_vi": "điện trở",
+      "def_vi_simple": "Mức độ cản trở dòng điện của một vật, đo bằng Ôm (Ω).",
+      "example_en": "Each light bulb has a resistance of 10 ohms."
+    },
+    {
+      "term_id": "t_battery",
+      "term_en": "battery",
+      "ipa": "/ˈbæt.ər.i/",
+      "term_vi": "pin (nguồn điện)",
+      "def_vi_simple": "Nguồn cung cấp năng lượng điện cho mạch, có hai cực dương (+) và âm (−).",
+      "example_en": "Connect both ends of the bulb to the battery terminals."
+    },
+    {
+      "term_id": "t_bulb",
+      "term_en": "bulb",
+      "ipa": "/bʌlb/",
+      "term_vi": "bóng đèn",
+      "def_vi_simple": "Thiết bị biến điện năng thành ánh sáng khi có dòng điện chạy qua.",
+      "example_en": "If the bulb is removed from a series loop, the circuit opens."
+    },
+    {
+      "term_id": "t_switch",
+      "term_en": "switch",
+      "ipa": "/swɪtʃ/",
+      "term_vi": "công tắc",
+      "def_vi_simple": "Bộ phận dùng để đóng hoặc mở mạch điện.",
+      "example_en": "The switch on the main branch controls both parallel bulbs."
+    },
+    {
+      "term_id": "t_wire",
+      "term_en": "wire",
+      "ipa": "/waɪər/",
+      "term_vi": "dây dẫn",
+      "def_vi_simple": "Sợi kim loại dùng để nối các bộ phận của mạch điện lại với nhau.",
+      "example_en": "In our model, each wire has zero resistance."
+    },
+    {
+      "term_id": "t_series",
+      "term_en": "series circuit",
+      "ipa": "/ˈsɪr.iːz ˈsɜːr.kɪt/",
+      "term_vi": "mạch nối tiếp",
+      "def_vi_simple": "Mạch điện trong đó các đèn xếp nối đuôi nhau trên một đường đi duy nhất.",
+      "example_en": "In a series circuit, the same current flows through every bulb."
+    },
+    {
+      "term_id": "t_parallel",
+      "term_en": "parallel circuit",
+      "ipa": "/ˈpær.ə.lel ˈsɜːr.kɪt/",
+      "term_vi": "mạch song song",
+      "def_vi_simple": "Mạch điện chia thành nhiều nhánh riêng, mỗi nhánh nhận cùng một điện áp từ pin.",
+      "example_en": "Homes use parallel circuits so lights work independently."
+    },
+    {
+      "term_id": "t_branch",
+      "term_en": "branch",
+      "ipa": "/bræntʃ/",
+      "term_vi": "nhánh mạch",
+      "def_vi_simple": "Một đường đi riêng rẽ trong mạch song song.",
+      "example_en": "Each branch of the parallel circuit gets 6 V."
+    },
+    {
+      "term_id": "t_main_branch",
+      "term_en": "main branch",
+      "ipa": "/meɪn bræntʃ/",
+      "term_vi": "nhánh chính",
+      "def_vi_simple": "Phần đường dây chung nối trực tiếp với pin trước khi tách thành các nhánh nhỏ.",
+      "example_en": "Opening the switch on the main branch turns off both lamps."
+    },
+    {
+      "term_id": "t_short_circuit",
+      "term_en": "short circuit",
+      "ipa": "/ʃɔːrt ˈsɜːr.kɪt/",
+      "term_vi": "ngắn mạch (chập mạch)",
+      "def_vi_simple": "Sự cố khi dòng điện đi tắt trực tiếp giữa hai cực pin qua đường không có điện trở.",
+      "example_en": "A wire across the battery causes a dangerous short circuit."
+    },
+    {
+      "term_id": "t_bypass",
+      "term_en": "bypass",
+      "ipa": "/ˈbaɪ.pæs/",
+      "term_vi": "nối tắt (đi vòng qua)",
+      "def_vi_simple": "Đường dây phụ cho phép dòng điện đi vòng qua một bóng đèn thay vì chạy xuyên qua nó.",
+      "example_en": "When one bulb is bypassed in a series circuit, the other shines brighter."
+    },
+    {
+      "term_id": "t_power",
+      "term_en": "power",
+      "ipa": "/ˈpaʊ.ər/",
+      "term_vi": "công suất",
+      "def_vi_simple": "Tốc độ tiêu thụ năng lượng điện của bóng đèn, đo bằng Oát (W). Công suất càng lớn đèn càng sáng.",
+      "example_en": "A bulb with 3.6 W of power shines brighter than one with 0.9 W."
+    },
+    {
+      "term_id": "t_brightness",
+      "term_en": "brightness",
+      "ipa": "/ˈbraɪt.nəs/",
+      "term_vi": "độ sáng",
+      "def_vi_simple": "Mức độ sáng mạnh hay yếu của bóng đèn, phụ thuộc vào công suất tiêu thụ.",
+      "example_en": "Adding a second bulb in series lowers the brightness of each bulb."
+    },
+    {
+      "term_id": "t_ampere",
+      "term_en": "ampere (amp)",
+      "ipa": "/ˈæm.pɪər/",
+      "term_vi": "Ampe (A)",
+      "def_vi_simple": "Đơn vị dùng để đo cường độ dòng điện.",
+      "example_en": "The total current in the parallel circuit is 1.2 amperes."
+    },
+    {
+      "term_id": "t_volt",
+      "term_en": "volt",
+      "ipa": "/voʊlt/",
+      "term_vi": "Vôn (V)",
+      "def_vi_simple": "Đơn vị dùng để đo hiệu điện thế (điện áp).",
+      "example_en": "In series, two identical bulbs share 6 volts equally."
+    },
+    {
+      "term_id": "t_ohm",
+      "term_en": "ohm",
+      "ipa": "/oʊm/",
+      "term_vi": "Ôm (Ω)",
+      "def_vi_simple": "Đơn vị dùng để đo điện trở.",
+      "example_en": "Two 10-ohm bulbs in series give 20 ohms in total."
+    },
+    {
+      "term_id": "t_watt",
+      "term_en": "watt",
+      "ipa": "/wɑːt/",
+      "term_vi": "Oát (W)",
+      "def_vi_simple": "Đơn vị dùng để đo công suất điện.",
+      "example_en": "Each lamp in the parallel circuit uses 3.6 watts."
+    },
+    {
+      "term_id": "t_terminal",
+      "term_en": "terminal",
+      "ipa": "/ˈtɜːr.mɪ.nəl/",
+      "term_vi": "cực (của pin)",
+      "def_vi_simple": "Đầu nối dương (+) hoặc âm (−) trên pin để gắn dây dẫn.",
+      "example_en": "Every closed loop connects the positive and negative terminals."
+    },
+    {
+      "term_id": "t_conductor",
+      "term_en": "conductor",
+      "ipa": "/kənˈdʌk.tər/",
+      "term_vi": "chất dẫn điện",
+      "def_vi_simple": "Vật liệu cho phép dòng điện dễ dàng chạy qua, ví dụ đồng hoặc nhôm.",
+      "example_en": "Copper is a good conductor used inside electric wires."
+    },
+    {
+      "term_id": "t_insulator",
+      "term_en": "insulator",
+      "ipa": "/ˈɪn.sə.leɪ.tər/",
+      "term_vi": "chất cách điện",
+      "def_vi_simple": "Vật liệu không cho dòng điện đi qua dễ dàng, như nhựa hoặc cao su.",
+      "example_en": "The plastic coating on a wire is an insulator for safety."
+    }
+  ],
+  "concepts": [
+    {
+      "concept_id": "c_closed_loop",
+      "topic": "Open and Closed Circuits",
+      "topic_vi": "Mạch hở và mạch kín"
+    },
+    {
+      "concept_id": "c_current_voltage",
+      "topic": "Current, Voltage, and Resistance",
+      "topic_vi": "Dòng điện, điện áp và điện trở"
+    },
+    {
+      "concept_id": "c_series",
+      "topic": "Series Circuits",
+      "topic_vi": "Mạch nối tiếp"
+    },
+    {
+      "concept_id": "c_parallel",
+      "topic": "Parallel Circuits",
+      "topic_vi": "Mạch song song"
+    },
+    {
+      "concept_id": "c_short_circuit",
+      "topic": "Short Circuit and Bulb Bypass",
+      "topic_vi": "Ngắn mạch và nối tắt đèn"
+    },
+    {
+      "concept_id": "c_conductors",
+      "topic": "Conductors and Insulators",
+      "topic_vi": "Chất dẫn điện và chất cách điện"
+    }
+  ],
+  "misconceptions": [
+    {
+      "misconception_id": "m_open_still_lit",
+      "concept_id": "c_closed_loop",
+      "label_vi": "Nghĩ rằng mạch bị hở vẫn có thể làm bóng đèn sáng",
+      "fix_vi": "Dòng điện cần một vòng khép kín hoàn chỉnh từ cực dương về cực âm. Chỉ cần một chỗ hở (công tắc mở hoặc tháo đèn), dòng điện dừng lại.",
+      "lab_preset_id": "simple"
+    },
+    {
+      "misconception_id": "m_switch_on_positive_only",
+      "concept_id": "c_closed_loop",
+      "label_vi": "Nghĩ rằng chỉ cần chạm một đầu dây vào pin là đèn sáng",
+      "fix_vi": "Pin chỉ đẩy được dòng điện khi hai đầu bóng đèn nối vào hai cực khác nhau tạo thành vòng kín.",
+      "lab_preset_id": "simple"
+    },
+    {
+      "misconception_id": "m_series_same_brightness",
+      "concept_id": "c_series",
+      "label_vi": "Nghĩ rằng mỗi đèn trong mạch nối tiếp sáng bằng hoặc hơn đèn ở mạch đơn",
+      "fix_vi": "Trong mạch nối tiếp, 2 đèn chia nhau điện áp của pin (3V mỗi đèn) và tổng điện trở tăng gấp đôi, nên mỗi đèn chỉ đạt 0.9W (mờ hơn 3.6W).",
+      "lab_preset_id": "series"
+    },
+    {
+      "misconception_id": "m_series_remove_keeps_other",
+      "concept_id": "c_series",
+      "label_vi": "Nghĩ rằng tháo 1 đèn trong mạch nối tiếp thì đèn kia vẫn sáng",
+      "fix_vi": "Mạch nối tiếp chỉ có 1 đường đi duy nhất. Tháo 1 đèn sẽ cắt đứt đường đi chung nên cả 2 đèn đều tắt.",
+      "lab_preset_id": "series"
+    },
+    {
+      "misconception_id": "m_parallel_remove_turns_off_all",
+      "concept_id": "c_parallel",
+      "label_vi": "Nghĩ rằng tháo 1 đèn trong mạch song song sẽ làm tắt hết các đèn",
+      "fix_vi": "Mỗi nhánh song song là một vòng kín riêng nối trực tiếp vào pin. Tháo 1 nhánh không ảnh hưởng tới nhánh còn lại.",
+      "lab_preset_id": "parallel"
+    },
+    {
+      "misconception_id": "m_parallel_splits_voltage",
+      "concept_id": "c_parallel",
+      "label_vi": "Nghĩ rằng mạch song song chia đôi điện áp giống mạch nối tiếp",
+      "fix_vi": "Trong mạch song song, mỗi nhánh đều nhận đủ 6V như mạch đơn (0.6A, 3.6W mỗi đèn); chỉ dòng điện tổng từ pin tăng lên 1.2A.",
+      "lab_preset_id": "parallel"
+    },
+    {
+      "misconception_id": "m_bypass_always_shorts_battery",
+      "concept_id": "c_short_circuit",
+      "label_vi": "Nghĩ rằng hễ nối tắt 1 bóng đèn là luôn gây ngắn mạch nguồn",
+      "fix_vi": "Ở mạch đơn hoặc song song, nối tắt 1 đèn gây ngắn mạch nguồn. Riêng mạch nối tiếp 2 đèn, vẫn còn 1 đèn cản dòng nên đèn kia sáng hơn (0.6A, 3.6W), không phải ngắn mạch nguồn.",
+      "lab_preset_id": "series"
+    },
+    {
+      "misconception_id": "m_confuse_main_switch",
+      "concept_id": "c_parallel",
+      "label_vi": "Nghĩ rằng mở công tắc ở nhánh chính vẫn để 1 nhánh song song sáng",
+      "fix_vi": "Công tắc nằm trên nhánh chính sẽ ngắt đường đi chung của cả hai nhánh, nên cả 2 đèn song song đều tắt.",
+      "lab_preset_id": "parallel"
+    },
+    {
+      "misconception_id": "m_open_is_short",
+      "concept_id": "c_short_circuit",
+      "label_vi": "Nhầm mạch hở với ngắn mạch",
+      "fix_vi": "Mạch hở là đường đi bị đứt nên không có dòng điện. Ngắn mạch là hai cực pin bị nối thẳng với nhau, không qua đèn, nên dòng điện rất lớn. Mở công tắc hoặc tháo đèn không gây ngắn mạch.",
+      "lab_preset_id": "simple"
+    },
+    {
+      "misconception_id": "m_constant_battery_current",
+      "concept_id": "c_current_voltage",
+      "label_vi": "Nghĩ rằng pin luôn cấp cùng một dòng điện dù mắc bao nhiêu đèn",
+      "fix_vi": "Pin giữ điện áp 6V, còn dòng điện thay đổi theo mạch. Thêm một nhánh song song thì pin phải cấp thêm dòng cho nhánh đó.",
+      "lab_preset_id": "parallel"
+    },
+    {
+      "misconception_id": "m_bypass_opens_circuit",
+      "concept_id": "c_short_circuit",
+      "label_vi": "Nghĩ rằng nối tắt một đèn làm mạch bị hở",
+      "fix_vi": "Dây nối tắt là một đường đi mới nên mạch vẫn kín. Dòng điện đi vòng qua đèn bị nối tắt rồi chạy tiếp qua đèn còn lại.",
+      "lab_preset_id": "series"
+    },
+    {
+      "misconception_id": "m_bypass_branch_isolated",
+      "concept_id": "c_short_circuit",
+      "label_vi": "Nghĩ rằng nối tắt một nhánh song song chỉ ảnh hưởng đèn ở nhánh đó",
+      "fix_vi": "Hai nhánh song song cùng nối vào hai cực pin. Nối tắt một nhánh là nối thẳng hai cực pin với nhau, gây ngắn mạch cho cả mạch.",
+      "lab_preset_id": "parallel"
+    }
+  ],
+  "questions": [
+    {
+      "question_id": "q_d1",
+      "stage": "diagnostic",
+      "concept_id": "c_closed_loop",
+      "term_ids": [
+        "t_circuit",
+        "t_switch",
+        "t_open_circuit",
+        "t_bulb"
+      ],
+      "stem_en": "In a simple circuit with one battery and one bulb, the switch is open. What happens to the bulb?",
+      "stem_vi_hint": "Quan sát trạng thái công tắc để xem mạch kín hay hở.",
+      "options": [
+        {
+          "id": "A",
+          "text_en": "The bulb stays off because the circuit is open.",
+          "is_correct": true
+        },
+        {
+          "id": "B",
+          "text_en": "The bulb lights up dimly because electricity jumps the gap.",
+          "is_correct": false,
+          "misconception_id": "m_open_still_lit"
+        },
+        {
+          "id": "C",
+          "text_en": "The bulb lights up normally because one wire still touches the battery.",
+          "is_correct": false,
+          "misconception_id": "m_switch_on_positive_only"
+        },
+        {
+          "id": "D",
+          "text_en": "The battery causes a short circuit.",
+          "is_correct": false,
+          "misconception_id": "m_open_is_short"
+        }
+      ],
+      "explanation_vi": "Khi công tắc mở, mạch bị hở nên không có vòng khép kín để dòng điện đi qua; bóng đèn tắt hoàn toàn.",
+      "lab_preset_id": "simple"
+    },
+    {
+      "question_id": "q_d2",
+      "stage": "diagnostic",
+      "concept_id": "c_series",
+      "term_ids": [
+        "t_series",
+        "t_bulb",
+        "t_closed_circuit"
+      ],
+      "stem_en": "Two identical bulbs are connected in a series circuit. If you remove one bulb, what happens to the other bulb?",
+      "stem_vi_hint": "Mạch nối tiếp có bao nhiêu đường đi cho dòng điện?",
+      "options": [
+        {
+          "id": "A",
+          "text_en": "It stays equally bright.",
+          "is_correct": false,
+          "misconception_id": "m_series_remove_keeps_other"
+        },
+        {
+          "id": "B",
+          "text_en": "It turns off because the single loop is broken.",
+          "is_correct": true
+        },
+        {
+          "id": "C",
+          "text_en": "It becomes brighter because it gets all 6 volts.",
+          "is_correct": false,
+          "misconception_id": "m_series_remove_keeps_other"
+        },
+        {
+          "id": "D",
+          "text_en": "It causes a short circuit across the battery.",
+          "is_correct": false,
+          "misconception_id": "m_open_is_short"
+        }
+      ],
+      "explanation_vi": "Mạch nối tiếp chỉ có một vòng dây duy nhất. Tháo một bóng đèn làm hở mạch nên bóng còn lại cũng tắt.",
+      "lab_preset_id": "series"
+    },
+    {
+      "question_id": "q_d3",
+      "stage": "diagnostic",
+      "concept_id": "c_parallel",
+      "term_ids": [
+        "t_parallel",
+        "t_branch",
+        "t_bulb"
+      ],
+      "stem_en": "Two identical bulbs are connected in a parallel circuit with the main switch closed. If you remove one bulb, what happens to the other bulb?",
+      "stem_vi_hint": "Thử tháo 1 bóng đèn ở chế độ Mạch song song trong Lab.",
+      "options": [
+        {
+          "id": "A",
+          "text_en": "It also turns off immediately.",
+          "is_correct": false,
+          "misconception_id": "m_parallel_remove_turns_off_all"
+        },
+        {
+          "id": "B",
+          "text_en": "It stays lit with the same brightness (6 V, 0.6 A).",
+          "is_correct": true
+        },
+        {
+          "id": "C",
+          "text_en": "It becomes half as bright because voltage splits.",
+          "is_correct": false,
+          "misconception_id": "m_parallel_splits_voltage"
+        },
+        {
+          "id": "D",
+          "text_en": "It causes a short circuit at the battery.",
+          "is_correct": false,
+          "misconception_id": "m_open_is_short"
+        }
+      ],
+      "explanation_vi": "Mỗi nhánh trong mạch song song là một vòng kín riêng nối thẳng vào nguồn 6V. Tháo một nhánh không làm gián đoạn nhánh kia.",
+      "lab_preset_id": "parallel"
+    },
+    {
+      "question_id": "q_p1",
+      "stage": "practice",
+      "concept_id": "c_series",
+      "term_ids": [
+        "t_series",
+        "t_voltage",
+        "t_power",
+        "t_brightness"
+      ],
+      "stem_en": "Using a 6 V battery and identical 10 Ω bulbs, how bright is each bulb in a 2-bulb series circuit compared to a 1-bulb simple circuit?",
+      "stem_vi_hint": "Thêm một đèn vào cùng một đường đi thì điện trở tổng thay đổi thế nào?",
+      "options": [
+        {
+          "id": "A",
+          "text_en": "Equally bright (both 3.6 W).",
+          "is_correct": false,
+          "misconception_id": "m_series_same_brightness"
+        },
+        {
+          "id": "B",
+          "text_en": "Brighter in series because there are two bulbs.",
+          "is_correct": false,
+          "misconception_id": "m_series_same_brightness"
+        },
+        {
+          "id": "C",
+          "text_en": "Dimmer in series (0.9 W each, 3 V each).",
+          "is_correct": true
+        },
+        {
+          "id": "D",
+          "text_en": "Completely off because the current cannot pass two bulbs.",
+          "is_correct": false
+        }
+      ],
+      "explanation_vi": "Trong mạch nối tiếp 2 đèn giống nhau: điện trở tổng là 20Ω → dòng điện là 0.3A, mỗi đèn nhận 3V và có công suất 0.9W, mờ hơn mạch đơn (3.6W).",
+      "lab_preset_id": "series"
+    },
+    {
+      "question_id": "q_p2",
+      "stage": "practice",
+      "concept_id": "c_parallel",
+      "term_ids": [
+        "t_parallel",
+        "t_ampere",
+        "t_watt",
+        "t_voltage"
+      ],
+      "stem_en": "In our ideal 2-bulb parallel circuit (6 V battery, 10 Ω per bulb), what is the total current leaving the battery?",
+      "stem_vi_hint": "Tính dòng điện của từng nhánh trước, rồi nghĩ xem pin phải cấp cho mấy nhánh.",
+      "options": [
+        {
+          "id": "A",
+          "text_en": "0.3 A (voltage is split between branches).",
+          "is_correct": false,
+          "misconception_id": "m_parallel_splits_voltage"
+        },
+        {
+          "id": "B",
+          "text_en": "0.6 A (same as a single bulb).",
+          "is_correct": false,
+          "misconception_id": "m_constant_battery_current"
+        },
+        {
+          "id": "C",
+          "text_en": "1.2 A (0.6 A in each branch).",
+          "is_correct": true
+        },
+        {
+          "id": "D",
+          "text_en": "0 A because the circuit splits.",
+          "is_correct": false
+        }
+      ],
+      "explanation_vi": "Mỗi nhánh nhận đủ 6V nên dòng mỗi nhánh là 6V / 10Ω = 0.6A. Dòng tổng rời khỏi pin là 0.6A + 0.6A = 1.2A.",
+      "lab_preset_id": "parallel"
+    },
+    {
+      "question_id": "q_p3",
+      "stage": "practice",
+      "concept_id": "c_short_circuit",
+      "term_ids": [
+        "t_bypass",
+        "t_series",
+        "t_short_circuit",
+        "t_ampere"
+      ],
+      "stem_en": "In a 2-bulb series circuit (6 V, 10 Ω each), you bypass ONE bulb with an ideal wire. What happens?",
+      "stem_vi_hint": "Còn lại mấy bóng đèn trên đường đi của dòng điện?",
+      "options": [
+        {
+          "id": "A",
+          "text_en": "Both bulbs turn off and the battery short-circuits immediately.",
+          "is_correct": false,
+          "misconception_id": "m_bypass_always_shorts_battery"
+        },
+        {
+          "id": "B",
+          "text_en": "The bypassed bulb turns off, and the other bulb shines brighter (0.6 A, 3.6 W).",
+          "is_correct": true
+        },
+        {
+          "id": "C",
+          "text_en": "Both bulbs stay lit at 0.9 W.",
+          "is_correct": false
+        },
+        {
+          "id": "D",
+          "text_en": "Both bulbs turn off because the circuit becomes open.",
+          "is_correct": false,
+          "misconception_id": "m_bypass_opens_circuit"
+        }
+      ],
+      "explanation_vi": "Dòng điện đi vòng qua đèn bị nối tắt nhưng vẫn phải đi qua đèn còn lại (10Ω). Do đó KHÔNG gây ngắn mạch nguồn, mà đèn còn lại sáng hơn (0.6A, 3.6W).",
+      "lab_preset_id": "series"
+    },
+    {
+      "question_id": "q_p4",
+      "stage": "practice",
+      "concept_id": "c_short_circuit",
+      "term_ids": [
+        "t_bypass",
+        "t_parallel",
+        "t_short_circuit"
+      ],
+      "stem_en": "In a 2-bulb parallel circuit with the main switch closed, you bypass ONE bulb with an ideal wire. What happens?",
+      "stem_vi_hint": "Dòng điện có còn phải đi qua bóng đèn thứ hai nữa không?",
+      "options": [
+        {
+          "id": "A",
+          "text_en": "The other bulb shines brighter.",
+          "is_correct": false,
+          "misconception_id": "m_parallel_splits_voltage"
+        },
+        {
+          "id": "B",
+          "text_en": "The bypassed bulb turns off, and the other bulb stays at 3.6 W.",
+          "is_correct": false,
+          "misconception_id": "m_bypass_branch_isolated"
+        },
+        {
+          "id": "C",
+          "text_en": "It causes a short circuit across the battery.",
+          "is_correct": true
+        },
+        {
+          "id": "D",
+          "text_en": "Nothing changes because wires have zero resistance.",
+          "is_correct": false
+        }
+      ],
+      "explanation_vi": "Vì hai nhánh song song nối thẳng hai cực pin, dây nối tắt 1 nhánh tạo đường đi điện trở bằng 0 nối thẳng cực (+) và (−), gây ngắn mạch nguồn.",
+      "lab_preset_id": "parallel"
+    },
+    {
+      "question_id": "q_p5",
+      "stage": "practice",
+      "concept_id": "c_parallel",
+      "term_ids": [
+        "t_main_branch",
+        "t_switch",
+        "t_parallel"
+      ],
+      "stem_en": "In our parallel circuit, the switch is placed on the main branch. If you open this switch, which bulb turns off?",
+      "stem_vi_hint": "Nhánh chính dẫn điện đến những nhánh nào?",
+      "options": [
+        {
+          "id": "A",
+          "text_en": "Only bulb 1 turns off.",
+          "is_correct": false,
+          "misconception_id": "m_confuse_main_switch"
+        },
+        {
+          "id": "B",
+          "text_en": "Only bulb 2 turns off.",
+          "is_correct": false,
+          "misconception_id": "m_confuse_main_switch"
+        },
+        {
+          "id": "C",
+          "text_en": "Both bulbs turn off because the main branch is open.",
+          "is_correct": true
+        },
+        {
+          "id": "D",
+          "text_en": "Neither bulb turns off.",
+          "is_correct": false,
+          "misconception_id": "m_open_still_lit"
+        }
+      ],
+      "explanation_vi": "Công tắc nằm trên nhánh chính sẽ ngắt dòng điện chung cấp cho cả hai nhánh song song, nên cả hai bóng đèn đều tắt.",
+      "lab_preset_id": "parallel"
+    }
+  ]
+}

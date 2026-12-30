@@ -55,7 +55,8 @@
 | [x] | `M2.5-3` | ESLint architectural gate (`eslint.config.js`): bans `react`/`supabase` in `domain/`, bans direct `supabase` imports in UI | `npm run lint` 0 errors |
 | [x] | `M2.5-4` | Webhook pure domain logic (`src/domain/webhook.ts`: secret check, memo parser, idempotent PATCH URL) + unit tests | `webhook.test.ts` green |
 | [x] | `M2.5-5` | Playwright real-browser E2E smoke suite (`e2e/smoke.spec.ts`, 6 flows incl. mobile `390×844` & `#admin`) | `npm run test:e2e` 6/6 passed |
-| [x] | `M2.5-6` | GitHub Branch Protection on `main` requiring green `verify` CI check | Enabled via `gh api` |
+| [x] | `M2.5-6` | GitHub Branch Protection on `main` requiring green `verify` CI check | Enabled via `gh api` (`main protected: True`) |
+| [x] | `INT-2` | Selective merge from `chaund-N0`: 4-step `CoursePlayer` + *"Mạch điện cơ bản"* course, NĐ 13/2023 `PrivacyModal` + `ConsentFields`, CSV Importer in `#admin` CMS | `courses.test.ts`, `questions-csv.test.ts` & E2E Test 7 green |
 
 ---
 

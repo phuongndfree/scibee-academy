@@ -3,14 +3,16 @@ import { Check, Copy, ShieldCheck, X } from 'lucide-react';
 import type { PreSaleOrder, SiteConfig } from '../types';
 import { buildVietQrUrl, DELIVERY_WAVES, formatVnd } from '../config/site';
 import { getRefCodeFromUrl, saveOrder, updateOrderStatus } from '../lib/storage';
+import { ConsentFields } from './ConsentFields';
 
 interface VietQrModalProps {
   open: boolean;
   config: SiteConfig;
   onClose: () => void;
+  onOpenPrivacy: () => void;
 }
 
-export function VietQrModal({ open, config, onClose }: VietQrModalProps) {
+export function VietQrModal({ open, config, onClose, onOpenPrivacy }: VietQrModalProps) {
   const [parentName, setParentName] = useState('');
   const [zaloPhone, setZaloPhone] = useState('');
   const [childGrade, setChildGrade] = useState('Lớp 4–5');
@@ -18,6 +20,9 @@ export function VietQrModal({ open, config, onClose }: VietQrModalProps) {
   const [order, setOrder] = useState<PreSaleOrder | null>(null);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [qrFailed, setQrFailed] = useState(false);
+  const [agreed, setAgreed] = useState(false);
+  const [marketing, setMarketing] = useState(false);
+  const [trap, setTrap] = useState('');
 
   useEffect(() => {
     if (open) {
@@ -30,6 +35,7 @@ export function VietQrModal({ open, config, onClose }: VietQrModalProps) {
 
   function handleCreateOrder(e: React.FormEvent) {
     e.preventDefault();
+    if (trap || !agreed) return;
     const digits = zaloPhone.replace(/\D/g, '');
     if (digits.length < 8) return;
     const suffix = digits.slice(-6);
@@ -151,6 +157,17 @@ export function VietQrModal({ open, config, onClose }: VietQrModalProps) {
                 <ShieldCheck size={14} /> Hoàn tiền 100% trong 72h nếu Đợt 1 trễ hẹn 15/02/2027.
               </div>
             </div>
+
+            <ConsentFields
+              purpose="xác nhận thanh toán, mở gói học và hỗ trợ đơn hàng"
+              agreed={agreed}
+              marketing={marketing}
+              trap={trap}
+              onAgreed={setAgreed}
+              onMarketing={setMarketing}
+              onTrap={setTrap}
+              onOpenPrivacy={onOpenPrivacy}
+            />
 
             <button
               type="submit"

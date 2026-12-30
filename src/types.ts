@@ -1,7 +1,7 @@
 export type StrandKey = 'physics' | 'biology' | 'chemistry' | 'earth' | 'space';
 export type LangMode = 'en' | 'both' | 'vi';
 export type ThemeMode = 'light' | 'dark';
-export type AppTab = 'home' | 'exam' | 'labs' | 'calendar' | 'parent';
+export type AppTab = 'home' | 'courses' | 'exam' | 'labs' | 'calendar' | 'parent';
 export type LabId = 'circuit' | 'lever' | 'eclipse';
 export type ScoringMode = 'vanda' | 'iksc';
 export type ExamMode = 'quick10' | 'full30';

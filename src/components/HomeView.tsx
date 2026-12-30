@@ -3,22 +3,27 @@ import { Atom, BookOpenCheck, CheckCircle2, FileDown, ShieldCheck, Sparkles, Vol
 import type { AppTab, SiteConfig } from '../types';
 import { DELIVERY_WAVES, formatVnd } from '../config/site';
 import { getRefCodeFromUrl, saveLead } from '../lib/storage';
+import { ConsentFields } from './ConsentFields';
 
 interface HomeViewProps {
   config: SiteConfig;
   onNavigate: (tab: AppTab) => void;
   onOpenQr: () => void;
+  onOpenPrivacy: () => void;
 }
 
-export function HomeView({ config, onNavigate, onOpenQr }: HomeViewProps) {
+export function HomeView({ config, onNavigate, onOpenQr, onOpenPrivacy }: HomeViewProps) {
   const [parentName, setParentName] = useState('');
   const [zaloPhone, setZaloPhone] = useState('');
   const [childGrade, setChildGrade] = useState('Lớp 4');
   const [leadSaved, setLeadSaved] = useState(false);
+  const [agreed, setAgreed] = useState(false);
+  const [marketing, setMarketing] = useState(false);
+  const [trap, setTrap] = useState('');
 
   function handleLeadSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (!zaloPhone.trim()) return;
+    if (trap || !agreed || !zaloPhone.trim()) return;
     saveLead({
       id: `lead-${Date.now()}`,
       parentName: parentName.trim() || 'Phụ huynh quan tâm',
@@ -30,6 +35,8 @@ export function HomeView({ config, onNavigate, onOpenQr }: HomeViewProps) {
     setLeadSaved(true);
     setParentName('');
     setZaloPhone('');
+    setAgreed(false);
+    setMarketing(false);
   }
 
   return (
@@ -243,6 +250,16 @@ export function HomeView({ config, onNavigate, onOpenQr }: HomeViewProps) {
                 className="w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg)] px-3 py-2 text-xs text-[var(--ink)] outline-none focus:border-[var(--primary)]"
               />
             </div>
+            <ConsentFields
+              purpose="gửi tài liệu miễn phí và nhắc lịch thi"
+              agreed={agreed}
+              marketing={marketing}
+              trap={trap}
+              onAgreed={setAgreed}
+              onMarketing={setMarketing}
+              onTrap={setTrap}
+              onOpenPrivacy={onOpenPrivacy}
+            />
             <div className="flex flex-col sm:flex-row gap-2.5">
               <select
                 value={childGrade}

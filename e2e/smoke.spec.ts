@@ -94,4 +94,25 @@ test.describe('SciBee Academy — E2E Smoke Suite', () => {
     await expect(page.getByText('Cổng Quản trị SciBee')).toBeVisible();
     await expect(page.locator('input[type="email"]')).toHaveValue('phuongndfree@gmail.com');
   });
+
+  test('7. Interactive CoursePlayer (4 steps + short-circuit warning) & Privacy Modal', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+
+    await page.goto('/');
+    await page.getByRole('tab', { name: /Khóa học/i }).click();
+    await page.getByRole('button', { name: /Vào học miễn phí/i }).click();
+    await expect(page.getByRole('heading', { name: /Mạch điện cơ bản/i })).toBeVisible();
+    await expect(page.getByRole('button', { name: /1\. Chẩn đoán/i })).toBeVisible();
+
+    await page.getByRole('button', { name: /2\. Lab/i }).click();
+    await page.getByRole('button', { name: /Hai đèn song song/i }).click();
+    await page.getByRole('button', { name: /Nối tắt đèn 1/i }).click();
+    await expect(page.getByText(/Ngắn mạch nguồn!/i)).toBeVisible();
+
+    await page.getByRole('button', { name: /Chính sách dữ liệu cá nhân/i }).click();
+    await expect(page.getByRole('dialog', { name: /Chính sách dữ liệu cá nhân/i })).toBeVisible();
+    await page.getByRole('button', { name: /Đóng chính sách/i }).click();
+    expect(errors).toEqual([]);
+  });
 });

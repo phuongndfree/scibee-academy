@@ -189,3 +189,22 @@ export function getRefCodeFromUrl(): string {
     return '';
   }
 }
+
+export interface CourseProgress {
+  seed: string;
+  answers: Record<string, string>;
+}
+
+export function getCourseProgress(courseId: string): CourseProgress {
+  const key = `scibee_course_progress_${courseId}`;
+  const existing = readJson<CourseProgress | null>(key, null);
+  if (existing && existing.seed && existing.answers) return existing;
+  return {
+    seed: `seed-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+    answers: {},
+  };
+}
+
+export function saveCourseProgress(courseId: string, progress: CourseProgress): void {
+  writeJson(`scibee_course_progress_${courseId}`, progress);
+}

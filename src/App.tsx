@@ -12,7 +12,11 @@ import { CalendarView } from './components/CalendarView';
 import { ParentCornerView } from './features/parent/ParentCornerView';
 import { GlossaryModal } from './components/GlossaryModal';
 import { VietQrModal } from './components/VietQrModal';
+import { PrivacyModal } from './components/PrivacyModal';
 
+const CoursesView = lazy(() =>
+  import('./features/courses/CoursesView').then((m) => ({ default: m.CoursesView }))
+);
 const LabsView = lazy(() =>
   import('./features/labs/LabsView').then((m) => ({ default: m.LabsView }))
 );
@@ -21,11 +25,7 @@ const AdminPortal = lazy(() =>
 );
 
 function LazyFallback({ label }: { label: string }) {
-  return (
-    <div className="mx-auto max-w-md py-16 text-center text-xs font-bold text-[var(--muted)]">
-      {label}
-    </div>
-  );
+  return <div className="mx-auto max-w-md py-16 text-center text-xs font-bold text-[var(--muted)]">{label}</div>;
 }
 
 export function App() {
@@ -39,13 +39,13 @@ export function App() {
   const [activeLab, setActiveLab] = useState<LabId>('circuit');
   const [glossaryKey, setGlossaryKey] = useState<string | null>(null);
   const [qrOpen, setQrOpen] = useState(false);
+  const [privacyOpen, setPrivacyOpen] = useState(false);
   const [refreshTick, setRefreshTick] = useState(0);
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
   }, [theme]);
 
-  // Sync global site settings & published CMS catalog from Supabase Postgres
   useEffect(() => {
     void fetchPublicSiteSettings().then((remote) => {
       if (remote) setConfig((prev) => ({ ...remote, parentPin: prev.parentPin }));
@@ -67,6 +67,7 @@ export function App() {
       if (e.key === 'Escape') {
         setGlossaryKey(null);
         setQrOpen(false);
+        setPrivacyOpen(false);
       }
     };
     window.addEventListener('keydown', onKey);
@@ -78,10 +79,7 @@ export function App() {
       <Suspense fallback={<LazyFallback label="Đang tải Cổng Quản trị..." />}>
         <AdminPortal
           config={config}
-          onExit={() => {
-            window.location.hash = '';
-            setIsAdminRoute(false);
-          }}
+          onExit={() => { window.location.hash = ''; setIsAdminRoute(false); }}
           onGlobalConfigUpdated={(next) => setConfig(next)}
         />
       </Suspense>
@@ -121,7 +119,12 @@ export function App() {
       />
 
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6">
-        {tab === 'home' && <HomeView config={config} onNavigate={navigate} onOpenQr={() => setQrOpen(true)} />}
+        {tab === 'home' && <HomeView config={config} onNavigate={navigate} onOpenQr={() => setQrOpen(true)} onOpenPrivacy={() => setPrivacyOpen(true)} />}
+        {tab === 'courses' && (
+          <Suspense fallback={<LazyFallback label="Đang tải Khóa học..." />}>
+            <CoursesView />
+          </Suspense>
+        )}
         {tab === 'exam' && (
           <ExamView
             questionsCatalog={questionsCatalog}
@@ -156,9 +159,9 @@ export function App() {
             <strong>{config.brandName}</strong> · Đơn vị thụ hưởng: <strong>{config.bank.accountNameDisplay}</strong> ({config.bank.name} · {config.bank.accountNumber})
           </div>
           <div className="flex flex-wrap items-center gap-3">
-            <span>
-              {config.contact.zaloPhone ? `Zalo hỗ trợ: ${config.contact.zaloPhone}` : 'Số Zalo hỗ trợ đang cập nhật'} · Bản Nấc 0 (VANDA &amp; IKSC 2027)
-            </span>
+            <button type="button" onClick={() => setPrivacyOpen(true)} className="font-bold text-[var(--muted)] hover:text-[var(--primary)] underline decoration-dotted cursor-pointer">
+              Chính sách dữ liệu cá nhân
+            </button>
             <a href="#admin" className="font-bold text-[var(--muted)] hover:text-[var(--primary)] underline decoration-dotted">
               ⚙ Quản trị
             </a>
@@ -167,7 +170,8 @@ export function App() {
       </footer>
 
       <GlossaryModal termKey={glossaryKey} glossary={glossaryCatalog} onClose={() => setGlossaryKey(null)} />
-      <VietQrModal open={qrOpen} config={config} onClose={() => setQrOpen(false)} />
+      <VietQrModal open={qrOpen} config={config} onClose={() => setQrOpen(false)} onOpenPrivacy={() => setPrivacyOpen(true)} />
+      <PrivacyModal open={privacyOpen} config={config} onClose={() => setPrivacyOpen(false)} />
     </div>
   );
 }

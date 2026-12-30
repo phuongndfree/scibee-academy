@@ -1,10 +1,12 @@
-import { useEffect, useState } from 'react';
-import { Check, Plus, Trash2, Upload } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { Check, Download, Plus, Trash2, Upload } from 'lucide-react';
 import { canTransitionQaStatus, type QaStatus, type StaffRole } from '../../domain/admin';
 import { QuestionSchema } from '../../domain/schemas';
+import { readImport, templateCsv } from '../../domain/questionsCsv';
 import {
   deleteAdminQuestion,
   deleteGlossaryTerm,
+  downloadCsvFile,
   fetchAdminGlossary,
   fetchAdminQuestions,
   updateQuestionQaStatus,
@@ -37,6 +39,54 @@ export function AdminCmsTab({ role, userId, initialSearch = '', onToast }: Admin
   const [bulkOpen, setBulkOpen] = useState(false);
   const [bulkJson, setBulkJson] = useState('');
   const [gTerm, setGTerm] = useState({ term: '', ipa: '', vi: '', strand: 'physics', explain_vi: '', example_vi: '' });
+  const fileRef = useRef<HTMLInputElement | null>(null);
+
+  async function handleCsvFile(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    try {
+      const text = await file.text();
+      const parsed = readImport(text);
+      let count = 0;
+      if (parsed.kind === 'glossary') {
+        for (const row of parsed.rows) {
+          const res = await upsertGlossaryTerm(row);
+          if (res.error) return onToast(`Lỗi nhập từ "${row.term}": ${res.error}`);
+          count += 1;
+        }
+        onToast(`✓ Đã nhập ${count} thuật ngữ từ CSV.`);
+      } else {
+        for (const q of parsed.rows) {
+          const res = await upsertAdminQuestion({
+            id: q.id,
+            skill_node_id: q.skill_node_id,
+            grade: q.grade,
+            strand: q.strand,
+            level: q.level,
+            curriculum_tags: q.curriculum_tags,
+            stem_en: q.stem_en,
+            stem_vi: q.stem_vi,
+            options_json: q.options_json,
+            correct_key: q.correct_key,
+            distractors_json: q.distractors_json,
+            vocab_keys: q.vocab_keys,
+            socratic_json: q.socratic_json,
+            svg_markup: q.svg_markup,
+            lab_id: q.lab_id,
+            audit_source: q.audit_source,
+            qa_status: 'draft',
+          });
+          if (res.error) return onToast(`Lỗi nhập câu "${q.id}": ${res.error}`);
+          count += 1;
+        }
+        onToast(`✓ Đã nhập ${count} câu hỏi từ CSV (trạng thái draft chờ QA).`);
+      }
+      void loadAll();
+    } catch (err) {
+      onToast(err instanceof Error ? err.message : 'Không đọc được file CSV.');
+    }
+  }
 
   async function loadAll() {
     const [qs, gl] = await Promise.all([fetchAdminQuestions(), fetchAdminGlossary()]);
@@ -167,6 +217,16 @@ export function AdminCmsTab({ role, userId, initialSearch = '', onToast }: Admin
             <button type="button" onClick={() => setBulkOpen((v) => !v)} className="inline-flex items-center gap-1 rounded-lg bg-[var(--primary)] px-3 py-1.5 text-xs font-bold text-white cursor-pointer">
               <Upload size={13} /> Import JSON
             </button>
+            <button type="button" onClick={() => fileRef.current?.click()} className="inline-flex items-center gap-1 rounded-lg border border-[var(--primary)] bg-[var(--primary-soft)] px-3 py-1.5 text-xs font-bold text-[var(--primary)] cursor-pointer">
+              <Upload size={13} /> Import CSV
+            </button>
+            <button type="button" onClick={() => downloadCsvFile('scibee-questions-template.csv', templateCsv('questions'))} className="inline-flex items-center gap-1 rounded-lg border border-[var(--border)] bg-[var(--bg)] px-2.5 py-1.5 text-xs font-bold cursor-pointer">
+              <Download size={12} /> Mẫu CSV câu hỏi
+            </button>
+            <button type="button" onClick={() => downloadCsvFile('scibee-glossary-template.csv', templateCsv('glossary'))} className="inline-flex items-center gap-1 rounded-lg border border-[var(--border)] bg-[var(--bg)] px-2.5 py-1.5 text-xs font-bold cursor-pointer">
+              <Download size={12} /> Mẫu CSV từ điển
+            </button>
+            <input ref={fileRef} type="file" accept=".csv,text/csv" className="hidden" onChange={(e) => void handleCsvFile(e)} />
           </div>
         )}
       </div>
