@@ -32,11 +32,13 @@ Use this skill whenever adding a new International Science Olympiad hub (`HKISO`
         │  (2) Viết mới 100% song ngữ EN/VI + sửa lỗi khoa học gốc + vẽ lại Inline SVG sạch
         │      + bổ sung 4 giải thích đáp án sai + 3 gợi ý Socratic
         ▼
-[CSV / JSON chuẩn F-07]  ──►  #admin CMS (status = 'draft')
-        │  (3) Giáo viên chuyên môn duyệt (teacher_qa → 'teacher_reviewed')
+[CSV / JSON chuẩn F-07]  ──►  Tự động đẩy lên Supabase Cloud (qa_status = 'draft')
+        │  (3) Giáo viên chuyên môn duyệt trong #admin ('teacher_reviewed')
         ▼
-[Admin duyệt cuối]       ──►  status = 'approved' → Tự động live B2C qua contentService.ts
+[Admin duyệt cuối]       ──►  qa_status = 'approved' → Tự động live B2C qua contentService.ts
 ```
+
+> **Quy tắc vận hành chính thức (do sếp chốt 30/12/2026):** Từ giờ về sau, mọi lô CSV Clean-room sau khi vượt qua `npm run verify` đều được **tự động đẩy thẳng lên Supabase Cloud (`gnknstycuylfxrxvuowj`) ở trạng thái `qa_status = 'draft'`** (idempotent `ON CONFLICT DO NOTHING`) để sếp & giáo viên mở `#admin` duyệt ngay — không để nằm chờ cục bộ. Tuyệt đối không tự đặt `approved` khi chưa qua người thật thẩm định.
 
 ---
 

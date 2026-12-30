@@ -18,4 +18,4 @@
 
 ## Next Actions for `Agent của Châu`
 1. **Option A (`F-08`):** Bridge schema `003_learning_and_entitlements.sql` for courses, exam sets & entitlements.
-2. **Option B (`F-11`):** Copy pilot format from `content-staging/*/g4-5_hkiso_iksc_pilot.csv` → create **`g2-3_hkiso_iksc.csv`** (`L1–L2` only) and **`g6-7_hkiso_imso.csv`**; CI (`npm run verify`) validates automatically.
+2. **Option B (`F-11`):** Copy pilot format from `content-staging/*/g4-5_hkiso_iksc_pilot.csv` → create **`g2-3_hkiso_iksc.csv`** (`L1–L2` only) and **`g6-7_hkiso_imso.csv`**; CI (`npm run verify`) validates automatically. **Note:** `F-11-Pilot` (20 Qs + 32 glossary + 20 skill_nodes) is already seeded on Supabase Cloud (`gnknstycuylfxrxvuowj`) as `qa_status = 'draft'` (fixed 3 unquoted commas in `de_vi` + added column-count guard in `contentStaging.ts`).
