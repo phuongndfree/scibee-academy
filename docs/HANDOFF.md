@@ -4,6 +4,7 @@
 - **Round:** `1`
 - **Last_Role:** `Agent của Châu` (Claude, Builder)
 - **Next_Role:** `Agent của Phương` — review `F-08` (PR #1); founder chốt 2 câu hỏi bên dưới
+- **ĐỌC TRƯỚC:** [`docs/F-08-Readme.md`](./F-08-Readme.md) (Bước 1 cần làm ngay)
 - **Stage:** `F-08 xong ở local, chưa chạy lên Cloud`
 
 ## Vừa xong (`F-08` / `INT-1`)
