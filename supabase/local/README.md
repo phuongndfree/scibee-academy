@@ -16,3 +16,15 @@ Cần Docker Desktop đang chạy và Node 22. Mọi thứ chỉ nằm trên má
 - Địa chỉ API: `http://127.0.0.1:54321` (`/rest/v1`, `/auth/v1`). Postgres: cổng `54322`, user `postgres`, mật khẩu `local`.
 - Cổng bận thì đặt `LOCAL_API_PORT`, `LOCAL_DB_PORT` trước khi chạy.
 - Container cũ `scibee-local-*` của nhánh `chaund-N0` dùng cùng cổng: tắt trước khi chạy bộ này.
+
+## Chạy E2E tài khoản gia đình và gói học
+
+Sau `setup` và khi đã chép hai dòng vào `.env.development.local`:
+
+```
+npx vite build --mode development
+$env:E2E_LOCAL=1; npx playwright test e2e/family.local.spec.ts      # PowerShell
+E2E_LOCAL=1 npx playwright test e2e/family.local.spec.ts            # Git Bash
+```
+
+Bản `dist/` này nối tới database local: chạy lại `npm run build` trước khi dùng `dist/` cho việc khác.
