@@ -58,8 +58,10 @@
 | [x] | `M2.5-6` | GitHub Branch Protection on `main` requiring green `verify` CI check | Enabled via `gh api` (`main protected: True`) |
 | [x] | `INT-2` | Selective merge from `chaund-N0`: 4-step `CoursePlayer` + *"Mạch điện cơ bản"* course, NĐ 13/2023 `PrivacyModal` + `ConsentFields`, CSV Importer in `#admin` CMS | `courses.test.ts`, `questions-csv.test.ts` & E2E Test 7 green |
 | [x] | `F-10` | Live SePay VietQR Webhook deployed on Supabase Edge Functions (`vietqr-webhook`, `ACTIVE`, `ap-southeast-1`) + incoming/account `906288528`/idempotency guards + `vercel.json` + `SUPABASE_URL` on Vercel | `GET` health `200`, `POST` unauth `503` (pending founder `VIETQR_WEBHOOK_SECRET` in Dashboard), `webhook.test.ts` `7/7` |
-| [ ] | `INT-1` / `F-08` | Migration cầu nối `003` (khóa học, bộ đề, gói học, quyền học, nhật ký duyệt, `prerequisite_ids`, cột FSRS) + Docker local + test quyền | Local `26/26`; còn chờ chạy lên Cloud + Security Advisor `0` lints |
-| [ ] | `INT-3` / `F-09` | Tài khoản gia đình nhiều con, quản lý gói học/bộ đề trong `#admin`, Docker VPS, migration `004` | Local: Vitest `52/52`, E2E `7/7` + `2/2`, DB `30/30`; còn chờ `003` + `004` lên Cloud |
+| [x] | `F-14` | Exam Hubs framework matching `Trang tính2` (8 hubs × 5 blocks: Overview, Schedule, Free Mock, Packages, APP ANBEE Books/Apps) + lazy `ExamHubsView` + `#exams/<slug>` routing + `.agents/skills/exam-hub-cleanroom/SKILL.md` | `eslint` `0`, `tsc` `0`, Vitest `8/8` (`53/53`), `0` PDFs in `src/`, Playwright E2E Test 8 verified |
+| [x] | `F-11-Pilot` | Grade 4–5 Clean-room Pilot (`20` Qs × 5 strands + `32` glossary terms CSV in `content-staging/`), Photosynthesis 4-step course + interactive lab, automated CI validator `content-staging.test.ts` | `eslint` `0`, `tsc` `0`, Vitest `9/9` (`62/62`), Playwright E2E `9/9` (`18.7s`), main chunk `408.45 kB` |
+| [ ] | `INT-1` / `F-08` | Migration cầu nối `003` (khóa học, bộ đề, gói học, quyền học, nhật ký duyệt, `prerequisite_ids`, cột FSRS) + Docker local + test quyền | Local `28/28`; còn chờ chạy lên Cloud + Security Advisor `0` lints |
+| [ ] | `INT-3` / `F-09` | Tài khoản gia đình nhiều con, quản lý gói học/bộ đề trong `#admin`, Docker VPS, migration `004` | Local: Vitest `68/68`, E2E `9/9` + `2/2`, DB `32/32`; còn chờ `003` + `004` lên Cloud |
 
 ---
 

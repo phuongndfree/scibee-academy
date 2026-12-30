@@ -18,6 +18,7 @@
 6. `docs/HANDOFF_ROADMAP.md` (scoped tickets with **Exclusive Folders** write lock)
 7. `docs/ADR/` (Architecture Decision Records — do not reverse without a new ADR)
 8. `.agents/skills/tri-agent-sync/SKILL.md` (unified 3-role sync & 2-round escalation protocol)
+9. `.agents/skills/exam-hub-cleanroom/SKILL.md` (Zero-PDF Clean-room rule & 5-block Exam Hub workflow)
 
 ## 3. Three-Layer Architecture Contract
 | Layer | Folder | Rules |

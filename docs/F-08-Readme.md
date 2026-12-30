@@ -36,8 +36,8 @@ Có tài khoản lạ thì đổi `role` về `household` và báo Châu. Đã t
 - [ ] Đã xem danh sách quyền
 
 ## Bước 2. Chốt hai câu hỏi
-1. **Gói 249K mở `VANDA + IKSC` hay `VANDA + HKISO`?** `AGENTS.md` ghi IKSC, migration cũ của `chaund-N0` ghi HKISO (chốt 29/12/2026). `003` để trống; khai sau vẫn có hiệu lực cho người đã mua.
-2. **Duyệt câu hỏi 2 cấp** (`teacher_qa` → `admin`, đang giữ) **hay 3 cấp** (thêm `scientist`)?
+1. **Gói 249K mở `IKSC + VANDA` Khối 4–5**, theo `AGENTS.md` và `.agents/skills/exam-hub-cleanroom/SKILL.md` trên `main`. `003` để trống `package_levels`; admin khai trong `#admin` (`F-09`), có hiệu lực cho cả người đã mua.
+2. **Duyệt câu hỏi 2 lớp** (`teacher_qa` → `admin`), theo `content-staging/README.md`. Muốn đổi điều nào thì báo trước khi chạy `003`.
 
 ## Bước 3. Review `003`
 | Phần | Nội dung | Nên xem kỹ |

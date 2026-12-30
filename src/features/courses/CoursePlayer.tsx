@@ -5,6 +5,7 @@ import { buildReport, shuffle } from '../../domain/courses/report';
 import { splitByTerms } from '../../domain/courses/terms';
 import { getCourseProgress, saveCourseProgress, type CourseProgress } from '../../lib/storage';
 import { CourseCircuit } from './CourseCircuit';
+import { CoursePhotosynthesisLab } from './CoursePhotosynthesisLab';
 
 const STEPS = [
   { id: 'diagnostic', label: 'Chẩn đoán' },
@@ -163,7 +164,21 @@ export function CoursePlayer({ course, onBack }: { course: Course; onBack: () =>
       {step === 'diagnostic' && renderStage('diagnostic', 'lab', 'Sang bước 2: Lab')}
       {step === 'lab' && (
         <div className="space-y-4">
-          <CourseCircuit id={circuit} onChange={setCircuit} />
+          {course.lab === 'circuit' && <CourseCircuit id={circuit} onChange={setCircuit} />}
+          {course.lab === 'photosynthesis' && <CoursePhotosynthesisLab />}
+          {course.lab === 'none' && (
+            <div className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-5 space-y-3">
+              <h2 className="text-lg font-black text-[var(--ink)]">Tóm tắt các khái niệm cốt lõi</h2>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                {course.concepts.map((c) => (
+                  <div key={c.concept_id} className="rounded-xl border border-[var(--border)] bg-[var(--bg)] p-3 text-xs">
+                    <div className="font-extrabold text-[var(--ink)]">{c.topic_vi}</div>
+                    <div className="text-[var(--muted)]" lang="en">{c.topic}</div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
           <button type="button" onClick={() => go('practice')} className="rounded-xl bg-[var(--primary)] px-5 py-2.5 text-xs font-extrabold text-white cursor-pointer">
             Sang bước 3: Luyện tập →
           </button>

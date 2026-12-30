@@ -59,7 +59,7 @@ export function createDb(name, port) {
           select 'q' || i, 'N1', 4, 'physics', 'L1', 'A [[circuit]]', 'x', '[]', 'A', '{}', '{}', 'approved' from generate_series(1, 4) i;`);
     },
     async startApi() {
-      compose('up', '-d', 'api');
+      compose('up', '-d', '--no-deps', 'api'); // không đụng tới db: dữ liệu nằm trong RAM, dựng lại là mất
       for (let i = 0; i < 40; i++) {
         try {
           if ((await fetch(`${url}/skill_nodes`)).ok) return;

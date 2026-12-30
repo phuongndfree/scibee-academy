@@ -1,13 +1,23 @@
 import { CalendarClock, CheckCircle2, Info } from 'lucide-react';
 import { EXAM_DATES_VN } from '../config/site';
 import type { AppTab } from '../types';
+import type { ExamSlug } from '../domain/exams/types';
 
 interface CalendarViewProps {
   onNavigate: (tab: AppTab) => void;
+  onOpenExamHub?: (slug: ExamSlug) => void;
   onOpenQr: () => void;
 }
 
-export function CalendarView({ onNavigate, onOpenQr }: CalendarViewProps) {
+const DATE_ID_TO_SLUG: Record<string, ExamSlug> = {
+  'hkiso-qual': 'hkiso',
+  'hkiso-nat': 'hkiso',
+  iksc: 'iksc',
+  vanda: 'vanda',
+  pimso: 'pimso',
+};
+
+export function CalendarView({ onNavigate, onOpenExamHub, onOpenQr }: CalendarViewProps) {
   function daysUntil(iso: string): string {
     const diff = Math.ceil((new Date(iso).getTime() - Date.now()) / 86400000);
     if (diff < 0) return 'Đã diễn ra';
@@ -66,7 +76,16 @@ export function CalendarView({ onNavigate, onOpenQr }: CalendarViewProps) {
                 {exam.isIncludedEarlyBird ? <CheckCircle2 size={14} /> : <Info size={14} />}
                 {exam.status}
               </span>
-              <div className="flex gap-2">
+              <div className="flex flex-wrap gap-2">
+                {onOpenExamHub && DATE_ID_TO_SLUG[exam.id] && (
+                  <button
+                    type="button"
+                    onClick={() => onOpenExamHub(DATE_ID_TO_SLUG[exam.id])}
+                    className="rounded-lg border border-[var(--primary)]/40 bg-[var(--primary-soft)] px-3 py-1.5 text-xs font-bold text-[var(--primary)] hover:opacity-90 cursor-pointer"
+                  >
+                    Xem trang kỳ thi
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={() => onNavigate('exam')}
