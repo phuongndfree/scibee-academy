@@ -30,6 +30,16 @@ test('chỉ admin soạn, phát hành, gỡ và đọc bản nháp', async () =>
   fails(await db.rpc('anon', 'get_course', { p_id: ID }), 'course_not_found');
 });
 
+test('khóa Quang hợp của main lưu và phát hành được', async () => {
+  const cid = 'quang-hop-thoat-hoi-nuoc';
+  const content = JSON.parse(readFileSync(new URL('../../src/data/courses/bio_photosynthesis_g45.json', import.meta.url), 'utf8'));
+  const draft = { access: 'free', position: 2, ...content, lab: 'photosynthesis' };
+  ok(await save('admin', cid, draft, null));
+  ok(await publish('admin', cid, 1));
+  assert.deepEqual((await db.rpc('anon', 'get_course', { p_id: cid })).body, draft);
+  ok(await db.rpc('admin', 'unpublish_course', { p_id: cid }));
+});
+
 test('phát hành ghi người duyệt; sửa nháp không đổi bản đang mở; bản cũ không ghi đè', async () => {
   fails(await publish('admin', ID, 9), 'stale_revision');
   ok(await publish('admin', ID, 1));

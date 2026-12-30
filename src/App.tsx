@@ -1,9 +1,11 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
-import type { AppTab, GlossaryEntry, LabId, LangMode, Question, SiteConfig, ThemeMode } from './types';
+import type { AppTab, GlossaryEntry, LabId, LangMode, Question, ScoringMode, SiteConfig, ThemeMode } from './types';
 import { getSiteConfig } from './config/site';
 import { getAttempts } from './lib/storage';
 import { fetchPublicSiteSettings } from './lib/adminService';
 import { fetchPublishedCatalog } from './lib/contentService';
+import { isExamsDirectoryHash, parseExamHash } from './domain/exams/catalog';
+import type { ExamSlug } from './domain/exams/types';
 import { ALL_QUESTIONS, GLOSSARY } from './data';
 import { Header } from './components/Header';
 import { HomeView } from './components/HomeView';
@@ -14,6 +16,9 @@ import { GlossaryModal } from './components/GlossaryModal';
 import { VietQrModal } from './components/VietQrModal';
 import { PrivacyModal } from './components/PrivacyModal';
 
+const ExamHubsView = lazy(() =>
+  import('./features/exams/ExamHubsView').then((m) => ({ default: m.ExamHubsView }))
+);
 const CoursesView = lazy(() =>
   import('./features/courses/CoursesView').then((m) => ({ default: m.CoursesView }))
 );
@@ -32,7 +37,9 @@ export function App() {
   const [config, setConfig] = useState<SiteConfig>(() => getSiteConfig());
   const [questionsCatalog, setQuestionsCatalog] = useState<Question[]>(ALL_QUESTIONS);
   const [glossaryCatalog, setGlossaryCatalog] = useState<Record<string, GlossaryEntry>>(GLOSSARY);
-  const [tab, setTab] = useState<AppTab>('home');
+  const [tab, setTab] = useState<AppTab>(() => (isExamsDirectoryHash(window.location.hash) ? 'exams' : 'home'));
+  const [selectedExamSlug, setSelectedExamSlug] = useState<ExamSlug | null>(() => parseExamHash(window.location.hash));
+  const [preferredScoringMode, setPreferredScoringMode] = useState<ScoringMode | undefined>(undefined);
   const [isAdminRoute, setIsAdminRoute] = useState(() => window.location.hash === '#admin');
   const [lang, setLang] = useState<LangMode>('en');
   const [theme, setTheme] = useState<ThemeMode>('light');
@@ -57,7 +64,14 @@ export function App() {
   }, []);
 
   useEffect(() => {
-    const onHash = () => setIsAdminRoute(window.location.hash === '#admin');
+    const onHash = () => {
+      const h = window.location.hash;
+      setIsAdminRoute(h === '#admin');
+      if (isExamsDirectoryHash(h)) {
+        setTab('exams');
+        setSelectedExamSlug(parseExamHash(h));
+      }
+    };
     window.addEventListener('hashchange', onHash);
     return () => window.removeEventListener('hashchange', onHash);
   }, []);
@@ -96,7 +110,24 @@ export function App() {
 
   function navigate(next: AppTab) {
     setTab(next);
+    if (next !== 'exams' && isExamsDirectoryHash(window.location.hash)) {
+      window.history.replaceState(null, '', window.location.pathname + window.location.search);
+    }
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function selectExamHub(slug: ExamSlug | null) {
+    setSelectedExamSlug(slug);
+    const targetHash = slug ? `#exams/${slug}` : '#exams';
+    if (window.location.hash !== targetHash) {
+      window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}${targetHash}`);
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function openExamHub(slug: ExamSlug) {
+    setTab('exams');
+    selectExamHub(slug);
   }
 
   function openLab(lab: LabId) {
@@ -120,6 +151,20 @@ export function App() {
 
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6">
         {tab === 'home' && <HomeView config={config} onNavigate={navigate} onOpenQr={() => setQrOpen(true)} onOpenPrivacy={() => setPrivacyOpen(true)} />}
+        {tab === 'exams' && (
+          <Suspense fallback={<LazyFallback label="Đang tải Các Kỳ Thi..." />}>
+            <ExamHubsView
+              selectedSlug={selectedExamSlug}
+              onSelectSlug={selectExamHub}
+              onStartFreeMock={(mode) => {
+                setPreferredScoringMode(mode);
+                navigate('exam');
+              }}
+              onOpenQr={() => setQrOpen(true)}
+              onNavigate={navigate}
+            />
+          </Suspense>
+        )}
         {tab === 'courses' && (
           <Suspense fallback={<LazyFallback label="Đang tải Khóa học..." />}>
             <CoursesView />
@@ -129,6 +174,7 @@ export function App() {
           <ExamView
             questionsCatalog={questionsCatalog}
             lang={lang}
+            initialScoringMode={preferredScoringMode}
             onOpenGlossary={setGlossaryKey}
             onOpenLab={openLab}
             onOpenReview={() => navigate('parent')}
@@ -140,7 +186,7 @@ export function App() {
             <LabsView activeLab={activeLab} onSelectLab={setActiveLab} />
           </Suspense>
         )}
-        {tab === 'calendar' && <CalendarView onNavigate={navigate} onOpenQr={() => setQrOpen(true)} />}
+        {tab === 'calendar' && <CalendarView onNavigate={navigate} onOpenExamHub={openExamHub} onOpenQr={() => setQrOpen(true)} />}
         {tab === 'parent' && (
           <ParentCornerView
             config={config}

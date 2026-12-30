@@ -1,9 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { simulate } from '../courses/circuit';
+import { simulatePhotosynthesis } from '../courses/photosynthesis';
 import { buildReport, shuffle } from '../courses/report';
 import { splitByTerms } from '../courses/terms';
+import { findCleanroomViolations } from '../exams/catalog';
 import type { CourseContent } from '../courses/types';
 import sampleCourse from '../../data/course_circuit_sample.json';
+import bioPhotosynthesisCourse from '../../data/courses/bio_photosynthesis_g45.json';
 
 describe('Course circuit physics simulator', () => {
   it('simulates simple circuit (6V / 10Ω = 0.6A, 3.6W)', () => {
@@ -86,5 +89,44 @@ describe('Course report, shuffle & term highlighting', () => {
     if (report.groups.length >= 2) {
       expect(report.groups[0].count).toBeGreaterThanOrEqual(report.groups[1].count);
     }
+  });
+});
+
+describe('Photosynthesis course & limiting-factor lab simulator', () => {
+  const bioCourse = bioPhotosynthesisCourse as unknown as CourseContent;
+
+  it('returns zero O2 and dark status when sunlight <= 5%', () => {
+    const s = simulatePhotosynthesis({ sunlightPct: 0, co2Pct: 80, stomataOpen: true, watered: true });
+    expect(s.status).toBe('dark');
+    expect(s.o2Rate).toBe(0);
+    expect(s.glucoseRate).toBe(0);
+  });
+
+  it('wilts when soil is dry and drops O2 sharply', () => {
+    const s = simulatePhotosynthesis({ sunlightPct: 90, co2Pct: 80, stomataOpen: true, watered: false });
+    expect(s.status).toBe('wilted');
+    expect(s.o2Rate).toBeLessThanOrEqual(15);
+  });
+
+  it('blocks gas exchange when stomata are closed', () => {
+    const s = simulatePhotosynthesis({ sunlightPct: 90, co2Pct: 80, stomataOpen: false, watered: true });
+    expect(s.status).toBe('stomata_closed');
+    expect(s.o2Rate).toBeLessThanOrEqual(10);
+  });
+
+  it('reaches optimal rate with light, CO2, open stomata, and water', () => {
+    const s = simulatePhotosynthesis({ sunlightPct: 85, co2Pct: 80, stomataOpen: true, watered: true });
+    expect(s.status).toBe('optimal');
+    expect(s.o2Rate).toBeGreaterThan(70);
+  });
+
+  it('validates bio_photosynthesis_g45.json integrity & clean-room guard', () => {
+    expect(bioCourse.lab).toBe('photosynthesis');
+    expect(bioCourse.questions.some((q) => q.stage === 'diagnostic')).toBe(true);
+    expect(bioCourse.questions.some((q) => q.stage === 'practice')).toBe(true);
+    for (const q of bioCourse.questions) {
+      expect(q.options.filter((o) => o.is_correct).length, `Question ${q.question_id}`).toBe(1);
+    }
+    expect(findCleanroomViolations(bioCourse)).toEqual([]);
   });
 });

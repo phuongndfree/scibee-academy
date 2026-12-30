@@ -149,7 +149,7 @@ begin
     if length(trim(coalesce(d ->> k, ''))) not between 1 and 1000 then return 'missing_' || k; end if;
   end loop;
   if coalesce(d ->> 'access', '') not in ('free', 'paid') then return 'invalid_access'; end if;
-  if coalesce(d ->> 'lab', '') not in ('circuit', 'none') then return 'invalid_lab'; end if;
+  if coalesce(d ->> 'lab', '') not in ('circuit', 'photosynthesis', 'none') then return 'invalid_lab'; end if;
   if coalesce(d ->> 'position', '') !~ '^[0-9]{1,3}$' then return 'invalid_position'; end if;
   foreach k in array array['terms', 'concepts', 'misconceptions', 'questions'] loop
     if jsonb_typeof(d -> k) is distinct from 'array' then return 'missing_' || k; end if;
@@ -388,7 +388,8 @@ create or replace trigger check_open_set before insert or update of is_open on p
   for each row execute function private.check_open_set();
 
 insert into public.certifications (id, name) values
-  ('hkiso', 'HKISO'), ('iksc', 'IKSC'), ('vanda', 'VANDA'), ('pimso-science', 'PIMSO Science')
+  ('hkiso', 'HKISO'), ('iksc', 'IKSC'), ('vanda', 'VANDA'), ('imso', 'IMSO'),
+  ('asmo', 'ASMO'), ('pimso', 'PIMSO'), ('stemco', 'StemCo'), ('ibo-bbo', 'iBO / BBO')
 on conflict do nothing;
 
 -- ---------------------------------------------------------------------

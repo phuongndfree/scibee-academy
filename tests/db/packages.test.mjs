@@ -1,6 +1,7 @@
 // Bộ đề, gói học và quyền học: nội dung trả phí chỉ tới người có quyền.
 import { after, before, test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { AN, BINH, createDb, denied, fails, id, ok } from './harness.mjs';
 
 const db = createDb('packages', 54383);
@@ -19,6 +20,13 @@ const reset = () => db.sql('delete from entitlements');
 
 before(() => db.startAll());
 after(() => db.stop());
+
+test('kỳ thi trong database trùng với trang Exam Hubs', async () => {
+  const catalog = readFileSync(new URL('../../src/domain/exams/catalog.ts', import.meta.url), 'utf8');
+  const slugs = catalog.match(/EXAM_SLUGS[^=]*= \[([^\]]+)\]/)[1].match(/[a-z-]+/g).sort();
+  const certs = (await db.call('anon', 'GET', 'certifications?select=id')).body.map((c) => c.id).sort();
+  assert.deepEqual(certs, slugs);
+});
 
 test('chỉ admin tạo khối thi, bộ đề, gói; khối chồng lớp bị từ chối', async () => {
   for (const who of ['anon', 'an', 'teacher']) {
