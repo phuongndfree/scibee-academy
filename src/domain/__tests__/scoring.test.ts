@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest';
 import {
   countQuestionsByGradeBand,
   evaluateTrafficLight,
+  formatAttemptModeLabel,
   gradeExam,
+  scoringModeForCertification,
   selectQuestionsForMode,
 } from '../scoring';
 import { canSubmitBugReport } from '../../lib/storage';
@@ -166,6 +168,24 @@ describe('gradeExam — VANDA & IKSC scoring rules', () => {
     const onlyG4 = makeBank('ONLY4', 4, 5);
     const fallback = selectQuestionsForMode(onlyG4, 'quick10', undefined, 'g2-3');
     expect(fallback).toHaveLength(5);
+  });
+
+  it('maps certification IDs to exact Olympiad scoring rules (F15-Error B1)', () => {
+    expect(scoringModeForCertification('vanda')).toBe('vanda');
+    expect(scoringModeForCertification('hkiso')).toBe('hkiso');
+    expect(scoringModeForCertification('HKISO')).toBe('hkiso');
+    expect(scoringModeForCertification('pimso')).toBe('pimso');
+    expect(scoringModeForCertification('iksc')).toBe('iksc');
+    expect(scoringModeForCertification('imso')).toBe('iksc');
+  });
+
+  it('formats attempt mode labels accurately without hardcoded 30 câu (F15-Error B4)', () => {
+    expect(formatAttemptModeLabel('set:HKISO Đề 1', 2)).toBe('HKISO Đề 1 (2 câu)');
+    expect(formatAttemptModeLabel('set:VANDA Trial')).toBe('VANDA Trial');
+    expect(formatAttemptModeLabel('quick10', 10)).toBe('10 câu');
+    expect(formatAttemptModeLabel('strand_practice', 8)).toBe('Chuyên đề (8 câu)');
+    expect(formatAttemptModeLabel('full30', 28)).toBe('28 câu');
+    expect(formatAttemptModeLabel('full30')).toBe('30 câu');
   });
 });
 

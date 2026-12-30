@@ -1,10 +1,25 @@
 import { useEffect, useMemo, useState } from 'react';
 import { BookOpen, Pause, Play } from 'lucide-react';
-import type { ExamAttempt, ExamGradeBand, ExamMode, LabId, Question, ScoringMode, StrandKey } from '../../types';
+import type { ExamAttempt, ExamGradeBand, ExamMode, GlossaryEntry, LabId, Question, ScoringMode, StrandKey } from '../../types';
 import { ALL_QUESTIONS } from '../../data';
-import { canSubmitBugReport, getExamDraft, saveAttempt, saveBugReport, saveExamDraft } from '../../lib/storage';
-import { countQuestionsByGradeBand, gradeExam, SCORING_RULES, selectQuestionsForMode } from '../../domain/scoring';
+import {
+  canSubmitBugReport,
+  getExamDraft,
+  saveAttempt,
+  saveBugReport,
+  saveExamDraft,
+  saveExamSetReviewCache,
+} from '../../lib/storage';
+import type { ExamSetPayload, ExamSetSummary } from '../../lib/examSetsService';
+import {
+  countQuestionsByGradeBand,
+  gradeExam,
+  scoringModeForCertification,
+  SCORING_RULES,
+  selectQuestionsForMode,
+} from '../../domain/scoring';
 import { ExamSetup } from './ExamSetup';
+import { PurchasedExamSetsPanel } from './PurchasedExamSetsPanel';
 import { ExamResultSummary } from './ExamResultSummary';
 import { ExamQuestionCard } from './ExamQuestionCard';
 import { ExamBugModal } from './ExamBugModal';
@@ -16,8 +31,12 @@ interface ExamViewProps {
   onToggleKeywords?: () => void;
   initialScoringMode?: ScoringMode;
   onOpenGlossary: (term: string) => void;
+  onMergeGlossary?: (extra: Record<string, GlossaryEntry>) => void;
+  onCachePurchasedQuestions?: (qs: Question[]) => void;
   onOpenLab: (lab: LabId) => void;
   onOpenReview: () => void;
+  onOpenParent?: () => void;
+  onOpenQr?: () => void;
   onAttemptSaved: () => void;
 }
 
@@ -34,8 +53,12 @@ export function ExamView({
   onToggleKeywords,
   initialScoringMode,
   onOpenGlossary,
+  onMergeGlossary,
+  onCachePurchasedQuestions,
   onOpenLab,
   onOpenReview,
+  onOpenParent,
+  onOpenQr,
   onAttemptSaved,
 }: ExamViewProps) {
   const [stage, setStage] = useState<'setup' | 'countdown' | 'running' | 'result'>('setup');
@@ -43,6 +66,7 @@ export function ExamView({
   const [scoringMode, setScoringMode] = useState<ScoringMode>(initialScoringMode ?? 'iksc');
   const [strandFilter, setStrandFilter] = useState<StrandKey>('physics');
   const [gradeBand, setGradeBand] = useState<ExamGradeBand>('g4-5');
+  const [activeExamSet, setActiveExamSet] = useState<{ meta: ExamSetSummary; questions: Question[] } | null>(null);
   const [countdown, setCountdown] = useState(3);
   const [answers, setAnswers] = useState<Record<string, 'A' | 'B' | 'C' | 'D'>>({});
   const [flagged, setFlagged] = useState<Record<string, boolean>>({});
@@ -65,8 +89,11 @@ export function ExamView({
     gradeBand !== 'all' && gradeCounts[gradeBand] === 0 ? 'all' : gradeBand;
 
   const questions = useMemo(
-    () => selectQuestionsForMode(questionsCatalog, examMode, strandFilter, effectiveGradeBand),
-    [questionsCatalog, examMode, strandFilter, effectiveGradeBand]
+    () =>
+      activeExamSet
+        ? activeExamSet.questions
+        : selectQuestionsForMode(questionsCatalog, examMode, strandFilter, effectiveGradeBand),
+    [activeExamSet, questionsCatalog, examMode, strandFilter, effectiveGradeBand]
   );
   const rule = SCORING_RULES[scoringMode];
 
@@ -102,10 +129,14 @@ export function ExamView({
       flagged,
       timeLeft,
       updatedAt: Date.now(),
+      ...(activeExamSet
+        ? { examSetMeta: activeExamSet.meta, examSetQuestions: activeExamSet.questions }
+        : {}),
     });
-  }, [stage, examMode, scoringMode, questions, answers, flagged, timeLeft]);
+  }, [stage, activeExamSet, examMode, scoringMode, questions, answers, flagged, timeLeft]);
 
   function startNewExam() {
+    setActiveExamSet(null);
     setAnswers({});
     setFlagged({});
     setTimeLeft(examMode === 'quick10' ? 15 * 60 : examMode === 'strand_practice' ? 12 * 60 : 60 * 60);
@@ -115,9 +146,33 @@ export function ExamView({
     setStage('countdown');
   }
 
+  function startExamSet(meta: ExamSetSummary, payload: ExamSetPayload) {
+    if (onMergeGlossary && Object.keys(payload.glossary).length > 0) {
+      onMergeGlossary(payload.glossary);
+    }
+    saveExamSetReviewCache(payload.questions);
+    onCachePurchasedQuestions?.(payload.questions);
+    setActiveExamSet({ meta, questions: payload.questions });
+    setScoringMode(scoringModeForCertification(meta.certificationId));
+    setAnswers({});
+    setFlagged({});
+    setTimeLeft((meta.durationMinutes ?? 60) * 60);
+    setPaused(false);
+    setFilter('all');
+    setCountdown(3);
+    setStage('countdown');
+  }
+
   function resumeDraft() {
     const d = getExamDraft();
     if (!d) return;
+    if (d.examSetMeta && Array.isArray(d.examSetQuestions) && d.examSetQuestions.length > 0) {
+      saveExamSetReviewCache(d.examSetQuestions);
+      onCachePurchasedQuestions?.(d.examSetQuestions);
+      setActiveExamSet({ meta: d.examSetMeta, questions: d.examSetQuestions });
+    } else {
+      setActiveExamSet(null);
+    }
     setExamMode(d.examMode);
     setScoringMode(d.scoringMode);
     setAnswers(d.answers || {});
@@ -129,11 +184,17 @@ export function ExamView({
 
   function submitExam() {
     const graded = gradeExam(questions, answers, scoringMode);
-    const fullTime = examMode === 'quick10' ? 15 * 60 : examMode === 'strand_practice' ? 12 * 60 : 60 * 60;
+    const fullTime = activeExamSet
+      ? (activeExamSet.meta.durationMinutes ?? 60) * 60
+      : examMode === 'quick10'
+        ? 15 * 60
+        : examMode === 'strand_practice'
+          ? 12 * 60
+          : 60 * 60;
     const attempt: ExamAttempt = {
       id: `att-${Date.now()}`,
       createdAt: new Date().toISOString(),
-      examMode,
+      examMode: activeExamSet ? `set:${activeExamSet.meta.name}` : examMode,
       scoringMode,
       questionIds: questions.map((q) => q.id),
       answers: { ...answers },
@@ -181,22 +242,29 @@ export function ExamView({
 
   if (stage === 'setup') {
     return (
-      <ExamSetup
-        examMode={examMode}
-        scoringMode={scoringMode}
-        strandFilter={strandFilter}
-        gradeBand={effectiveGradeBand}
-        gradeCounts={gradeCounts}
-        totalQuestions={questionsCatalog.length}
-        hasDraft={hasDraft}
-        onSelectMode={setExamMode}
-        onSelectScoring={setScoringMode}
-        onSelectStrand={setStrandFilter}
-        onSelectGradeBand={setGradeBand}
-        onResumeDraft={resumeDraft}
-        onDiscardDraft={() => { saveExamDraft(null); setHasDraft(false); }}
-        onStart={startNewExam}
-      />
+      <div className="space-y-5">
+        <ExamSetup
+          examMode={examMode}
+          scoringMode={scoringMode}
+          strandFilter={strandFilter}
+          gradeBand={effectiveGradeBand}
+          gradeCounts={gradeCounts}
+          totalQuestions={questionsCatalog.length}
+          hasDraft={hasDraft}
+          onSelectMode={setExamMode}
+          onSelectScoring={setScoringMode}
+          onSelectStrand={setStrandFilter}
+          onSelectGradeBand={setGradeBand}
+          onResumeDraft={resumeDraft}
+          onDiscardDraft={() => { saveExamDraft(null); setHasDraft(false); }}
+          onStart={startNewExam}
+        />
+        <PurchasedExamSetsPanel
+          onStartSet={startExamSet}
+          onOpenParent={() => onOpenParent?.()}
+          onOpenQr={() => onOpenQr?.()}
+        />
+      </div>
     );
   }
 
@@ -232,11 +300,13 @@ export function ExamView({
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <span className="text-[11px] font-extrabold uppercase tracking-wider text-[var(--primary)]">
-              {examMode === 'quick10'
-                ? 'Đề chẩn đoán 10 câu'
-                : examMode === 'strand_practice'
-                  ? `Bài tập chuyên đề (${questions.length} câu)`
-                  : `Đề chuẩn kỳ thi ${questions.length} câu`}{' '}
+              {activeExamSet
+                ? `${activeExamSet.meta.name} (${questions.length} câu)`
+                : examMode === 'quick10'
+                  ? 'Đề chẩn đoán 10 câu'
+                  : examMode === 'strand_practice'
+                    ? `Bài tập chuyên đề (${questions.length} câu)`
+                    : `Đề chuẩn kỳ thi ${questions.length} câu`}{' '}
               · {rule.badge}
             </span>
             <p className="text-xs text-[var(--muted)]">

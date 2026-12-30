@@ -51,7 +51,7 @@ test('phụ huynh: đăng ký, hai con, bài làm lưu đúng con, đơn mua t�
   await expect(page.getByRole('button', { name: 'Chọn Bi' })).toBeVisible();
   expect(sql(`select p.full_name, p.zalo_phone, p.role, p.consent_at is not null from profiles p join auth.users u on u.id = p.id where u.email = '${PARENT}'`)).toBe('Mẹ Thử|0912345678|household|t');
 
-  await page.getByRole('tab', { name: /Thi thử 30 câu/i }).click();
+  await page.getByRole('tab', { name: /Thi thử & Luyện đề/i }).click();
   await page.getByRole('button', { name: /Bắt đầu làm bài ngay/i }).click();
   await page.getByRole('button', { name: /Vào làm luôn/i }).click();
   await page.getByRole('button', { name: /Nộp bài →/i }).click();
@@ -63,13 +63,15 @@ test('phụ huynh: đăng ký, hai con, bài làm lưu đúng con, đơn mua t�
   await page.getByPlaceholder('VD: 0912345678').fill(`0900${run}`);
   await page.getByRole('checkbox').first().check();
   await page.locator('form').filter({ has: page.getByPlaceholder('VD: 0912345678') }).locator('button[type=submit]').click();
-  await expect.poll(() => sql(`select o.household_id = u.id from orders o, auth.users u where o.order_code = 'SCIBEE ${run}' and u.email = '${PARENT}'`)).toBe('t');
-  sql(`update orders set status = 'activated' where order_code = 'SCIBEE ${run}'`); // như webhook báo tiền về
+  await expect.poll(() => sql(`select o.order_code from orders o join auth.users u on u.id = o.household_id where o.zalo_phone = '0900${run}' and u.email = '${PARENT}' order by o.created_at desc limit 1`)).toMatch(/^SCIBEE \d{8}$/);
+  const orderCode = sql(`select o.order_code from orders o join auth.users u on u.id = o.household_id where o.zalo_phone = '0900${run}' and u.email = '${PARENT}' order by o.created_at desc limit 1`);
+  expect(orderCode).not.toBe(`SCIBEE ${run}`);
+  sql(`update orders set status = 'activated' where order_code = '${orderCode}'`); // như webhook báo tiền về
 
   await page.goto('/');
   await openFamily(page);
   await expect(page.getByText(/Đang dùng · còn 365 ngày/)).toBeVisible();
-  await expect(page.getByText(`SCIBEE ${run}`)).toBeVisible();
+  await expect(page.getByText(orderCode)).toBeVisible();
   await expect(page.getByText(/10 câu · IKSC/)).toBeVisible();
   await page.getByRole('button', { name: 'Chọn Bi' }).click();
   await expect(page.getByText('Chưa có bài nào của con đang chọn.')).toBeVisible();

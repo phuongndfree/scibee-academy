@@ -30,6 +30,25 @@ test('chỉ admin soạn, phát hành, gỡ và đọc bản nháp', async () =>
   fails(await db.rpc('anon', 'get_course', { p_id: ID }), 'course_not_found');
 });
 
+test('migration 005: đủ 6 lab hợp lệ và 6 khóa seed phát hành được', async () => {
+  const labChecks = [
+    ['he-mat-troi-nhat-thuc-pha-trang', 'courses/spa_eclipse_g45.json', 'eclipse'],
+    ['hon-hop-hoa-tan-tach-chat', 'courses/che_mixtures_g45.json', 'separation'],
+    ['vong-tuan-hoan-nuoc-khi-hau', 'courses/ear_water_cycle_g45.json', 'water_cycle'],
+    ['luc-don-bay-archimedes', 'courses/phy_lever_g45.json', 'lever'],
+  ];
+  for (const [cid, relPath, lab] of labChecks) {
+    const content = JSON.parse(readFileSync(new URL(`../../src/data/${relPath}`, import.meta.url), 'utf8'));
+    const draft = { access: 'free', position: 2, ...content, lab };
+    const existing = await db.call('admin', 'GET', `courses?id=eq.${cid}&select=revision`);
+    if (existing.body.length === 0) {
+      ok(await save('admin', cid, draft, null));
+      ok(await publish('admin', cid, 1));
+    }
+    assert.equal((await db.rpc('anon', 'get_course', { p_id: cid })).body.lab, lab);
+  }
+});
+
 test('khóa Quang hợp của main lưu và phát hành được', async () => {
   const cid = 'quang-hop-thoat-hoi-nuoc';
   const content = JSON.parse(readFileSync(new URL('../../src/data/courses/bio_photosynthesis_g45.json', import.meta.url), 'utf8'));

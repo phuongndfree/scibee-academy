@@ -1,9 +1,10 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ArrowLeft, RotateCcw } from 'lucide-react';
 import type { CircuitId, Course, CourseQuestion, CourseTerm } from '../../domain/courses/types';
 import { buildReport, shuffle } from '../../domain/courses/report';
 import { splitByTerms } from '../../domain/courses/terms';
-import { getCourseProgress, saveCourseProgress, type CourseProgress } from '../../lib/storage';
+import { loadCourseProgress, syncCourseProgress } from '../../lib/courseProgressService';
+import { getActiveStudent, getCourseProgress, type CourseProgress } from '../../lib/storage';
 import { CourseCircuit } from './CourseCircuit';
 import { CoursePhotosynthesisLab } from './CoursePhotosynthesisLab';
 import { CourseLeverLab } from './CourseLeverLab';
@@ -37,13 +38,31 @@ function TermText({ text, terms, onTerm }: { text: string; terms: CourseTerm[]; 
 
 export function CoursePlayer({ course, onBack }: { course: Course; onBack: () => void }) {
   const [progress, setProgress] = useState<CourseProgress>(() => getCourseProgress(course.id));
+  const [syncState, setSyncState] = useState<'idle' | 'synced' | 'local_only'>('idle');
   const [step, setStep] = useState<Step>('diagnostic');
   const [circuit, setCircuit] = useState<CircuitId>('simple');
   const [activeTerm, setActiveTerm] = useState<CourseTerm | null>(null);
+  const activeStudent = getActiveStudent();
+
+  useEffect(() => {
+    let alive = true;
+    void loadCourseProgress(course.id).then((res) => {
+      if (!alive) return;
+      setProgress(res.progress);
+      if (getActiveStudent()) {
+        setSyncState(res.synced ? 'synced' : 'local_only');
+      }
+    });
+    return () => { alive = false; };
+  }, [course.id]);
 
   function save(next: CourseProgress) {
     setProgress(next);
-    saveCourseProgress(course.id, next);
+    void syncCourseProgress(course.id, next).then((res) => {
+      if (getActiveStudent()) {
+        setSyncState(res.synced ? 'synced' : 'local_only');
+      }
+    });
   }
 
   function go(next: Step) {
@@ -139,6 +158,12 @@ export function CoursePlayer({ course, onBack }: { course: Course; onBack: () =>
         <div>
           <h1 className="text-2xl font-black text-[var(--ink)]">{course.title_vi}</h1>
           <p className="text-xs text-[var(--muted)]" lang="en">{course.title_en} · {course.strand} · {course.grades}</p>
+          {activeStudent && syncState === 'synced' && (
+            <p className="text-[11px] font-bold text-[var(--ok)] mt-1">✓ Đã đồng bộ tiến độ theo hồ sơ con: {activeStudent.name}</p>
+          )}
+          {activeStudent && syncState === 'local_only' && (
+            <p className="text-[11px] font-bold text-[var(--amber)] mt-1">⚠ Đang lưu tạm trên máy (chưa đồng bộ được lên máy chủ).</p>
+          )}
         </div>
         <div className="flex flex-wrap gap-1.5" role="group" aria-label="Các bước của khóa học">
           {STEPS.map((s, i) => (

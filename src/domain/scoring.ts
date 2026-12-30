@@ -39,6 +39,33 @@ export const SCORING_RULES: Record<ScoringMode, ScoringRule> = {
   },
 };
 
+/**
+ * Maps a certification ID from `exam_sets` to the exact Olympiad scoring rule.
+ * Fixes F15-Error B1 (HKISO was previously graded as IKSC).
+ */
+export function scoringModeForCertification(certId: string): ScoringMode {
+  const id = (certId || '').trim().toLowerCase();
+  if (id === 'vanda') return 'vanda';
+  if (id === 'hkiso') return 'hkiso';
+  if (id === 'pimso') return 'pimso';
+  return 'iksc';
+}
+
+/**
+ * Formats an attempt's exam mode label accurately for history tables (Fixes F15-Error B4).
+ */
+export function formatAttemptModeLabel(examMode: string, questionCount?: number): string {
+  const countSuffix = typeof questionCount === 'number' && questionCount > 0 ? ` (${questionCount} câu)` : '';
+  if (examMode.startsWith('set:')) {
+    return `${examMode.slice(4)}${countSuffix}`;
+  }
+  if (examMode === 'quick10') return '10 câu';
+  if (examMode === 'strand_practice') {
+    return `Chuyên đề${countSuffix}`;
+  }
+  return typeof questionCount === 'number' && questionCount > 0 ? `${questionCount} câu` : '30 câu';
+}
+
 export interface StrandStat {
   strandKey: StrandKey;
   correct: number;
