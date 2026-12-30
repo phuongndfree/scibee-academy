@@ -1,4 +1,4 @@
-import type { BugReport, ExamAttempt, LeadEntry, PreSaleOrder } from '../types';
+import type { BugReport, ExamAttempt, ExamMode, LeadEntry, PreSaleOrder, ScoringMode } from '../types';
 import { isSupabaseEnabled, supabase } from './supabase';
 
 export function isCloudConnected(): boolean {
@@ -188,8 +188,8 @@ export function saveLead(lead: LeadEntry): void {
 }
 
 export interface ExamDraft {
-  examMode: 'quick10' | 'full30';
-  scoringMode: 'vanda' | 'iksc';
+  examMode: ExamMode;
+  scoringMode: ScoringMode;
   questionIds: string[];
   answers: Record<string, 'A' | 'B' | 'C' | 'D'>;
   flagged: Record<string, boolean>;

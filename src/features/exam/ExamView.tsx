@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Pause, Play } from 'lucide-react';
-import type { ExamAttempt, ExamMode, LabId, LangMode, Question, ScoringMode } from '../../types';
+import type { ExamAttempt, ExamMode, LabId, LangMode, Question, ScoringMode, StrandKey } from '../../types';
 import { ALL_QUESTIONS } from '../../data';
 import { canSubmitBugReport, getExamDraft, saveAttempt, saveBugReport, saveExamDraft } from '../../lib/storage';
 import { gradeExam, SCORING_RULES, selectQuestionsForMode } from '../../domain/scoring';
@@ -37,6 +37,7 @@ export function ExamView({
   const [stage, setStage] = useState<'setup' | 'countdown' | 'running' | 'result'>('setup');
   const [examMode, setExamMode] = useState<ExamMode>('quick10');
   const [scoringMode, setScoringMode] = useState<ScoringMode>(initialScoringMode ?? 'iksc');
+  const [strandFilter, setStrandFilter] = useState<StrandKey>('physics');
   const [countdown, setCountdown] = useState(3);
   const [answers, setAnswers] = useState<Record<string, 'A' | 'B' | 'C' | 'D'>>({});
   const [flagged, setFlagged] = useState<Record<string, boolean>>({});
@@ -51,8 +52,8 @@ export function ExamView({
   const [hasDraft, setHasDraft] = useState(() => Boolean(getExamDraft()));
 
   const questions = useMemo(
-    () => selectQuestionsForMode(questionsCatalog, examMode),
-    [questionsCatalog, examMode]
+    () => selectQuestionsForMode(questionsCatalog, examMode, strandFilter),
+    [questionsCatalog, examMode, strandFilter]
   );
   const rule = SCORING_RULES[scoringMode];
 
@@ -94,7 +95,7 @@ export function ExamView({
   function startNewExam() {
     setAnswers({});
     setFlagged({});
-    setTimeLeft(examMode === 'quick10' ? 15 * 60 : 60 * 60);
+    setTimeLeft(examMode === 'quick10' ? 15 * 60 : examMode === 'strand_practice' ? 12 * 60 : 60 * 60);
     setPaused(false);
     setFilter('all');
     setCountdown(3);
@@ -115,7 +116,7 @@ export function ExamView({
 
   function submitExam() {
     const graded = gradeExam(questions, answers, scoringMode);
-    const fullTime = examMode === 'quick10' ? 15 * 60 : 60 * 60;
+    const fullTime = examMode === 'quick10' ? 15 * 60 : examMode === 'strand_practice' ? 12 * 60 : 60 * 60;
     const attempt: ExamAttempt = {
       id: `att-${Date.now()}`,
       createdAt: new Date().toISOString(),
@@ -170,10 +171,12 @@ export function ExamView({
       <ExamSetup
         examMode={examMode}
         scoringMode={scoringMode}
+        strandFilter={strandFilter}
         totalQuestions={questionsCatalog.length}
         hasDraft={hasDraft}
         onSelectMode={setExamMode}
         onSelectScoring={setScoringMode}
+        onSelectStrand={setStrandFilter}
         onResumeDraft={resumeDraft}
         onDiscardDraft={() => { saveExamDraft(null); setHasDraft(false); }}
         onStart={startNewExam}
@@ -213,7 +216,12 @@ export function ExamView({
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <span className="text-[11px] font-extrabold uppercase tracking-wider text-[var(--primary)]">
-              {examMode === 'quick10' ? 'Đề chẩn đoán 10 câu' : `Đề chuẩn kỳ thi ${questions.length} câu`} · {rule.badge}
+              {examMode === 'quick10'
+                ? 'Đề chẩn đoán 10 câu'
+                : examMode === 'strand_practice'
+                  ? `Bài tập chuyên đề (${questions.length} câu)`
+                  : `Đề chuẩn kỳ thi ${questions.length} câu`}{' '}
+              · {rule.badge}
             </span>
             <p className="text-xs text-[var(--muted)]">
               Đã trả lời: <strong>{Object.keys(answers).length}/{questions.length}</strong> · Chạm từ gạch chân để dịch &amp; nghe phát âm (đã tự động lưu).

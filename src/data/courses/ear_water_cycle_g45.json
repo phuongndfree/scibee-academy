@@ -1,0 +1,276 @@
+{
+  "title_vi": "Vòng tuần hoàn Nước & Khí hậu",
+  "title_en": "Water Cycle & Weather Systems",
+  "strand": "Trái đất",
+  "grades": "Lớp 4–5",
+  "summary": "Nắm chắc 4 giai đoạn bay hơi, ngưng tụ, mưa và thấm ngầm — thấy rõ vai trò của rừng phòng hộ trong chống lũ quét. Có Lab mô phỏng khí hậu trực tiếp.",
+  "access": "free",
+  "lab": "water_cycle",
+  "position": 6,
+  "terms": [
+    {
+      "term_id": "t_wc_evap",
+      "term_en": "evaporation",
+      "ipa": "/ɪˌvæpəˈreɪʃən/",
+      "term_vi": "sự bay hơi",
+      "def_vi_simple": "Nước lỏng ở sông, hồ, biển hấp thụ nhiệt Mặt Trời chuyển thành hơi nước bay lên.",
+      "example_en": "Warm sunlight speeds up evaporation from the ocean."
+    },
+    {
+      "term_id": "t_condensation",
+      "term_en": "condensation",
+      "ipa": "/ˌkɒndenˈseɪʃən/",
+      "term_vi": "sự ngưng tụ",
+      "def_vi_simple": "Hơi nước lên cao gặp lạnh chuyển thành các giọt nước li ti tạo nên mây.",
+      "example_en": "Clouds form by condensation high in the cool sky."
+    },
+    {
+      "term_id": "t_precipitation",
+      "term_en": "precipitation",
+      "ipa": "/prɪˌsɪpɪˈteɪʃən/",
+      "term_vi": "giáng thủy (mưa/tuyết)",
+      "def_vi_simple": "Nước từ mây rơi trở lại mặt đất dưới dạng mưa, tuyết hoặc mưa đá.",
+      "example_en": "Heavy rain is a form of precipitation."
+    },
+    {
+      "term_id": "t_groundwater",
+      "term_en": "groundwater",
+      "ipa": "/ˈɡraʊndwɔːtər/",
+      "term_vi": "nước ngầm",
+      "def_vi_simple": "Nước mưa thấm qua đất và đá tích tụ bên dưới mặt đất.",
+      "example_en": "Forest roots help rainwater soak into groundwater."
+    },
+    {
+      "term_id": "t_runoff",
+      "term_en": "surface runoff",
+      "ipa": "/ˈsɜːrfɪs ˈrʌnɒf/",
+      "term_vi": "dòng chảy tràn mặt đất",
+      "def_vi_simple": "Nước mưa không kịp thấm xuống đất mà chảy nhanh trên bề mặt ra sông suối.",
+      "example_en": "Low forest cover increases dangerous surface runoff."
+    },
+    {
+      "term_id": "t_water_vapor",
+      "term_en": "water vapor",
+      "ipa": "/ˈwɔːtər ˈveɪpər/",
+      "term_vi": "hơi nước",
+      "def_vi_simple": "Trạng thái khí trong suốt của nước trong không khí.",
+      "example_en": "Invisible water vapor rises from warm lakes."
+    },
+    {
+      "term_id": "t_infiltration",
+      "term_en": "infiltration",
+      "ipa": "/ˌɪnfɪlˈtreɪʃən/",
+      "term_vi": "sự thấm qua đất",
+      "def_vi_simple": "Quá trình nước mưa ngấm dần qua lớp đất cát xuống tầng ngầm.",
+      "example_en": "Tree roots slow water down and boost infiltration."
+    },
+    {
+      "term_id": "t_drought",
+      "term_en": "drought",
+      "ipa": "/draʊt/",
+      "term_vi": "hạn hán",
+      "def_vi_simple": "Thời gian dài thiếu mưa nghiêm trọng làm khô cạn đất đai và sông hồ.",
+      "example_en": "Very low precipitation can lead to drought."
+    },
+    {
+      "term_id": "t_erosion",
+      "term_en": "erosion",
+      "ipa": "/ɪˈroʊʒən/",
+      "term_vi": "sự xói mòn",
+      "def_vi_simple": "Quá trình nước chảy mạnh cuốn trôi đất đá màu mỡ trên bề mặt.",
+      "example_en": "Cutting down trees makes soil erosion worse during storms."
+    },
+    {
+      "term_id": "t_atmosphere",
+      "term_en": "atmosphere",
+      "ipa": "/ˈætməsfɪər/",
+      "term_vi": "khí quyển",
+      "def_vi_simple": "Lớp không khí bao quanh Trái Đất nơi diễn ra các hiện tượng thời tiết.",
+      "example_en": "Water vapor cools as it rises into the upper atmosphere."
+    }
+  ],
+  "concepts": [
+    { "concept_id": "c_evap_cond", "topic": "Evaporation & Condensation", "topic_vi": "Bay hơi & Ngưng tụ tạo mây" },
+    { "concept_id": "c_precip", "topic": "Precipitation", "topic_vi": "Giáng thủy (Mưa rơi)" },
+    { "concept_id": "c_forest", "topic": "Forests & Groundwater", "topic_vi": "Rừng cây giữ nước ngầm" },
+    { "concept_id": "c_flood", "topic": "Runoff & Erosion Risk", "topic_vi": "Nguy cơ lũ quét & xói mòn" }
+  ],
+  "misconceptions": [
+    {
+      "misconception_id": "m_clouds_smoke",
+      "concept_id": "c_evap_cond",
+      "label_vi": "Nhầm mây là khói hoặc hơi nước vô hình",
+      "fix_vi": "Mây được tạo từ hàng tỉ giọt nước lỏng cực nhỏ (hoặc tinh thể băng) do hơi nước ngưng tụ khi gặp lạnh."
+    },
+    {
+      "misconception_id": "m_rain_from_new",
+      "concept_id": "c_precip",
+      "label_vi": "Tưởng Trái Đất tự tạo ra nước mưa mới mỗi ngày",
+      "fix_vi": "Nước trên Trái Đất được tuần hoàn liên tục qua bay hơi – ngưng tụ – mưa – chảy tràn/thấm ngầm."
+    },
+    {
+      "misconception_id": "m_trees_cause_flood",
+      "concept_id": "c_forest",
+      "label_vi": "Nghĩ chặt cây giúp nước thoát nhanh hơn và giảm lũ",
+      "fix_vi": "Ngược lại! Tán lá và rễ cây làm chậm nước mưa, tăng lượng thấm ngầm. Mất rừng khiến nước chảy tràn ồ ạt gây lũ quét."
+    },
+    {
+      "misconception_id": "m_heat_cools",
+      "concept_id": "c_evap_cond",
+      "label_vi": "Nhầm bay hơi diễn ra do trời lạnh",
+      "fix_vi": "Nhiệt lượng từ Mặt Trời giúp nước bay hơi nhanh hơn. Còn lạnh ở tầng cao mới gây ngưng tụ."
+    }
+  ],
+  "questions": [
+    {
+      "question_id": "eq_d1",
+      "stage": "diagnostic",
+      "concept_id": "c_evap_cond",
+      "term_ids": ["t_wc_evap", "t_water_vapor"],
+      "stem_en": "Which energy source drives evaporation in the global water cycle?",
+      "stem_vi_hint": "Nguồn năng lượng nào thúc đẩy sự bay hơi trong vòng tuần hoàn nước?",
+      "options": [
+        { "id": "a", "text_en": "Heat energy from the Sun", "is_correct": true },
+        { "id": "b", "text_en": "Freezing icebergs underground", "is_correct": false, "misconception_id": "m_heat_cools" },
+        { "id": "c", "text_en": "Smoke from clouds", "is_correct": false, "misconception_id": "m_clouds_smoke" },
+        { "id": "d", "text_en": "New water made by soil", "is_correct": false, "misconception_id": "m_rain_from_new" }
+      ],
+      "explanation_vi": "Năng lượng nhiệt từ Mặt Trời làm nước ở biển, sông, hồ nóng lên và bay hơi thành khí."
+    },
+    {
+      "question_id": "eq_d2",
+      "stage": "diagnostic",
+      "concept_id": "c_evap_cond",
+      "term_ids": ["t_condensation", "t_atmosphere"],
+      "stem_en": "What happens when rising water vapor cools high in the atmosphere?",
+      "stem_vi_hint": "Điều gì xảy ra khi hơi nước bay lên cao gặp tầng khí quyển lạnh?",
+      "options": [
+        { "id": "a", "text_en": "It condenses into tiny liquid droplets forming clouds", "is_correct": true },
+        { "id": "b", "text_en": "It turns into dry wood smoke", "is_correct": false, "misconception_id": "m_clouds_smoke" },
+        { "id": "c", "text_en": "It evaporates faster into nothing", "is_correct": false, "misconception_id": "m_heat_cools" },
+        { "id": "d", "text_en": "It creates brand-new salt", "is_correct": false, "misconception_id": "m_rain_from_new" }
+      ],
+      "explanation_vi": "Gặp lạnh ở tầng cao, hơi nước ngưng tụ (condensation) thành các giọt nước siêu nhỏ hợp lại thành mây."
+    },
+    {
+      "question_id": "eq_d3",
+      "stage": "diagnostic",
+      "concept_id": "c_forest",
+      "term_ids": ["t_infiltration", "t_groundwater"],
+      "stem_en": "How do thick forests protect land during heavy rainfall?",
+      "stem_vi_hint": "Rừng cây rậm rạp bảo vệ đất như thế nào khi có mưa lớn?",
+      "options": [
+        { "id": "a", "text_en": "Roots slow rainwater and help it soak into groundwater", "is_correct": true },
+        { "id": "b", "text_en": "Trees push all rain rapidly into flash floods", "is_correct": false, "misconception_id": "m_trees_cause_flood" },
+        { "id": "c", "text_en": "Forests turn liquid rain back into smoke", "is_correct": false, "misconception_id": "m_clouds_smoke" },
+        { "id": "d", "text_en": "Leaves stop the water cycle permanently", "is_correct": false, "misconception_id": "m_rain_from_new" }
+      ],
+      "explanation_vi": "Tán rừng giảm sức va đập của hạt mưa và rễ cây giữ đất, tăng khả năng thấm xuống nước ngầm."
+    },
+    {
+      "question_id": "eq_d4",
+      "stage": "diagnostic",
+      "concept_id": "c_flood",
+      "term_ids": ["t_runoff", "t_erosion"],
+      "stem_en": "If a hillside loses most of its forest cover, what increases during a storm?",
+      "stem_vi_hint": "Nếu một sườn đồi bị mất phần lớn rừng che phủ, điều gì sẽ tăng lên khi có bão mưa lớn?",
+      "options": [
+        { "id": "a", "text_en": "Surface runoff and soil erosion risk", "is_correct": true },
+        { "id": "b", "text_en": "Deep groundwater storage", "is_correct": false, "misconception_id": "m_trees_cause_flood" },
+        { "id": "c", "text_en": "Long-term drought protection", "is_correct": false, "misconception_id": "m_rain_from_new" },
+        { "id": "d", "text_en": "Cool upper atmosphere", "is_correct": false, "misconception_id": "m_heat_cools" }
+      ],
+      "explanation_vi": "Khi không còn rễ cây giữ nước, mưa lớn chảy tràn ồ ạt trên bề mặt gây lũ quét và xói mòn đất."
+    },
+    {
+      "question_id": "eq_p1",
+      "stage": "practice",
+      "concept_id": "c_precip",
+      "term_ids": ["t_precipitation", "t_condensation"],
+      "stem_en": "When tiny droplets in a cloud merge and become too heavy to float, what occurs?",
+      "stem_vi_hint": "Khi các giọt nước trong mây kết hợp lớn dần và quá nặng không thể lơ lửng được nữa, điều gì xảy ra?",
+      "options": [
+        { "id": "a", "text_en": "Precipitation (rain, snow, or hail)", "is_correct": true },
+        { "id": "b", "text_en": "Faster evaporation upward", "is_correct": false, "misconception_id": "m_heat_cools" },
+        { "id": "c", "text_en": "Groundwater turning into smoke", "is_correct": false, "misconception_id": "m_clouds_smoke" },
+        { "id": "d", "text_en": "Instant drought", "is_correct": false, "misconception_id": "m_rain_from_new" }
+      ],
+      "explanation_vi": "Giọt nước nặng rơi xuống mặt đất nhờ trọng lực tạo thành giáng thủy (mưa, tuyết hoặc mưa đá)."
+    },
+    {
+      "question_id": "eq_p2",
+      "stage": "practice",
+      "concept_id": "c_evap_cond",
+      "term_ids": ["t_wc_evap", "t_drought"],
+      "stem_en": "Which condition in our Water Cycle Lab produces the highest evaporation rate?",
+      "stem_vi_hint": "Điều kiện nào trong Lab Vòng tuần hoàn Nước tạo ra tốc độ bay hơi cao nhất?",
+      "options": [
+        { "id": "a", "text_en": "High solar heat temperature", "is_correct": true },
+        { "id": "b", "text_en": "Near-freezing temperature", "is_correct": false, "misconception_id": "m_heat_cools" },
+        { "id": "c", "text_en": "Removing all water from lakes", "is_correct": false, "misconception_id": "m_rain_from_new" },
+        { "id": "d", "text_en": "Zero forest cover with no heat", "is_correct": false, "misconception_id": "m_trees_cause_flood" }
+      ],
+      "explanation_vi": "Nhiệt độ Mặt Trời càng cao thì các phân tử nước càng dễ thoát lên thành hơi."
+    },
+    {
+      "question_id": "eq_p3",
+      "stage": "practice",
+      "concept_id": "c_precip",
+      "term_ids": ["t_drought", "t_precipitation"],
+      "stem_en": "What environmental problem happens if condensation and precipitation stay very low for months?",
+      "stem_vi_hint": "Vấn đề môi trường nào xảy ra khi ngưng tụ và mưa duy trì ở mức rất thấp suốt nhiều tháng?",
+      "options": [
+        { "id": "a", "text_en": "Drought", "is_correct": true },
+        { "id": "b", "text_en": "Flash floods", "is_correct": false, "misconception_id": "m_trees_cause_flood" },
+        { "id": "c", "text_en": "Stronger groundwater recharge", "is_correct": false, "misconception_id": "m_rain_from_new" },
+        { "id": "d", "text_en": "Heavy snowfall everywhere", "is_correct": false, "misconception_id": "m_clouds_smoke" }
+      ],
+      "explanation_vi": "Thiếu mưa kéo dài dẫn đến hạn hán, làm khô cạn sông suối và giảm độ ẩm đất."
+    },
+    {
+      "question_id": "eq_p4",
+      "stage": "practice",
+      "concept_id": "c_forest",
+      "term_ids": ["t_groundwater", "t_runoff"],
+      "stem_en": "Compared to bare rock, forested soil absorbs rainwater so that groundwater…",
+      "stem_vi_hint": "So với nền đá trọc, đất có rừng che phủ hấp thụ nước mưa giúp nước ngầm…",
+      "options": [
+        { "id": "a", "text_en": "Increases while runoff decreases", "is_correct": true },
+        { "id": "b", "text_en": "Decreases while flash floods grow", "is_correct": false, "misconception_id": "m_trees_cause_flood" },
+        { "id": "c", "text_en": "Disappears into the sky", "is_correct": false, "misconception_id": "m_clouds_smoke" },
+        { "id": "d", "text_en": "Stays at zero forever", "is_correct": false, "misconception_id": "m_rain_from_new" }
+      ],
+      "explanation_vi": "Rễ cây tạo các khe rỗng tự nhiên giúp nước thấm xuống đất, tăng dự trữ nước ngầm và giảm chảy tràn."
+    },
+    {
+      "question_id": "eq_p5",
+      "stage": "practice",
+      "concept_id": "c_evap_cond",
+      "term_ids": ["t_water_vapor", "t_condensation"],
+      "stem_en": "Why do water droplets appear on the outside of a cold glass of water on a humid day?",
+      "stem_vi_hint": "Vì sao mặt ngoài cốc nước đá lại đọng giọt nước vào ngày ẩm?",
+      "options": [
+        { "id": "a", "text_en": "Water vapor in the air condenses on the cold glass", "is_correct": true },
+        { "id": "b", "text_en": "Cold glass turns sunlight into water", "is_correct": false, "misconception_id": "m_rain_from_new" },
+        { "id": "c", "text_en": "The water leaks out through solid glass", "is_correct": false, "misconception_id": "m_clouds_smoke" },
+        { "id": "d", "text_en": "Heat freezes the outside air", "is_correct": false, "misconception_id": "m_heat_cools" }
+      ],
+      "explanation_vi": "Hơi nước trong không khí xung quanh chạm vào bề mặt lạnh của cốc liền ngưng tụ thành giọt lỏng."
+    },
+    {
+      "question_id": "eq_p6",
+      "stage": "practice",
+      "concept_id": "c_flood",
+      "term_ids": ["t_erosion", "t_infiltration", "t_runoff"],
+      "stem_en": "Which action best lowers flash-flood risk in a mountainous watershed?",
+      "stem_vi_hint": "Hành động nào tốt nhất để giảm nguy cơ lũ quét ở vùng lưu vực miền núi?",
+      "options": [
+        { "id": "a", "text_en": "Planting and protecting forest cover", "is_correct": true },
+        { "id": "b", "text_en": "Clearing all trees off the slopes", "is_correct": false, "misconception_id": "m_trees_cause_flood" },
+        { "id": "c", "text_en": "Covering soil with concrete everywhere", "is_correct": false, "misconception_id": "m_trees_cause_flood" },
+        { "id": "d", "text_en": "Waiting for new water to disappear", "is_correct": false, "misconception_id": "m_rain_from_new" }
+      ],
+      "explanation_vi": "Trồng và bảo vệ rừng đầu nguồn là giải pháp tự nhiên hiệu quả nhất để tăng độ thấm và chặn lũ quét, xói mòn."
+    }
+  ]
+}

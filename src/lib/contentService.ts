@@ -20,6 +20,9 @@ const LAB_BTN_LABELS: Record<LabId, string> = {
   circuit: '⚡ Thử ngay Lab Mạch điện',
   lever: '⚖ Thử ngay Lab Đòn bẩy',
   eclipse: '🌑 Thử ngay Lab Nhật thực',
+  photosynthesis: '🌿 Thử ngay Lab Quang hợp',
+  separation: '🧪 Thử ngay Lab Tách chất',
+  water_cycle: '💧 Thử ngay Lab Vòng tuần hoàn Nước',
 };
 
 /**

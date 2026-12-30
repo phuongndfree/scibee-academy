@@ -23,6 +23,20 @@ export const SCORING_RULES: Record<ScoringMode, ScoringRule> = {
     wrong: -0.75,
     badge: 'Đúng +3 · Bỏ trống 0 · Sai −0,75',
   },
+  hkiso: {
+    name: 'Luật HKISO Science (Trừ điểm sai)',
+    right: 2,
+    blank: 0,
+    wrong: -1,
+    badge: 'Đúng +2 · Bỏ trống 0 · Sai −1',
+  },
+  pimso: {
+    name: 'Luật PIMSO Science (Trừ điểm sai)',
+    right: 4,
+    blank: 0,
+    wrong: -1,
+    badge: 'Đúng +4 · Bỏ trống 0 · Sai −1',
+  },
 };
 
 export interface StrandStat {
@@ -46,10 +60,18 @@ export interface GradeResult {
 const ALL_STRANDS: StrandKey[] = ['physics', 'biology', 'chemistry', 'earth', 'space'];
 
 /**
- * Selects a balanced 10-question diagnostic (2 per strand) or returns the full bank.
+ * Selects a balanced 10-question diagnostic (2 per strand), a single strand topic set, or returns the full bank.
  */
-export function selectQuestionsForMode(allQuestions: Question[], mode: ExamMode): Question[] {
+export function selectQuestionsForMode(
+  allQuestions: Question[],
+  mode: ExamMode,
+  strandFilter?: StrandKey
+): Question[] {
   if (mode === 'full30') return allQuestions;
+  if (mode === 'strand_practice' && strandFilter) {
+    const filtered = allQuestions.filter((q) => q.strandKey === strandFilter);
+    return filtered.length > 0 ? filtered : allQuestions;
+  }
   const picked: Question[] = [];
   const used = new Set<string>();
   for (const strand of ALL_STRANDS) {

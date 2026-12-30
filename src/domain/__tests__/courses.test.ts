@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { simulate } from '../courses/circuit';
 import { simulatePhotosynthesis } from '../courses/photosynthesis';
+import { simulateSeparation } from '../courses/separation';
+import { simulateWaterCycle } from '../courses/waterCycle';
 import { solveLever } from '../physics';
 import { buildReport, shuffle } from '../courses/report';
 import { splitByTerms } from '../courses/terms';
@@ -9,6 +11,9 @@ import type { CourseContent } from '../courses/types';
 import sampleCourse from '../../data/course_circuit_sample.json';
 import bioPhotosynthesisCourse from '../../data/courses/bio_photosynthesis_g45.json';
 import phyLeverCourse from '../../data/courses/phy_lever_g45.json';
+import spaEclipseCourse from '../../data/courses/spa_eclipse_g45.json';
+import cheMixturesCourse from '../../data/courses/che_mixtures_g45.json';
+import earWaterCycleCourse from '../../data/courses/ear_water_cycle_g45.json';
 
 describe('Course circuit physics simulator', () => {
   it('simulates simple circuit (6V / 10Ω = 0.6A, 3.6W)', () => {
@@ -151,5 +156,39 @@ describe('Lever course & torque balance integrity (F-11-B1)', () => {
       expect(q.options.filter((o) => o.is_correct).length, `Question ${q.question_id}`).toBe(1);
     }
     expect(findCleanroomViolations(leverCourse)).toEqual([]);
+  });
+});
+
+describe('Sponsor Blitz Courses #4-#6 & Chemistry/Earth Simulators', () => {
+  it('simulates separation winning pairs and realistic failures', () => {
+    expect(simulateSeparation('sand_water', 'filtration').success).toBe(true);
+    expect(simulateSeparation('salt_water', 'evaporation').success).toBe(true);
+    expect(simulateSeparation('iron_sand', 'magnet').success).toBe(true);
+    expect(simulateSeparation('oil_water', 'decanting').success).toBe(true);
+    expect(simulateSeparation('salt_water', 'filtration').success).toBe(false);
+    expect(simulateSeparation('iron_sand', 'filtration').success).toBe(false);
+  });
+
+  it('simulates water cycle drought, balanced, and flood risk states', () => {
+    expect(simulateWaterCycle({ solarHeatC: 10, altitudeCoolPct: 20, forestCoverPct: 50 }).status).toBe('drought');
+    expect(simulateWaterCycle({ solarHeatC: 28, altitudeCoolPct: 70, forestCoverPct: 75 }).status).toBe('balanced');
+    expect(simulateWaterCycle({ solarHeatC: 42, altitudeCoolPct: 95, forestCoverPct: 5 }).status).toBe('flood_risk');
+  });
+
+  it('validates spa_eclipse_g45, che_mixtures_g45, ear_water_cycle_g45 integrity & clean-room', () => {
+    const courses = [
+      { data: spaEclipseCourse as unknown as CourseContent, lab: 'eclipse' },
+      { data: cheMixturesCourse as unknown as CourseContent, lab: 'separation' },
+      { data: earWaterCycleCourse as unknown as CourseContent, lab: 'water_cycle' },
+    ];
+    for (const { data, lab } of courses) {
+      expect(data.lab).toBe(lab);
+      expect(data.questions.some((q) => q.stage === 'diagnostic')).toBe(true);
+      expect(data.questions.some((q) => q.stage === 'practice')).toBe(true);
+      for (const q of data.questions) {
+        expect(q.options.filter((o) => o.is_correct).length, `Question ${q.question_id}`).toBe(1);
+      }
+      expect(findCleanroomViolations(data)).toEqual([]);
+    }
   });
 });

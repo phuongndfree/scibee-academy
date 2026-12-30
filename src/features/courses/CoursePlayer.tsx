@@ -7,6 +7,9 @@ import { getCourseProgress, saveCourseProgress, type CourseProgress } from '../.
 import { CourseCircuit } from './CourseCircuit';
 import { CoursePhotosynthesisLab } from './CoursePhotosynthesisLab';
 import { CourseLeverLab } from './CourseLeverLab';
+import { CourseSeparationLab } from './CourseSeparationLab';
+import { CourseWaterCycleLab } from './CourseWaterCycleLab';
+import { EclipseLab } from '../labs/EclipseLab';
 
 const STEPS = [
   { id: 'diagnostic', label: 'Chẩn đoán' },
@@ -168,6 +171,9 @@ export function CoursePlayer({ course, onBack }: { course: Course; onBack: () =>
           {course.lab === 'circuit' && <CourseCircuit id={circuit} onChange={setCircuit} />}
           {course.lab === 'photosynthesis' && <CoursePhotosynthesisLab />}
           {course.lab === 'lever' && <CourseLeverLab />}
+          {course.lab === 'eclipse' && <EclipseLab />}
+          {course.lab === 'separation' && <CourseSeparationLab />}
+          {course.lab === 'water_cycle' && <CourseWaterCycleLab />}
           {course.lab === 'none' && (
             <div className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-5 space-y-3">
               <h2 className="text-lg font-black text-[var(--ink)]">Tóm tắt các khái niệm cốt lõi</h2>
