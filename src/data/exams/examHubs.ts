@@ -299,7 +299,7 @@ export const EXAM_HUBS: ExamHub[] = [
       registrationPolicyNote:
         'IMSO thường tổ chức tuyển chọn đội tuyển theo mùa hằng năm. Theo dõi cổng thông tin chính thức của kỳ thi và Sở/đơn vị khảo thí.',
       rounds: [
-        { round: 'Mùa giải IMSO tiếp theo (dự kiến)', dateLabel: 'Q3–Q4/2027 (luyện nền từ Q2/2027)', targetIso: '2027-09-20T08:00:00+07:00', status: 'Đang biên soạn kho L3 biên soạn độc quyền' },
+        { round: 'Mùa giải IMSO tiếp theo (dự kiến)', dateLabel: 'Q3–Q4/2027 (luyện nền từ Q2/2027)', targetIso: '2027-09-20T08:00:00+07:00', status: 'Đang biên soạn kho L3 độc quyền' },
       ],
     },
     freeMock: {

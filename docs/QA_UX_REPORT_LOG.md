@@ -55,7 +55,23 @@
 
 ---
 
-## Mẫu Ghi Chép Round 4+ (Dành cho các đợt kiểm thử tiếp theo)
+## Round 4 — Live Browser Verify sau `F-22` (31/12/2026)
+- **URL / Bundle:** `https://phuongndfree.github.io/scibee-academy/` (`1cd81967` · `./assets/index-CKe7oNNu.js`)
+- **Browser Subagent:** `ed446f46-ada4-4a34-bc9a-ae407e98f6be`
+- **Kết quả Live:** **`5 / 5 PASS`**
+  1. Trang chủ `1280×800` & Console: `0` lỗi console/network; chuyên gia `"Ban Cố vấn Học thuật SciBee"`; sạch từ dev công khai.
+  2. Thi thử Khối 4–5 sau khi chuyển `210` câu `original` → `usage_type = 'practice'`: tải mượt `10/10` câu, **`0` rò rỉ** câu `draft` `HKISO-B1`.
+  3. `GlossaryModal` (`P2-01`): đủ `role="dialog"` & `aria-modal="true"`; bấm chip `fulcrum ↗` dưới đáp án A không chọn nhầm đáp án.
+  4. Exam Hubs (`IKSC` & `IMSO`): sạch `"Clean-room"` (`P1-03` resolved).
+  5. Mobile `390×844`: `0px` tràn ngang toàn trang trên cả Trang chủ & `IMSO`.
+- **Phát hiện nhỏ đã đưa vào `F-23`:**
+  - `P2-04`: Rút gọn `"Đang biên soạn kho L3 biên soạn độc quyền"` → `"Đang biên soạn kho L3 độc quyền"` (`examHubs.ts:302`).
+  - Xóa chữ `"Clean-room"` nội bộ cuối cùng trong `qaAudit.ts:54` để `run-independent-qa.mjs --live-only` đạt `4/4 PASS`.
+- **Tồn đọng `P2` theo dõi:** `P2-03` (tách `<span role="button">` chip ra ngoài `<button>` trong `ExamQuestionCard.tsx` cho chuẩn trợ năng Safari/iOS).
+
+---
+
+## Mẫu Ghi Chép Round 5+ (Dành cho các đợt kiểm thử tiếp theo)
 
 ```markdown
 ## Round N — [Ngữ cảnh] (DD/MM/YYYY)

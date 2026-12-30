@@ -51,7 +51,7 @@ export const ORIGIN_META: Record<
     label: '✍️ Biên soạn gốc (Original)',
     shortLabel: 'Biên soạn',
     badgeClass: 'bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 border-emerald-500/40',
-    desc: 'Câu hỏi Clean-room biên soạn mới 100%, duyệt theo quy trình QA 2 lớp.',
+    desc: 'Câu hỏi biên soạn mới 100%, duyệt theo quy trình QA 2 lớp.',
   },
 };
 
