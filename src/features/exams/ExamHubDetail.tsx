@@ -62,7 +62,7 @@ export function ExamHubDetail({
   ];
 
   return (
-    <div className="space-y-5 animate-fade-in">
+    <div className="min-w-0 space-y-5 animate-fade-in">
       <button
         type="button"
         onClick={onBack}
@@ -126,7 +126,7 @@ export function ExamHubDetail({
       </section>
 
       {/* Block 1: Tổng quan thể lệ & Cấp độ */}
-      <section id="hub-overview" className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-5 sm:p-6 space-y-4">
+      <section id="hub-overview" className="scroll-mt-32 rounded-2xl border border-[var(--border)] bg-[var(--card)] p-5 sm:p-6 space-y-4">
         <div className="flex items-center gap-2">
           <Layers size={18} className="text-[var(--primary)]" />
           <h2 className="text-lg font-extrabold text-[var(--ink)]">1. Tổng quan thể lệ &amp; Cấp độ/Lớp</h2>
@@ -154,7 +154,7 @@ export function ExamHubDetail({
           ))}
         </div>
 
-        <div className="overflow-x-auto rounded-xl border border-[var(--border)]">
+        <div className="w-full max-w-full overflow-x-auto rounded-xl border border-[var(--border)]">
           <table className="w-full min-w-[560px] text-left text-xs">
             <thead className="bg-[var(--bg-soft)] text-[var(--muted)]">
               <tr>
@@ -181,7 +181,7 @@ export function ExamHubDetail({
       </section>
 
       {/* Block 2: Lịch thi */}
-      <section id="hub-schedule" className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-5 sm:p-6 space-y-3">
+      <section id="hub-schedule" className="scroll-mt-32 rounded-2xl border border-[var(--border)] bg-[var(--card)] p-5 sm:p-6 space-y-3">
         <div className="flex items-center gap-2">
           <CalendarClock size={18} className="text-[var(--amber)]" />
           <h2 className="text-lg font-extrabold text-[var(--ink)]">2. Lịch thi &amp; Đếm ngược</h2>
@@ -212,11 +212,11 @@ export function ExamHubDetail({
       </section>
 
       {/* Block 3: Đề thi thử miễn phí */}
-      <section id="hub-mock" className="rounded-2xl border-2 border-[var(--primary)]/40 bg-gradient-to-br from-[var(--primary-soft)] to-[var(--card)] p-5 sm:p-6 space-y-4">
+      <section id="hub-mock" className="scroll-mt-32 rounded-2xl border-2 border-[var(--primary)]/40 bg-gradient-to-br from-[var(--primary-soft)] to-[var(--card)] p-5 sm:p-6 space-y-4">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="space-y-1 max-w-2xl">
             <span className="inline-flex items-center gap-1 text-[11px] font-extrabold uppercase tracking-wider text-[var(--primary)]">
-              <ClipboardCheck size={14} /> 3. Đề thi thử miễn phí (Clean-room · Không OTP)
+              <ClipboardCheck size={14} /> 3. Đề thi thử miễn phí · Làm ngay không cần đăng nhập
             </span>
             <h2 className="text-lg font-black text-[var(--ink)]">{hub.freeMock.title}</h2>
             <p className="text-xs sm:text-sm text-[var(--muted)]">{hub.freeMock.description}</p>
@@ -245,7 +245,7 @@ export function ExamHubDetail({
       </section>
 
       {/* Block 4: Các gói luyện thi */}
-      <section id="hub-packages" className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-5 sm:p-6 space-y-4">
+      <section id="hub-packages" className="scroll-mt-32 rounded-2xl border border-[var(--border)] bg-[var(--card)] p-5 sm:p-6 space-y-4">
         <div className="flex items-center gap-2">
           <Package size={18} className="text-[var(--primary)]" />
           <h2 className="text-lg font-extrabold text-[var(--ink)]">4. Các gói luyện thi (Mua lẻ &amp; Combo)</h2>
@@ -315,7 +315,7 @@ export function ExamHubDetail({
       </section>
 
       {/* Block 5: Sách & App gợi ý đi kèm */}
-      <section id="hub-resources" className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-5 sm:p-6 space-y-4">
+      <section id="hub-resources" className="scroll-mt-32 rounded-2xl border border-[var(--border)] bg-[var(--card)] p-5 sm:p-6 space-y-4">
         <div className="flex items-center gap-2">
           <BookOpen size={18} className="text-[var(--ok)]" />
           <h2 className="text-lg font-extrabold text-[var(--ink)]">5. Sách &amp; App gợi ý đi kèm (APP ANBEE &amp; Công cụ học)</h2>

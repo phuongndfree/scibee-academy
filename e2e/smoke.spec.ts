@@ -599,9 +599,9 @@ test.describe('SciBee Academy — E2E Smoke Suite', () => {
       await page.getByRole('button', { name: 'Đóng' }).click();
     }
 
-    // Answer all 6 questions by clicking the option key badge (avoids inline glossary spans)
+    // Answer all 6 questions by clicking the option answer text directly (must NOT pop glossary)
     for (let i = 0; i < 6; i++) {
-      await page.locator('article button[data-option-key="A"] > span').first().click();
+      await page.locator('article button[data-option-key="A"] span.block').click();
       if (i < 5) {
         await page.getByRole('button', { name: /Câu tiếp theo/i }).click();
       } else {
@@ -630,13 +630,21 @@ test.describe('SciBee Academy — E2E Smoke Suite', () => {
     await expect(page.getByRole('heading', { name: /1\. Tổng quan thể lệ/i })).toBeVisible();
     await expect(page.getByRole('heading', { name: /5\. Sách & App gợi ý/i })).toBeVisible();
 
-    // Footer copyright disclaimer & PolicyModal
-    await expect(page.locator('footer').getByText(/không liên kết chính thức/i)).toBeVisible();
+    // Footer copyright disclaimer, NO public Admin link & PolicyModal
+    const footerText = await page.locator('footer').innerText();
+    expect(footerText).toMatch(/không liên kết chính thức/i);
+    expect(footerText).not.toMatch(/Quản trị/i);
     await page.locator('footer').getByRole('button', { name: /Chính sách hoàn tiền/i }).click();
     await expect(page.getByRole('dialog', { name: /Chính sách hoàn tiền/i })).toBeVisible();
     await page.getByRole('button', { name: /Đã hiểu/i }).click();
 
-    // Mobile horizontal overflow check
+    // VietQR modal clarifies Free vs 249K (365 ngày) & has no confusing "phiếu bình chọn"
+    await page.getByRole('button', { name: /Giữ suất 249K/i }).click();
+    await expect(page.getByText(/365 ngày/i).first()).toBeVisible();
+    expect(await page.locator('body').innerText()).not.toMatch(/phiếu bình chọn/i);
+    await page.getByRole('button', { name: 'Đóng' }).first().click();
+
+    // Mobile horizontal overflow check on SIMSO detail page
     await page.setViewportSize({ width: 390, height: 844 });
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth

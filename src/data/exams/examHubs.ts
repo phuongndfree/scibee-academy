@@ -40,8 +40,8 @@ export const EXAM_HUBS: ExamHub[] = [
       ],
     },
     freeMock: {
-      title: 'Đề thi thử Khoa học nền tảng định hướng HKISO (Miễn phí · Không OTP)',
-      description: 'Bộ câu hỏi Clean-room biên soạn mới 100% theo cấu trúc 5 trụ cột, hỗ trợ chạm-dịch thuật ngữ khoa học tiếng Anh, chấm điểm tức thì và xuất Phiếu câu làm sai A4.',
+      title: 'Đề thi thử Khoa học nền tảng định hướng HKISO (Miễn phí · Làm ngay)',
+      description: 'Bộ câu hỏi biên soạn độc lập theo cấu trúc 5 trụ cột, hỗ trợ chạm-dịch thuật ngữ khoa học tiếng Anh, chấm điểm tức thì và xuất Phiếu câu làm sai A4.',
       questionCount: 10,
       durationMin: 15,
       scoringMode: 'hkiso',
@@ -128,7 +128,7 @@ export const EXAM_HUBS: ExamHub[] = [
       ],
     },
     freeMock: {
-      title: 'Thi thử miễn phí đúng luật trừ điểm IKSC (Không OTP)',
+      title: 'Thi thử miễn phí đúng luật trừ điểm IKSC (Làm ngay)',
       description: 'Chọn nhanh 10 câu (15 phút) hoặc trọn bộ 30 câu (60 phút) áp dụng đúng luật trừ điểm Kangaroo để con tập thói quen cân nhắc trước khi khoanh.',
       questionCount: 30,
       durationMin: 60,
@@ -219,7 +219,7 @@ export const EXAM_HUBS: ExamHub[] = [
     },
     freeMock: {
       title: 'Thi thử định hướng VANDA (Tiếng Anh HOTS · Chạm-dịch tức thì)',
-      description: 'Trải nghiệm đề mẫu Clean-room theo tinh thần suy luận Singapore, bật chế độ tiếng Anh thuần hoặc song ngữ kèm nút chạm-dịch thuật ngữ khoa học.',
+      description: 'Trải nghiệm đề mẫu biên soạn độc lập theo tinh thần suy luận Singapore, bật chế độ tiếng Anh thuần hoặc song ngữ kèm nút chạm-dịch thuật ngữ khoa học.',
       questionCount: 10,
       durationMin: 15,
       scoringMode: 'vanda',
@@ -434,7 +434,7 @@ export const EXAM_HUBS: ExamHub[] = [
     },
     freeMock: {
       title: 'Đề luyện đủ 5 trụ cột (Có Thiên văn · Định hướng PIMSO)',
-      description: '30 câu chuẩn hóa Clean-room có đầy đủ cả phần Earth & Space Sciences giống cấu trúc PIMSO, giúp con tự kiểm tra độ phủ kiến thức.',
+      description: '30 câu chuẩn hóa biên soạn độc lập có đầy đủ cả phần Earth & Space Sciences giống cấu trúc PIMSO, giúp con tự kiểm tra độ phủ kiến thức.',
       questionCount: 30,
       durationMin: 60,
       scoringMode: 'pimso',
@@ -499,7 +499,7 @@ export const EXAM_HUBS: ExamHub[] = [
     },
     freeMock: {
       title: 'Thi thử định hướng SIMSO (5 trụ cột · Chạm-dịch Anh–Việt)',
-      description: 'Dùng bộ câu hỏi Clean-room chuẩn hóa đủ 5 trụ cột để đánh giá vốn từ vựng khoa học và khả năng suy luận thí nghiệm của con trước mùa thi.',
+      description: 'Dùng bộ câu hỏi biên soạn độc lập đủ 5 trụ cột để đánh giá vốn từ vựng khoa học và khả năng suy luận thí nghiệm của con trước mùa thi.',
       questionCount: 10,
       durationMin: 15,
       scoringMode: 'vanda',
@@ -526,8 +526,8 @@ export const EXAM_HUBS: ExamHub[] = [
         suitability: 'Lớp 2–6 · Đọc truyện tranh khoa học tiếng Anh tự nhiên',
         whyRecommended: 'Tăng vốn từ vựng và cảm giác hiện tượng khoa học đời sống trước khi luyện đề thi SIMSO.',
         vendorNote: 'Liên hệ Hộ kinh doanh sách APP ANBEE để được tư vấn bản sách phù hợp độ tuổi.',
-        actionLabel: 'Làm đề thi thử SIMSO',
-        internalTab: 'exam',
+        actionLabel: 'Nhận tư vấn chọn sách tại Trang chủ',
+        internalTab: 'home',
       },
       {
         id: 'simso-app-1',

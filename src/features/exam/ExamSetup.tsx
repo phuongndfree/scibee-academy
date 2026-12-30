@@ -52,7 +52,7 @@ export function ExamSetup({
       <div className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-6 sm:p-8 space-y-5">
         <div className="space-y-1.5">
           <span className="text-[11px] font-extrabold uppercase tracking-wider text-[var(--primary)]">
-            Thi thử &amp; Bài tập chuyên đề miễn phí · Không cần OTP / Đăng nhập
+            Thi thử &amp; Bài tập chuyên đề miễn phí · Làm ngay không cần đăng nhập
           </span>
           <h1 className="text-2xl font-black text-[var(--ink)]">Chọn cấu trúc đề &amp; luật chấm điểm</h1>
           <p className="text-xs sm:text-sm text-[var(--muted)]">

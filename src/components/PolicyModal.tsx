@@ -65,7 +65,7 @@ export function PolicyModal({ open, config, onClose }: PolicyModalProps) {
           </section>
 
           <section className="rounded-xl border border-[var(--border)] bg-[var(--bg)] p-3.5 space-y-1">
-            <h3 className="font-extrabold text-[var(--ink)]">3. Tuyên bố miễn trừ bản quyền (Clean-room)</h3>
+            <h3 className="font-extrabold text-[var(--ink)]">3. Tuyên bố miễn trừ bản quyền</h3>
             <p>
               Ngân hàng câu hỏi luyện tập, hình vẽ minh họa vector và lời giải song ngữ trên {config.brandName} được đội ngũ biên soạn độc lập theo khung kiến thức khoa học quốc tế.{' '}
               <strong>{config.brandName} không liên kết chính thức, không đại diện và không thu hộ lệ phí dự thi</strong> cho Ban Tổ chức các kỳ thi HKISO, IKSC, VANDA, PIMSO, SIMSO, ASMO, IMSO, StemCo hay iBO/BBO.

@@ -167,7 +167,7 @@ export function App() {
     if (window.location.hash !== targetHash) {
       window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}${targetHash}`);
     }
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo(0, 0);
   }
 
   function openExamHub(slug: ExamSlug) {
@@ -194,7 +194,7 @@ export function App() {
         onOpenQr={() => setQrOpen(true)}
       />
 
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6">
+      <main className="mx-auto w-full max-w-6xl flex-1 overflow-x-clip px-4 py-6">
         {tab === 'home' && <HomeView config={config} onNavigate={navigate} onOpenQr={() => setQrOpen(true)} onOpenPrivacy={() => setPrivacyOpen(true)} />}
         {tab === 'exams' && (
           <Suspense fallback={<LazyFallback label="Đang tải Các Kỳ Thi..." />}>

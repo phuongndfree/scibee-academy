@@ -45,39 +45,20 @@ function renderStemText(
   });
 }
 
-function renderOptionText(
+function extractOptionTerms(
   raw: string,
   vocabKeys: string[],
-  glossaryKeys: string[],
-  highlightKeywords: boolean,
-  onOpen: (t: string) => void
-) {
-  if (!highlightKeywords) return stripGlossaryBrackets(raw);
-  return tokenizeScienceTerms(raw, vocabKeys, glossaryKeys).map((seg, i) => {
-    if (!seg.termKey) return <span key={i}>{seg.text}</span>;
-    return (
-      <span
-        key={i}
-        role="button"
-        tabIndex={0}
-        onClick={(e) => {
-          e.stopPropagation();
-          onOpen(seg.termKey!);
-        }}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            e.stopPropagation();
-            onOpen(seg.termKey!);
-          }
-        }}
-        className="gloss-term"
-        title="Chạm để tra thuật ngữ chuyên ngành"
-      >
-        {seg.text}
-      </span>
-    );
-  });
+  glossaryKeys: string[]
+): Array<{ text: string; termKey: string }> {
+  const seen = new Set<string>();
+  const out: Array<{ text: string; termKey: string }> = [];
+  for (const seg of tokenizeScienceTerms(raw, vocabKeys, glossaryKeys)) {
+    if (seg.termKey && !seen.has(seg.termKey)) {
+      seen.add(seg.termKey);
+      out.push({ text: seg.text, termKey: seg.termKey });
+    }
+  }
+  return out;
 }
 
 export function ExamQuestionCard({
@@ -198,6 +179,9 @@ export function ExamQuestionCard({
               keyCls = 'border-[var(--bad)] bg-[var(--bad)] text-white';
             }
           }
+          const optionTerms = highlightKeywords
+            ? extractOptionTerms(opt.en, q.vocabKeys, glossaryKeys)
+            : [];
           return (
             <button
               key={opt.key}
@@ -208,8 +192,36 @@ export function ExamQuestionCard({
               <span className={`inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full border text-xs font-extrabold ${keyCls}`}>
                 {isResult && opt.key === q.correct ? '✓' : opt.key}
               </span>
-              <span className="text-xs font-semibold leading-relaxed text-[var(--ink)]">
-                {renderOptionText(opt.en, q.vocabKeys, glossaryKeys, highlightKeywords, onOpenGlossary)}
+              <span className="min-w-0 flex-1 space-y-1.5">
+                <span className="block text-xs font-semibold leading-relaxed text-[var(--ink)]">
+                  {stripGlossaryBrackets(opt.en)}
+                </span>
+                {optionTerms.length > 0 && (
+                  <span className="flex flex-wrap items-center gap-1">
+                    {optionTerms.map((t) => (
+                      <span
+                        key={t.termKey}
+                        role="button"
+                        tabIndex={0}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onOpenGlossary(t.termKey);
+                        }}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            onOpenGlossary(t.termKey);
+                          }
+                        }}
+                        className="gloss-term text-[11px]"
+                        title="Tra nghĩa từ chuyên ngành"
+                      >
+                        {t.text}
+                      </span>
+                    ))}
+                  </span>
+                )}
               </span>
             </button>
           );
@@ -248,7 +260,7 @@ export function ExamQuestionCard({
             </details>
           )}
           <div className="flex flex-wrap items-center justify-between gap-2 border-t border-dashed border-[var(--border-strong)] pt-2 text-[var(--muted)]">
-            <span>📌 {q.audit}{q.sourceFile ? ` · File: ${q.sourceFile}` : ''} · Skill: {q.skillNode}</span>
+            <span>📌 {q.audit}</span>
             <button
               type="button"
               onClick={onOpenBug}
