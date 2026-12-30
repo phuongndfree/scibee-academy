@@ -15,6 +15,7 @@ const DATE_ID_TO_SLUG: Record<string, ExamSlug> = {
   iksc: 'iksc',
   vanda: 'vanda',
   pimso: 'pimso',
+  simso: 'simso',
 };
 
 export function CalendarView({ onNavigate, onOpenExamHub, onOpenQr }: CalendarViewProps) {

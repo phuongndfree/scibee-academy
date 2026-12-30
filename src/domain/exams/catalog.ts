@@ -8,6 +8,7 @@ export const EXAM_SLUGS: readonly ExamSlug[] = [
   'imso',
   'asmo',
   'pimso',
+  'simso',
   'stemco',
   'ibo-bbo',
 ] as const;
@@ -38,6 +39,7 @@ const ExamSlugSchema = z.enum([
   'imso',
   'asmo',
   'pimso',
+  'simso',
   'stemco',
   'ibo-bbo',
 ]);

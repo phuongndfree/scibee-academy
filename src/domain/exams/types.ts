@@ -5,6 +5,7 @@ export type ExamSlug =
   | 'imso'
   | 'asmo'
   | 'pimso'
+  | 'simso'
   | 'stemco'
   | 'ibo-bbo';
 

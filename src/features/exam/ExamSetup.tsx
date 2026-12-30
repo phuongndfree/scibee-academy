@@ -17,6 +17,7 @@ interface ExamSetupProps {
   onResumeDraft: () => void;
   onDiscardDraft: () => void;
   onStart: () => void;
+  onOpenDiagnostic?: () => void;
 }
 
 const GRADE_BAND_PILLS: { id: ExamGradeBand; label: string }[] = [
@@ -41,6 +42,7 @@ export function ExamSetup({
   onResumeDraft,
   onDiscardDraft,
   onStart,
+  onOpenDiagnostic,
 }: ExamSetupProps) {
   const poolCount = gradeCounts[gradeBand] > 0 ? gradeCounts[gradeBand] : totalQuestions;
   const fullExamCount = Math.min(30, poolCount);
@@ -56,6 +58,15 @@ export function ExamSetup({
           <p className="text-xs sm:text-sm text-[var(--muted)]">
             Kho công khai hiện có <strong>{totalQuestions}</strong> câu hỏi đã duyệt miễn phí đủ 5 trụ cột (Vật lý, Sinh học, Hóa học, Trái đất, Thiên văn), kèm từ điển chuyên ngành chạm-dịch phát âm.
           </p>
+          {onOpenDiagnostic && (
+            <button
+              type="button"
+              onClick={onOpenDiagnostic}
+              className="mt-1 inline-flex items-center gap-1.5 rounded-lg border border-[var(--amber)] bg-[var(--amber-soft)] px-3 py-1.5 text-xs font-extrabold text-[var(--amber)] hover:opacity-90 cursor-pointer"
+            >
+              Chưa biết chọn kỳ thi hay khối nào? Làm Test nhanh 5 phút (6 câu) →
+            </button>
+          )}
         </div>
 
         {/* Grade Band Filter */}

@@ -37,6 +37,7 @@ interface ExamViewProps {
   onOpenReview: () => void;
   onOpenParent?: () => void;
   onOpenQr?: () => void;
+  onOpenDiagnostic?: () => void;
   onAttemptSaved: () => void;
 }
 
@@ -59,6 +60,7 @@ export function ExamView({
   onOpenReview,
   onOpenParent,
   onOpenQr,
+  onOpenDiagnostic,
   onAttemptSaved,
 }: ExamViewProps) {
   const [stage, setStage] = useState<'setup' | 'countdown' | 'running' | 'result'>('setup');
@@ -258,6 +260,7 @@ export function ExamView({
           onResumeDraft={resumeDraft}
           onDiscardDraft={() => { saveExamDraft(null); setHasDraft(false); }}
           onStart={startNewExam}
+          onOpenDiagnostic={onOpenDiagnostic}
         />
         <PurchasedExamSetsPanel
           onStartSet={startExamSet}

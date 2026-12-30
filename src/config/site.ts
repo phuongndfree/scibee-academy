@@ -91,6 +91,17 @@ export const EXAM_DATES_VN = [
     status: 'Lộ trình mở gói Q3/2027',
     isIncludedEarlyBird: false,
   },
+  {
+    id: 'simso',
+    name: 'SIMSO Science — Mùa giải 2027',
+    organizer: 'Đơn vị điều phối tại VN (theo thông báo BTC)',
+    grades: 'Lớp 1–12',
+    dateLabel: 'Dự kiến Quý 3/2027',
+    targetIso: '2027-08-22T09:00:00+07:00',
+    format: '5 trụ cột Khoa học · Tiếng Anh học thuật',
+    status: 'Lộ trình mở gói Q3/2027',
+    isIncludedEarlyBird: false,
+  },
 ];
 
 export const DELIVERY_WAVES = [
