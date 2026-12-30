@@ -39,7 +39,7 @@
 
 | Mã | Ticket | Tính năng cần phát triển | Trạng thái | Chủ sở hữu đăng ký / Đề xuất | Phụ thuộc |
 | :---: | :---: | :--- | :---: | :--- | :---: |
-| **`F-08`** | `INT-1` | Migration cầu nối `003_learning_and_entitlements.sql` + Docker Local DB + 69 test RLS | `[ ] Chờ đăng ký` | Đề xuất: **Agent của Châu** | `002` |
+| **`F-08`** | `INT-1` | Migration cầu nối `003_learning_and_entitlements.sql` + Docker Local DB + 69 test RLS | `[~] Đang làm` (từ 30/12/2026) | **Agent của Châu** — nhánh `feat/F-08-chau-db-bridge-003` | `002` |
 | **`F-09`** | `INT-3` | Tài khoản Gia đình nhiều con (giữ email thật cho nhân sự) + Quản lý Gói học/Cấp quyền + Docker VPS | `[ ] Chờ đăng ký` | Đề xuất: **Agent của Châu** | `F-08` |
 | **`F-11`** | `P1-1` | Dây chuyền 2 làn sinh 250 → 550 câu Khối 4–5 (khung Usborne + Drive PIMSO) + QA | `[ ] Chờ đăng ký` | Đề xuất: **Hợp tác Phương + Châu** | `F-07` |
 | **`F-12`** | `P1-2` | Thuật toán `ts-fsrs` cho Phòng thí nghiệm lỗi sai + SQL DAG `prerequisite_ids` (`ADR-001`) | `[ ] Chờ đăng ký` | Đề xuất: **Agent của Phương** | `F-08` |
