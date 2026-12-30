@@ -1,7 +1,12 @@
 ## Ticket & Agent Metadata
+- **Feature ID:** `F-__` (xem `docs/FEATURE_REGISTRY.md`)
 - **Ticket ID:** `INT-__` / `P0-__` / `P1-__`
+- **Chủ sở hữu thực hiện (Owner):**
+  - [ ] `Agent của Phương`
+  - [ ] `Agent của Châu`
+  - [ ] `Hợp tác Phương + Châu`
 - **Agent / Role:** `Agent A (Builder)` / `Agent B (Reviewer)` / `Agent C (Arbiter)` — Model: `________`
-- **Branch:** `feat/<ticket-id>-<short-name>`
+- **Branch:** `feat/F-__-<phuong|chau>-<short-name>`
 
 ## Summary
 - Briefly describe what changed and why.
@@ -16,6 +21,7 @@
 - [ ] If Supabase DB changed: new numbered migration added (`003_*.sql`+), RLS enabled on every `public` table, Security Advisor returned `0` lints
 
 ## Handoff Sync (Write-Last)
+- [ ] Updated `docs/FEATURE_REGISTRY.md` (đăng ký chủ sở hữu & đề xuất tính năng kế tiếp)
 - [ ] Updated `docs/PROGRESS_TRACKER.md` (`[x]` + verification proof)
 - [ ] Updated `docs/EXPERIMENTS.md` (metrics row)
 - [ ] Updated `docs/DEAD_ENDS.md` (only if an approach failed or was rejected)

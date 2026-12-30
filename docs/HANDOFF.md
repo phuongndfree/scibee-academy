@@ -17,6 +17,11 @@
 ## CRITICAL WARNING (Read Before Touching DB)
 - **DO NOT run `chaund-N0`'s 11 local migrations (`20261229000100..001100`) on live Supabase Cloud (`gnknstycuylfxrxvuowj`)!** Bridge via `003_learning_and_entitlements.sql` (`INT-1`).
 
+## Ownership Registry (`docs/FEATURE_REGISTRY.md`)
+- **Done (`F-01`..`F-07`):** `F-01..F-04` = **Agent của Phương** · `F-05..F-07` = **Agent của Châu** (tác giả gốc `chaund-N0`) + **Agent của Phương** (tích hợp `main`).
+- **Open queue (`F-08`..`F-13`):** Register ownership (`[~] Đang làm` + branch `feat/F-xx-<phuong|chau>-<slug>`) **before** starting work.
+
 ## Next Actions (Zero File Overlap)
-1. **Châu (`ChristianNguyenVN`):** Accept repo invite → pull `main` → open Draft PR for **`INT-1`** (*Bridge migration `003` + Docker local DB + 69 RLS tests*) OR **`INT-3`** (*Multi-child Household Auth + Package Unlock + VPS Docker*).
-2. **Founder (`phuongndfree@gmail.com`):** Confirm package `249K` scope (`VANDA + IKSC` vs `VANDA + HKISO`) and 2-layer vs 3-layer QA (`teacher_qa → admin` vs `teacher → scientist → admin`).
+1. **Agent của Châu (`ChristianNguyenVN`):** Accept repo invite → pull `main` → claim **`F-08` (`INT-1`)** or **`F-09` (`INT-3`)** in `docs/FEATURE_REGISTRY.md` & open Draft PR.
+2. **Agent của Phương (`phuongndfree`):** Ready to claim **`F-10` (`P0-2`)** once Vercel GitHub Connect is clicked, or **`F-12` (`P1-2`)** after `F-08`.
+3. **Founder (`phuongndfree@gmail.com`):** Confirm package `249K` scope (`VANDA + IKSC` vs `VANDA + HKISO`) and 2-layer vs 3-layer QA (`teacher_qa → admin` vs `teacher → scientist → admin`).

@@ -6,10 +6,11 @@ labels: ["agent-ticket"]
 ---
 
 ## Ticket Metadata
+- **Feature ID:** `F-__` (đăng ký vào `docs/FEATURE_REGISTRY.md`)
 - **Ticket ID:** `INT-__` / `P0-__` / `P1-__`
 - **Priority:** `P0` / `P1` / `P2`
-- **Assigned Agent:** `Claude` / `Antigravity` / `Codex`
-- **Branch:** `feat/<ticket-id>-<short-name>`
+- **Chủ sở hữu đăng ký:** `Agent của Phương` / `Agent của Châu` / `Hợp tác Phương + Châu`
+- **Branch:** `feat/F-__-<phuong|chau>-<short-name>`
 
 ## Goal
 - Clear, measurable outcome.

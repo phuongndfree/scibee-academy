@@ -11,6 +11,7 @@ description: >-
 
 Single source of truth lives at repo root + `docs/` (replaces the old split `agents/` folder from `chaund-N0`):
 - `AGENTS.md` — Constitution, 3-layer ESLint-enforced architecture, hard DO-NOT rules
+- `docs/FEATURE_REGISTRY.md` — **Mandatory Ownership Registry** (`Agent của Phương` vs `Agent của Châu`)
 - `docs/HANDOFF.md` — Shift-handoff board (`< 30` lines, exact `Status`, `Round`, `Next_Role`)
 - `docs/DEAD_ENDS.md` — Failed approaches & banned patterns (do NOT repeat!)
 - `docs/EXPERIMENTS.md` — Verified runs & metrics (6-column table)
@@ -23,9 +24,10 @@ Single source of truth lives at repo root + `docs/` (replaces the old split `age
 - **Agent C — Arbiter (`Codex`):** Called ONLY when `Status: DISPUTE` after 2 rounds between A & B. Issues `[DECISION-C]` and logs losing path in `docs/DEAD_ENDS.md`.
 
 ## Mandatory Read-First (Start of Every Session)
-1. Read `AGENTS.md`, `docs/HANDOFF.md`, `docs/DEAD_ENDS.md`, and your assigned ticket in `docs/HANDOFF_ROADMAP.md`.
-2. Check if another agent already has an open Draft PR touching the same folders — **never code silently in local-only branches for multiple days**.
-3. If `Status: DISPUTE`, only **Agent C** acts; A and B pause debate.
+1. Read `AGENTS.md`, `docs/FEATURE_REGISTRY.md`, `docs/HANDOFF.md`, `docs/DEAD_ENDS.md`, and your assigned ticket in `docs/HANDOFF_ROADMAP.md`.
+2. Register your ownership (`Agent của Phương` or `Agent của Châu`) in `docs/FEATURE_REGISTRY.md` (`[~] Đang làm`) before editing code.
+3. Check if another agent already has an open Draft PR touching the same folders — **never code silently in local-only branches for multiple days**.
+4. If `Status: DISPUTE`, only **Agent C** acts; A and B pause debate.
 
 ## Mandatory Escalation Rule (2 Rounds Max)
 1. **Round 1:** Builder opens PR → Reviewer responds (≤ 5 bullets). If approved → merge after green `verify` CI.
@@ -34,7 +36,8 @@ Single source of truth lives at repo root + `docs/` (replaces the old split `age
 
 ## Mandatory Write-Last (End of Every Session / PR)
 1. Pass `npm run verify` (and `npm run test:e2e` if UI changed).
-2. Add a metrics row to `docs/EXPERIMENTS.md`.
-3. Add `- [DEAD-END] ...` to `docs/DEAD_ENDS.md` if anything failed or was rejected.
-4. Update checkbox + proof in `docs/PROGRESS_TRACKER.md`.
-5. Overwrite `docs/HANDOFF.md` (`< 30` lines) with exact `Next_Role`.
+2. Update `docs/FEATURE_REGISTRY.md` (`[x] Hoàn thành`, owner **`Agent của Phương`** or **`Agent của Châu`**, commit/test proof).
+3. Add a metrics row to `docs/EXPERIMENTS.md`.
+4. Add `- [DEAD-END] ...` to `docs/DEAD_ENDS.md` if anything failed or was rejected.
+5. Update checkbox + proof in `docs/PROGRESS_TRACKER.md`.
+6. Overwrite `docs/HANDOFF.md` (`< 30` lines) with exact `Next_Role`.

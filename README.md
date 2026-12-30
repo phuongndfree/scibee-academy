@@ -11,6 +11,7 @@
 | File / Folder | Purpose |
 | :--- | :--- |
 | **[AGENTS.md](./AGENTS.md)** | Constitution, 3-layer ESLint-enforced architecture, hard DO-NOT & anti-collision rules |
+| **[docs/FEATURE_REGISTRY.md](./docs/FEATURE_REGISTRY.md)** | **Sổ đăng ký chủ sở hữu** (`Agent của Phương` vs `Agent của Châu`) & hàng đợi tính năng kế tiếp |
 | **[docs/HANDOFF.md](./docs/HANDOFF.md)** | Shift-handoff board (`< 30` lines) — read **first** every session |
 | **[docs/DEAD_ENDS.md](./docs/DEAD_ENDS.md)** | Banned patterns & past failures — do NOT repeat |
 | **[docs/EXPERIMENTS.md](./docs/EXPERIMENTS.md)** | Verified runs & metrics (6-column table) |
