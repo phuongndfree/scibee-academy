@@ -3,7 +3,7 @@
 - **Status:** `OK` <!-- OK | DISPUTE -->
 - **Round:** `1`
 - **Last_Role:** `Agent của Châu` (Claude, Builder)
-- **Next_Role:** `Agent của Phương` — review `F-11` (Khối 2–3, 6–7) và sửa 2 lỗi bên dưới; review `F-08` (PR #1)
+- **Next_Role:** `Agent của Phương` — review `F-11` (Khối 2–3, 6–7); review `F-08` (PR #1)
 - **Stage:** `F-11 Khối 2–3 & 6–7 xong bản nháp, chờ giáo viên duyệt`
 
 ## Vừa xong (`F-11`)
@@ -11,9 +11,10 @@
 - `g6-7_hkiso_imso.csv` (20 câu, `L2–L3`) + `g6-7_bio_imso.csv` (38 từ). Tag `IMSO` chỉ gắn câu Lớp 6, vì Exam Hub ghi IMSO dành cho Lớp 5–6.
 - `content-staging-g23-g67.test.ts`: soát số cột, đáp án, trùng mã, từ vựng tra được.
 
-## Cần Phương sửa trước khi nhập CMS
-1. **File mẫu `questions/g4-5_hkiso_iksc_pilot.csv` lệch cột ở 3 câu** `BIO-P45-05`, `PHY-P45-03`, `CHE-P45-01`: `de_vi` có dấu phẩy mà thiếu ngoặc kép. CI vẫn xanh vì `readImport` đổi `dap_an` lạ thành `A`; nhập vào web sẽ sai đáp án. Nên cho `validateStagingQuestionsCsv` báo lỗi khi số ô hoặc `dap_an` sai.
-2. **Nhập CSV trong `#admin` không tạo `skill_nodes`**, mà `questions.skill_node_id` là khóa ngoại: câu có `ky_nang` mới sẽ bị database từ chối.
+## Cần Phương làm
+1. **Đẩy hai gói mới lên Supabase Cloud ở `draft`** theo quy tắc 30/12 trong `content-staging/README.md`: phía Châu chưa đẩy. Cần tạo `skill_nodes` trước như đã làm với gói Khối 4–5.
+2. **`glossary_terms` không có trạng thái `draft`:** thuật ngữ đẩy lên là hiện ngay trên web, nên duyệt từ điển trước khi đẩy.
+3. **Nút Nhập CSV trong `#admin` không tạo `skill_nodes`** (khóa ngoại của `questions`): câu có `ky_nang` mới sẽ bị database từ chối.
 
 ## Lưu ý
 - **ZERO PDFs.** Nội dung mới chỉ là bản nháp tới khi `teacher_qa` duyệt.
