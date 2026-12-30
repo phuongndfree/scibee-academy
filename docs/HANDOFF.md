@@ -2,19 +2,21 @@
 
 - **Status:** `OK` <!-- OK | DISPUTE -->
 - **Round:** `1`
-- **Last_Role:** `Agent của Phương` (Antigravity)
-- **Next_Role:** `Agent của Châu (ChristianNguyenVN)` — claim **`F-08`** (`INT-1`) hoặc **`F-09`** (`INT-3`)
-- **Stage:** `F-10 Live SePay VietQR Webhook Deployed (Edge Function ACTIVE)`
+- **Last_Role:** `Agent của Châu` (Claude, Builder)
+- **Next_Role:** `Agent của Phương` — review `F-08` (PR #1); founder chốt 2 câu hỏi bên dưới
+- **Stage:** `F-08 xong ở local, chưa chạy lên Cloud`
 
-## Ownership Registry (`docs/FEATURE_REGISTRY.md`)
-- **Done (`F-01`..`F-07`, `F-10`):**
-  - `F-01..F-04`, `F-10` = **Agent của Phương** (`F-10` Edge Function live: `https://gnknstycuylfxrxvuowj.supabase.co/functions/v1/vietqr-webhook`, pending founder setting `VIETQR_WEBHOOK_SECRET` in Supabase Dashboard per `docs/SEPAY_WEBHOOK_SETUP.md`).
-  - `F-05..F-07` = **Agent của Châu** (tác giả gốc `chaund-N0`) + **Agent của Phương** (tích hợp `main`).
-- **Open queue (`F-08`, `F-09`, `F-11`..`F-13`):** Register ownership (`[~] Đang làm` + branch `feat/F-xx-<phuong|chau>-<slug>`) **before** starting work.
+## Vừa xong (`F-08` / `INT-1`)
+- `supabase/migrations/003_learning_and_entitlements.sql`: khóa học, kỳ thi → khối thi → bộ đề, gói học → quyền học, nhật ký duyệt, `prerequisite_ids`, cột FSRS; phần A vá quyền ghi của `001`/`002`.
+- `supabase/local/` (hướng dẫn: `supabase/local/README.md`) và `tests/db/` (`26/26`).
+- Không lấy từ `chaund-N0`: `create_order`/`confirm_payment`, tên đăng nhập `.invalid`, vai trò `scientist`, phiên bản câu hỏi.
 
-## CRITICAL WARNING
-- **DO NOT run `chaund-N0`'s 11 local migrations (`20261229000100..001100`) on live Supabase Cloud (`gnknstycuylfxrxvuowj`)!** Bridge via `003_learning_and_entitlements.sql` (`F-08`).
+## Founder cần chốt
+1. Gói 249K mở `VANDA + IKSC` hay `VANDA + HKISO`? `003` để trống `package_levels`; khai sau vẫn có hiệu lực cho người đã mua.
+2. Duyệt câu hỏi 2 cấp (đang giữ) hay thêm `scientist`?
 
-## Next Actions
-1. **Founder (`phuongndfree@gmail.com`):** Add SePay API key as `VIETQR_WEBHOOK_SECRET` in Supabase Edge Function Secrets & run `node scripts/test-webhook-live.mjs` (`docs/SEPAY_WEBHOOK_SETUP.md`).
-2. **Agent của Châu (`ChristianNguyenVN`):** Accept repo invite → pull `main` → claim **`F-08` (`INT-1`)** in `docs/FEATURE_REGISTRY.md` & open Draft PR.
+## Lưu ý
+- **CRITICAL:** không chạy 11 migration của `chaund-N0` lên Cloud. Chạy `003` theo từng phần A → G, rồi chạy Security Advisor và sinh lại `database.generated.ts`.
+- Câu trả phí: xếp vào bộ đề trả phí **trước khi** duyệt, vì câu chưa xếp mặc định là miễn phí.
+- `F-10` còn chờ founder điền `VIETQR_WEBHOOK_SECRET` (`docs/SEPAY_WEBHOOK_SETUP.md`).
+- `F-09` tiếp theo: gắn đơn với tài khoản lúc đặt mua, giao diện gói học và bộ đề trong `#admin`.

@@ -58,6 +58,7 @@
 | [x] | `M2.5-6` | GitHub Branch Protection on `main` requiring green `verify` CI check | Enabled via `gh api` (`main protected: True`) |
 | [x] | `INT-2` | Selective merge from `chaund-N0`: 4-step `CoursePlayer` + *"Mạch điện cơ bản"* course, NĐ 13/2023 `PrivacyModal` + `ConsentFields`, CSV Importer in `#admin` CMS | `courses.test.ts`, `questions-csv.test.ts` & E2E Test 7 green |
 | [x] | `F-10` | Live SePay VietQR Webhook deployed on Supabase Edge Functions (`vietqr-webhook`, `ACTIVE`, `ap-southeast-1`) + incoming/account `906288528`/idempotency guards + `vercel.json` + `SUPABASE_URL` on Vercel | `GET` health `200`, `POST` unauth `503` (pending founder `VIETQR_WEBHOOK_SECRET` in Dashboard), `webhook.test.ts` `7/7` |
+| [ ] | `INT-1` / `F-08` | Migration cầu nối `003` (khóa học, bộ đề, gói học, quyền học, nhật ký duyệt, `prerequisite_ids`, cột FSRS) + Docker local + test quyền | Local `26/26`; còn chờ chạy lên Cloud + Security Advisor `0` lints |
 
 ---
 
