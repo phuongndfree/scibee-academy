@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import type { AppTab, GlossaryEntry, LabId, Question, ScoringMode, SiteConfig, ThemeMode } from './types';
 import { getSiteConfig } from './config/site';
-import { getAttempts } from './lib/storage';
+import { getAttempts, getExamSetReviewCache } from './lib/storage';
 import { fetchPublicSiteSettings } from './lib/adminService';
 import { fetchPublishedCatalog } from './lib/contentService';
 import { isExamsDirectoryHash, parseExamHash } from './domain/exams/catalog';
@@ -36,7 +36,14 @@ function LazyFallback({ label }: { label: string }) {
 export function App() {
   const [config, setConfig] = useState<SiteConfig>(() => getSiteConfig());
   const [questionsCatalog, setQuestionsCatalog] = useState<Question[]>(ALL_QUESTIONS);
+  const [purchasedQuestions, setPurchasedQuestions] = useState<Question[]>(() => getExamSetReviewCache());
   const [glossaryCatalog, setGlossaryCatalog] = useState<Record<string, GlossaryEntry>>(GLOSSARY);
+  const combinedReviewCatalog = useMemo(() => {
+    const map = new Map<string, Question>();
+    for (const q of questionsCatalog) map.set(q.id, q);
+    for (const q of purchasedQuestions) map.set(q.id, q);
+    return Array.from(map.values());
+  }, [questionsCatalog, purchasedQuestions]);
   const [tab, setTab] = useState<AppTab>(() => (isExamsDirectoryHash(window.location.hash) ? 'exams' : 'home'));
   const [selectedExamSlug, setSelectedExamSlug] = useState<ExamSlug | null>(() => parseExamHash(window.location.hash));
   const [preferredScoringMode, setPreferredScoringMode] = useState<ScoringMode | undefined>(undefined);
@@ -112,7 +119,7 @@ export function App() {
   const latest = getAttempts()[0];
   const wrongCount = latest
     ? latest.questionIds.filter((id) => {
-        const q = questionsCatalog.find((item) => item.id === id);
+        const q = combinedReviewCatalog.find((item) => item.id === id);
         return q && latest.answers[id] !== q.correct;
       }).length
     : 0;
@@ -187,8 +194,19 @@ export function App() {
             onToggleKeywords={() => setHighlightKeywords((v) => !v)}
             initialScoringMode={preferredScoringMode}
             onOpenGlossary={setGlossaryKey}
+            onMergeGlossary={(extra) => setGlossaryCatalog((prev) => ({ ...prev, ...extra }))}
+            onCachePurchasedQuestions={(qs) =>
+              setPurchasedQuestions((prev) => {
+                const map = new Map<string, Question>();
+                for (const q of prev) map.set(q.id, q);
+                for (const q of qs) map.set(q.id, q);
+                return Array.from(map.values());
+              })
+            }
             onOpenLab={openLab}
             onOpenReview={() => navigate('parent')}
+            onOpenParent={() => navigate('parent')}
+            onOpenQr={() => setQrOpen(true)}
             onAttemptSaved={() => setRefreshTick((n) => n + 1)}
           />
         )}
@@ -201,7 +219,7 @@ export function App() {
         {tab === 'parent' && (
           <ParentCornerView
             config={config}
-            questionsCatalog={questionsCatalog}
+            questionsCatalog={combinedReviewCatalog}
             glossaryCatalog={glossaryCatalog}
             refreshTick={refreshTick}
             onConfigChange={setConfig}

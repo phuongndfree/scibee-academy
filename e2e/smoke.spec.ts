@@ -443,4 +443,140 @@ test.describe('SciBee Academy — E2E Smoke Suite', () => {
 
     expect(errors).toEqual([]);
   });
+
+  test('14. F-15 purchase-learning flow: random 8-digit order code, HKISO purchased exam set scoring, draft reload & A4 sheet', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+
+    let interceptedRpc = false;
+    await page.route('**/rest/v1/orders*', async (route) => {
+      await route.fulfill({ status: 201, contentType: 'application/json', body: '{}' });
+    });
+    await page.route('**/rest/v1/rpc/list_exam_sets*', async (route) => {
+      interceptedRpc = true;
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify([
+          {
+            id: 'set-hkiso-1',
+            name: 'HKISO Mini Set',
+            certification_id: 'hkiso',
+            certification: 'HKISO',
+            grade_from: 4,
+            grade_to: 5,
+            access_tier: 'paid',
+            duration_minutes: 30,
+            question_count: 2,
+            unlocked: true,
+          },
+        ]),
+      });
+    });
+    await page.route('**/rest/v1/rpc/get_exam_set*', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          questions: [
+            {
+              id: 'PAID-HK-1',
+              skill_node_id: 'PHY-MAT-1',
+              grade: 4,
+              strand: 'physics',
+              level: 'L1',
+              curriculum_tags: ['HKISO'],
+              lab_id: null,
+              stem_en: 'Paid HKISO conductor test question?',
+              stem_vi: 'Câu hỏi trả phí HKISO về chất dẫn điện?',
+              options_json: [
+                { key: 'A', en: 'Copper', vi: 'Đồng' },
+                { key: 'B', en: 'Rubber', vi: 'Cao su' },
+                { key: 'C', en: 'Wood', vi: 'Gỗ' },
+                { key: 'D', en: 'Glass', vi: 'Thủy tinh' },
+              ],
+              correct_key: 'A',
+              distractors_json: { A: 'Đúng — đồng dẫn điện.', B: 'Sai.', C: 'Sai.', D: 'Sai.' },
+              vocab_keys: [],
+              socratic_json: ['Think about wires.'],
+              audit_source: 'Paid Test Set',
+              svg_markup: null,
+            },
+            {
+              id: 'PAID-HK-2',
+              skill_node_id: 'BIO-PL-1',
+              grade: 4,
+              strand: 'biology',
+              level: 'L1',
+              curriculum_tags: ['HKISO'],
+              lab_id: null,
+              stem_en: 'Paid HKISO leaf gas test question?',
+              stem_vi: 'Câu hỏi trả phí HKISO về lá cây?',
+              options_json: [
+                { key: 'A', en: 'Oxygen', vi: 'Oxy' },
+                { key: 'B', en: 'Carbon dioxide', vi: 'CO2' },
+                { key: 'C', en: 'Salt', vi: 'Muối' },
+                { key: 'D', en: 'Sand', vi: 'Cát' },
+              ],
+              correct_key: 'B',
+              distractors_json: { A: 'Sai.', B: 'Đúng — CO2.', C: 'Sai.', D: 'Sai.' },
+              vocab_keys: [],
+              socratic_json: ['Think about intake gas.'],
+              audit_source: 'Paid Test Set',
+              svg_markup: null,
+            },
+          ],
+          glossary: [],
+        }),
+      });
+    });
+
+    // 1. Verify VietQR creates 8-digit random order code (not last 6 digits of phone 123456)
+    await page.goto('/');
+    await page.getByRole('button', { name: /Giữ suất 249K/i }).click();
+    const qrForm = page.locator('form').filter({ has: page.getByPlaceholder('VD: 0912345678') });
+    await qrForm.getByPlaceholder('VD: Nguyễn Thị Hoa').fill('Phụ huynh Test');
+    await qrForm.getByPlaceholder('VD: 0912345678').fill('0900123456');
+    await qrForm.getByRole('checkbox').first().check();
+    await qrForm.locator('button[type=submit]').click();
+    await expect(page.getByText(/SCIBEE \d{8}/).first()).toBeVisible();
+    const modalText = await page.locator('body').innerText();
+    expect(modalText).not.toContain('SCIBEE 123456');
+    await page.getByRole('button', { name: 'Đóng' }).first().click();
+
+    // 2. Verify PurchasedExamSetsPanel & HKISO (+2/-1) + reload persistence + history + A4 wrong sheet
+    await page.getByRole('tab', { name: /Thi thử & Luyện đề/i }).click();
+    await expect(page.getByRole('heading', { name: /Thư viện bộ đề chính thức/i })).toBeVisible();
+
+    if (interceptedRpc) {
+      await page.getByRole('button', { name: /Vào làm bộ đề →/i }).click();
+      await page.getByRole('button', { name: /Vào làm luôn/i }).click();
+      await expect(page.getByText(/Đúng \+2 · Bỏ trống 0 · Sai −1/).first()).toBeVisible();
+
+      // Answer Q1 correctly (A) and Q2 wrongly (A)
+      await page.locator('article').nth(0).locator('button').filter({ hasText: /^A/ }).first().click();
+      await page.locator('article').nth(1).locator('button').filter({ hasText: /^A/ }).first().click();
+      await expect(page.getByText('Đã trả lời: 2/2')).toBeVisible();
+
+      // Reload must preserve draft (F15-Error B2)
+      await page.reload();
+      await page.getByRole('tab', { name: /Thi thử & Luyện đề/i }).click();
+      await page.getByRole('button', { name: /Làm tiếp bài dở/i }).click();
+      await expect(page.getByText('Đã trả lời: 2/2')).toBeVisible();
+
+      // Submit: HKISO (+2 - 1 = 1 / 4)
+      await page.getByRole('button', { name: /Nộp bài →/i }).click();
+      await expect(page.getByText('1 / 4 điểm')).toBeVisible();
+
+      // Parent corner: A4 wrong sheet includes PAID-HK-2 (B3) and history shows exact name & count (B4)
+      await page.getByRole('button', { name: /In Phiếu Câu Làm Sai/i }).click();
+      await page.getByPlaceholder(/Nhập PIN/i).fill('2027');
+      await page.getByRole('button', { name: /Mở khóa Góc Ba Mẹ/i }).click();
+      await expect(page.getByText(/Paid HKISO leaf gas test question/i)).toBeVisible();
+      await page.getByRole('button', { name: /Lịch sử & Báo lỗi/i }).click();
+      await expect(page.getByText(/HKISO Mini Set \(2 câu\)/i)).toBeVisible();
+    }
+
+    expect(errors).toEqual([]);
+  });
 });

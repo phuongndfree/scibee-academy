@@ -1,7 +1,22 @@
 import type { GlossaryEntry, LabId, Question, StrandKey } from '../types';
-import { mapApprovedFreeQuestions } from '../domain/catalogMapper';
+import {
+  mapApprovedFreeQuestions,
+  mapSingleQuestionRow,
+  type RawQuestionRow,
+} from '../domain/catalogMapper';
 import { ALL_QUESTIONS, GLOSSARY, STRANDS } from '../data';
 import { supabase } from './supabase';
+
+export type DbQuestionRow = RawQuestionRow;
+
+export interface DbGlossaryRow {
+  term: string;
+  vi: string;
+  ipa: string;
+  strand: string;
+  explain_vi: string;
+  example_vi: string;
+}
 
 export interface PublishedCatalog {
   questions: Question[];
@@ -26,11 +41,27 @@ const LAB_BTN_LABELS: Record<LabId, string> = {
   water_cycle: '💧 Thử ngay Lab Vòng tuần hoàn Nước',
 };
 
+export function mapDbQuestionRow(row: DbQuestionRow): Question | null {
+  return mapSingleQuestionRow(row, STRAND_LABEL_MAP, LAB_BTN_LABELS);
+}
+
+export function mapDbGlossaryRow(row: DbGlossaryRow): [string, GlossaryEntry] {
+  return [
+    row.term,
+    {
+      vi: row.vi,
+      ipa: row.ipa,
+      strand: row.strand,
+      explain: row.explain_vi,
+      example: row.example_vi,
+    },
+  ];
+}
+
 /**
  * Fetches live QA-approved FREE questions and glossary terms from Supabase Postgres.
  * Explicitly filters `access_tier = 'free'` so logged-in staff switching to B2C never
  * accidentally leak paid exam-set questions into the public free pool.
- * Gracefully falls back to bundled static catalog if offline, empty, or erroring.
  */
 export async function fetchPublishedCatalog(): Promise<PublishedCatalog> {
   if (!supabase) {
@@ -57,18 +88,7 @@ export async function fetchPublishedCatalog(): Promise<PublishedCatalog> {
 
     const mappedGlossary: Record<string, GlossaryEntry> =
       !gRes.error && gRes.data && gRes.data.length > 0
-        ? Object.fromEntries(
-            gRes.data.map((row) => [
-              row.term,
-              {
-                vi: row.vi,
-                ipa: row.ipa,
-                strand: row.strand,
-                explain: row.explain_vi,
-                example: row.example_vi,
-              },
-            ])
-          )
+        ? Object.fromEntries(gRes.data.map(mapDbGlossaryRow))
         : GLOSSARY;
 
     const usedSupabase =

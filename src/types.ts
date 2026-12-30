@@ -88,7 +88,7 @@ export interface SiteConfig {
 export interface ExamAttempt {
   id: string;
   createdAt: string;
-  examMode: ExamMode;
+  examMode: ExamMode | `set:${string}`;
   scoringMode: ScoringMode;
   questionIds: string[];
   answers: Record<string, 'A' | 'B' | 'C' | 'D'>;

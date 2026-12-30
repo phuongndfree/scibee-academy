@@ -1,4 +1,5 @@
-import type { BugReport, ExamAttempt, ExamMode, LeadEntry, PreSaleOrder, ScoringMode } from '../types';
+import type { BugReport, ExamAttempt, ExamMode, LeadEntry, PreSaleOrder, Question, ScoringMode } from '../types';
+import { generateOrderCode } from '../domain/webhook';
 import { isSupabaseEnabled, supabase } from './supabase';
 
 export function isCloudConnected(): boolean {
@@ -12,6 +13,7 @@ const KEYS = {
   leads: 'scibee_leads_v1',
   activeDraft: 'scibee_exam_draft_v1',
   activeStudent: 'scibee_active_student_v1',
+  examSetReviewCache: 'scibee_exam_set_review_cache_v1',
 };
 
 function readJson<T>(key: string, fallback: T): T {
@@ -131,31 +133,67 @@ export function getOrders(): PreSaleOrder[] {
   return readJson<PreSaleOrder[]>(KEYS.orders, []);
 }
 
-export function saveOrder(order: PreSaleOrder): void {
-  const list = getOrders();
-  writeJson(KEYS.orders, [order, ...list]);
-
-  void syncOrder(order);
+export interface SaveOrderResult {
+  ok: boolean;
+  order: PreSaleOrder;
+  error?: string;
 }
 
-async function syncOrder(order: PreSaleOrder): Promise<void> {
-  if (!supabase) return;
-  const row = {
-    order_code: order.orderCode,
-    parent_name: order.parentName,
-    zalo_phone: order.zaloPhone,
-    child_grade: order.childGrade,
-    amount: order.amount,
-    ref_code: order.refCode || null,
-    status: 'pending_transfer',
-  };
-  // Đang đăng nhập thì gắn đơn vào tài khoản, để gói tự mở khi tiền về.
+const MAX_ORDER_CODE_RETRIES = 3;
+
+export async function saveOrder(order: PreSaleOrder): Promise<SaveOrderResult> {
+  if (!supabase) {
+    const list = getOrders();
+    writeJson(KEYS.orders, [order, ...list]);
+    return { ok: true, order };
+  }
+
+  let current = order;
   const { data } = await supabase.auth.getSession();
-  const householdId = data.session?.user.id;
-  let { error } = await supabase.from('orders').insert({ ...row, household_id: householdId ?? null });
-  // Chưa có hồ sơ gia đình: vẫn phải giữ được đơn, admin gắn tài khoản sau.
-  if (error && householdId && error.code !== '23505') ({ error } = await supabase.from('orders').insert(row));
-  if (error) console.warn('[SciBee] Supabase orders sync failed:', error.message);
+  const householdId = data.session?.user.id ?? null;
+
+  for (let attempt = 0; attempt <= MAX_ORDER_CODE_RETRIES; attempt++) {
+    const row = {
+      order_code: current.orderCode,
+      parent_name: current.parentName,
+      zalo_phone: current.zaloPhone,
+      child_grade: current.childGrade,
+      amount: current.amount,
+      ref_code: current.refCode || null,
+      status: 'pending_transfer',
+    };
+
+    let { error } = await supabase.from('orders').insert({ ...row, household_id: householdId });
+    // Chưa có hồ sơ gia đình hoặc phiên đã hết: vẫn phải giữ được đơn, admin gắn tài khoản sau.
+    if (error && householdId && error.code !== '23505') {
+      ({ error } = await supabase.from('orders').insert({ ...row, household_id: null }));
+    }
+
+    if (!error) {
+      const list = getOrders();
+      writeJson(KEYS.orders, [current, ...list]);
+      return { ok: true, order: current };
+    }
+
+    if (error.code === '23505' && attempt < MAX_ORDER_CODE_RETRIES) {
+      const nextCode = generateOrderCode();
+      current = { ...current, orderCode: nextCode, memo: nextCode };
+      continue;
+    }
+
+    console.warn('[SciBee] Supabase orders sync failed:', error.message);
+    return {
+      ok: false,
+      order: current,
+      error: 'Không thể lưu đơn hàng lúc này. Vui lòng thử lại hoặc nhắn Zalo để được hỗ trợ giữ suất.',
+    };
+  }
+
+  return {
+    ok: false,
+    order: current,
+    error: 'Không thể tạo mã đơn hàng duy nhất. Vui lòng thử lại sau ít phút.',
+  };
 }
 
 export function updateOrderStatus(orderCode: string, status: PreSaleOrder['status']): void {
@@ -187,6 +225,19 @@ export function saveLead(lead: LeadEntry): void {
   }
 }
 
+export interface DraftExamSetMeta {
+  id: string;
+  name: string;
+  certificationId: string;
+  certification: string;
+  gradeFrom: number;
+  gradeTo: number;
+  accessTier: 'free' | 'paid';
+  durationMinutes: number | null;
+  questionCount: number;
+  unlocked: boolean;
+}
+
 export interface ExamDraft {
   examMode: ExamMode;
   scoringMode: ScoringMode;
@@ -195,6 +246,29 @@ export interface ExamDraft {
   flagged: Record<string, boolean>;
   timeLeft: number;
   updatedAt: number;
+  examSetMeta?: DraftExamSetMeta;
+  examSetQuestions?: Question[];
+}
+
+export function getExamSetReviewCache(): Question[] {
+  return readJson<Question[]>(KEYS.examSetReviewCache, []);
+}
+
+export function saveExamSetReviewCache(questions: Question[]): void {
+  if (questions.length === 0) return;
+  const existing = getExamSetReviewCache();
+  const merged = new Map<string, Question>();
+  for (const q of existing) merged.set(q.id, q);
+  for (const q of questions) merged.set(q.id, q);
+  writeJson(KEYS.examSetReviewCache, Array.from(merged.values()).slice(-120));
+}
+
+export function clearExamSetReviewCache(): void {
+  try {
+    localStorage.removeItem(KEYS.examSetReviewCache);
+  } catch {
+    // ignore storage errors
+  }
 }
 
 export function getExamDraft(): ExamDraft | null {

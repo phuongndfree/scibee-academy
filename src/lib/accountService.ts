@@ -1,6 +1,6 @@
 import { PRIVACY_VERSION } from '../config/privacy';
 import { errorText, normalizePhone, type SignupForm } from '../domain/household';
-import { getActiveStudent, setActiveStudent } from './storage';
+import { clearExamSetReviewCache, getActiveStudent, setActiveStudent } from './storage';
 import { supabase } from './supabase';
 
 export interface Student {
@@ -86,6 +86,7 @@ export async function changePassword(password: string): Promise<Result> {
 
 export async function signOutFamily(): Promise<void> {
   setActiveStudent(null);
+  clearExamSetReviewCache();
   await supabase?.auth.signOut({ scope: 'local' });
 }
 

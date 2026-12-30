@@ -59,6 +59,66 @@ function parseDistractors(raw: unknown): Record<'A' | 'B' | 'C' | 'D', string> {
 }
 
 /**
+ * Defensively maps a single raw Supabase question row into a student `Question`,
+ * without filtering on `access_tier` (reused by `get_exam_set` for unlocked paid sets).
+ * Returns `null` for malformed rows instead of crashing the UI.
+ */
+export function mapSingleQuestionRow(
+  row: RawQuestionRow,
+  strandLabels: Record<StrandKey, string>,
+  labBtnLabels: Partial<Record<LabId, string>>
+): Question | null {
+  if (!row.id?.trim() || !row.stem_en?.trim()) return null;
+  if (!VALID_STRANDS.has(row.strand as StrandKey)) return null;
+
+  const correctKey = (row.correct_key || '').trim().toUpperCase();
+  if (!VALID_ANSWER_KEYS.has(correctKey as 'A' | 'B' | 'C' | 'D')) return null;
+
+  const options = parseValidOptions(row.options_json);
+  if (!options) return null;
+
+  const strandKey = row.strand as StrandKey;
+  const rawLab = row.lab_id as LabId | null;
+  const labTarget = rawLab && labBtnLabels[rawLab] ? rawLab : undefined;
+  const level: 'L1' | 'L2' | 'L3' =
+    row.level === 'L1' || row.level === 'L2' || row.level === 'L3' ? row.level : 'L1';
+
+  return {
+    id: row.id,
+    skillNode: row.skill_node_id,
+    grade: Number.isFinite(row.grade) ? row.grade : 4,
+    strandKey,
+    strandLabel: strandLabels[strandKey] ?? row.strand,
+    level,
+    tags: Array.isArray(row.curriculum_tags) ? row.curriculum_tags : [],
+    labTarget,
+    labBtnLabel: labTarget ? labBtnLabels[labTarget] : undefined,
+    enHtml: row.stem_en,
+    viText: row.stem_vi || '',
+    options,
+    correct: correctKey as 'A' | 'B' | 'C' | 'D',
+    distractors: parseDistractors(row.distractors_json),
+    vocabKeys: Array.isArray(row.vocab_keys) ? row.vocab_keys : [],
+    socratic: Array.isArray(row.socratic_json)
+      ? row.socratic_json.filter((s): s is string => typeof s === 'string' && s.trim().length > 0)
+      : [],
+    audit: row.audit_source || '',
+    svg: row.svg_markup || '',
+    questionOrigin:
+      row.question_origin === 'past_paper' ||
+      row.question_origin === 'practice_variant' ||
+      row.question_origin === 'original'
+        ? row.question_origin
+        : undefined,
+    usageType:
+      row.usage_type === 'exam' || row.usage_type === 'practice' || row.usage_type === 'both'
+        ? row.usage_type
+        : undefined,
+    sourceFile: row.source_file || undefined,
+  };
+}
+
+/**
  * Defensively maps raw Supabase question rows into public free-tier student questions.
  * - Strictly allows ONLY `qa_status === 'approved'` AND `(access_tier ?? 'free') === 'free'`.
  * - Drops malformed rows instead of crashing the exam screen.
@@ -69,59 +129,11 @@ export function mapApprovedFreeQuestions(
   labBtnLabels: Partial<Record<LabId, string>>
 ): Question[] {
   const result: Question[] = [];
-
   for (const row of rows) {
     if (row.qa_status !== 'approved') continue;
     if ((row.access_tier ?? 'free') !== 'free') continue;
-    if (!row.id?.trim() || !row.stem_en?.trim()) continue;
-    if (!VALID_STRANDS.has(row.strand as StrandKey)) continue;
-
-    const correctKey = (row.correct_key || '').trim().toUpperCase();
-    if (!VALID_ANSWER_KEYS.has(correctKey as 'A' | 'B' | 'C' | 'D')) continue;
-
-    const options = parseValidOptions(row.options_json);
-    if (!options) continue;
-
-    const strandKey = row.strand as StrandKey;
-    const rawLab = row.lab_id as LabId | null;
-    const labTarget = rawLab && labBtnLabels[rawLab] ? rawLab : undefined;
-    const level: 'L1' | 'L2' | 'L3' =
-      row.level === 'L1' || row.level === 'L2' || row.level === 'L3' ? row.level : 'L1';
-
-    result.push({
-      id: row.id,
-      skillNode: row.skill_node_id,
-      grade: Number.isFinite(row.grade) ? row.grade : 4,
-      strandKey,
-      strandLabel: strandLabels[strandKey] ?? row.strand,
-      level,
-      tags: Array.isArray(row.curriculum_tags) ? row.curriculum_tags : [],
-      labTarget,
-      labBtnLabel: labTarget ? labBtnLabels[labTarget] : undefined,
-      enHtml: row.stem_en,
-      viText: row.stem_vi || '',
-      options,
-      correct: correctKey as 'A' | 'B' | 'C' | 'D',
-      distractors: parseDistractors(row.distractors_json),
-      vocabKeys: Array.isArray(row.vocab_keys) ? row.vocab_keys : [],
-      socratic: Array.isArray(row.socratic_json)
-        ? row.socratic_json.filter((s): s is string => typeof s === 'string' && s.trim().length > 0)
-        : [],
-      audit: row.audit_source || '',
-      svg: row.svg_markup || '',
-      questionOrigin:
-        row.question_origin === 'past_paper' ||
-        row.question_origin === 'practice_variant' ||
-        row.question_origin === 'original'
-          ? row.question_origin
-          : undefined,
-      usageType:
-        row.usage_type === 'exam' || row.usage_type === 'practice' || row.usage_type === 'both'
-          ? row.usage_type
-          : undefined,
-      sourceFile: row.source_file || undefined,
-    });
+    const mapped = mapSingleQuestionRow(row, strandLabels, labBtnLabels);
+    if (mapped) result.push(mapped);
   }
-
   return result;
 }
