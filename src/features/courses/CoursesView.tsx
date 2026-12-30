@@ -3,6 +3,7 @@ import { BookOpen, Lock, PlayCircle } from 'lucide-react';
 import type { Course, CourseContent } from '../../domain/courses/types';
 import sampleCircuitRaw from '../../data/course_circuit_sample.json';
 import bioPhotosynthesisRaw from '../../data/courses/bio_photosynthesis_g45.json';
+import phyLeverRaw from '../../data/courses/phy_lever_g45.json';
 import { CoursePlayer } from './CoursePlayer';
 
 const AVAILABLE_COURSES: Course[] = [
@@ -14,10 +15,13 @@ const AVAILABLE_COURSES: Course[] = [
     id: 'quang-hop-thoat-hoi-nuoc',
     ...(bioPhotosynthesisRaw as unknown as CourseContent),
   },
+  {
+    id: 'luc-don-bay-archimedes',
+    ...(phyLeverRaw as unknown as CourseContent),
+  },
 ].sort((a, b) => a.position - b.position);
 
 const UPCOMING_COURSES = [
-  { title: 'Lực & Đòn bẩy Archimedes', strand: 'Vật lý', grades: 'Lớp 4–6', wave: 'Đợt 2 · 01/03/2027' },
   { title: 'Hệ Mặt Trời, Nhật thực & Pha Trăng', strand: 'Thiên văn', grades: 'Lớp 4–6', wave: 'Đợt 2 · 01/03/2027' },
 ];
 

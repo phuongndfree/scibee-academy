@@ -1,0 +1,276 @@
+{
+  "title_vi": "Lực & Đòn bẩy Archimedes",
+  "title_en": "Forces & Archimedes' Lever",
+  "strand": "Vật lý",
+  "grades": "Lớp 4–5",
+  "summary": "Hiểu sâu nguyên lý cân bằng mô-men lực (Lực × Cánh tay đòn) của Archimedes. Có Lab mô phỏng trực tiếp kéo thanh trượt khối lượng và khoảng cách để thấy đòn bẩy nghiêng ngay lập tức.",
+  "access": "free",
+  "lab": "lever",
+  "position": 3,
+  "terms": [
+    {
+      "term_id": "t_lever",
+      "term_en": "lever",
+      "ipa": "/ˈliːvər/",
+      "term_vi": "đòn bẩy",
+      "def_vi_simple": "Một thanh cứng có thể quay quanh một điểm tựa cố định để khuếch đại lực hoặc đổi hướng lực.",
+      "example_en": "A seesaw works as a simple lever."
+    },
+    {
+      "term_id": "t_fulcrum",
+      "term_en": "fulcrum",
+      "ipa": "/ˈfʊlkrəm/",
+      "term_vi": "điểm tựa",
+      "def_vi_simple": "Điểm cố định mà thanh đòn bẩy quay quanh.",
+      "example_en": "The triangle in the middle is the fulcrum."
+    },
+    {
+      "term_id": "t_effort",
+      "term_en": "effort",
+      "ipa": "/ˈefərt/",
+      "term_vi": "lực tác dụng",
+      "def_vi_simple": "Lực mà người hoặc vật dùng để đẩy hoặc kéo đòn bẩy.",
+      "example_en": "A smaller effort lifts the rock when placed farther from the fulcrum."
+    },
+    {
+      "term_id": "t_load",
+      "term_en": "load",
+      "ipa": "/loʊd/",
+      "term_vi": "vật nặng (tải trọng)",
+      "def_vi_simple": "Vật mà ta muốn nâng lên hoặc cân bằng trên đòn bẩy.",
+      "example_en": "The heavy box is the load on the right side."
+    },
+    {
+      "term_id": "t_torque",
+      "term_en": "turning effect",
+      "ipa": "/ˈtɜːrnɪŋ ɪˈfekt/",
+      "term_vi": "mô-men lực (tác dụng làm quay)",
+      "def_vi_simple": "Độ mạnh làm thanh đòn bẩy quay, tính bằng Lực × Khoảng cách tới điểm tựa (đơn vị N·m).",
+      "example_en": "A greater distance produces a larger turning effect."
+    },
+    {
+      "term_id": "t_balance",
+      "term_en": "balanced",
+      "ipa": "/ˈbælənst/",
+      "term_vi": "cân bằng",
+      "def_vi_simple": "Trạng thái đòn bẩy đứng yên nằm ngang khi mô-men lực bên trái bằng bên phải.",
+      "example_en": "The lever is balanced when both sides have equal turning effect."
+    },
+    {
+      "term_id": "t_force",
+      "term_en": "force",
+      "ipa": "/fɔːrs/",
+      "term_vi": "lực",
+      "def_vi_simple": "Tác dụng đẩy hoặc kéo làm vật thay đổi chuyển động hoặc hình dạng.",
+      "example_en": "Gravity pulls the load down with a downward force."
+    },
+    {
+      "term_id": "t_distance",
+      "term_en": "distance",
+      "ipa": "/ˈdɪstəns/",
+      "term_vi": "khoảng cách (cánh tay đòn)",
+      "def_vi_simple": "Đoạn thẳng từ vị trí đặt lực đến điểm tựa.",
+      "example_en": "Doubling the distance doubles the turning effect."
+    },
+    {
+      "term_id": "t_mass",
+      "term_en": "mass",
+      "ipa": "/mæs/",
+      "term_vi": "khối lượng",
+      "def_vi_simple": "Lượng vật chất của một vật, thường đo bằng kilôgam (kg).",
+      "example_en": "The left block has a mass of 20 kg."
+    },
+    {
+      "term_id": "t_newton",
+      "term_en": "newton",
+      "ipa": "/ˈnjuːtən/",
+      "term_vi": "niutơn (N)",
+      "def_vi_simple": "Đơn vị đo lực; trên Trái Đất, vật 1 kg chịu trọng lực xấp xỉ 10 N.",
+      "example_en": "A 20 kg mass exerts a downward force of about 200 newtons."
+    }
+  ],
+  "concepts": [
+    { "concept_id": "c_parts", "topic": "Parts of a Lever", "topic_vi": "Cấu tạo của đòn bẩy" },
+    { "concept_id": "c_torque", "topic": "Turning Effect (Force × Distance)", "topic_vi": "Mô-men lực (Lực × Cánh tay đòn)" },
+    { "concept_id": "c_balance", "topic": "Rule of Balance", "topic_vi": "Quy tắc cân bằng Archimedes" },
+    { "concept_id": "c_everyday", "topic": "Everyday Levers", "topic_vi": "Ứng dụng đòn bẩy trong đời sống" }
+  ],
+  "misconceptions": [
+    {
+      "misconception_id": "m_heavier_always",
+      "concept_id": "c_balance",
+      "label_vi": "Tưởng vật nặng hơn luôn làm đòn bẩy nghiêng xuống bất kể vị trí",
+      "fix_vi": "Vật nhẹ vẫn cân bằng hoặc nâng được vật nặng nếu nó đặt xa điểm tựa hơn sao cho Lực × Khoảng cách bằng nhau."
+    },
+    {
+      "misconception_id": "m_ignore_distance",
+      "concept_id": "c_torque",
+      "label_vi": "Quên nhân với khoảng cách tới điểm tựa khi so sánh hai bên",
+      "fix_vi": "Tác dụng làm quay không chỉ phụ thuộc lực (N) mà còn phụ thuộc cánh tay đòn (m). Công thức đúng là M = F × d."
+    },
+    {
+      "misconception_id": "m_fulcrum_middle",
+      "concept_id": "c_parts",
+      "label_vi": "Nhầm điểm tựa lúc nào cũng phải nằm chính giữa thanh",
+      "fix_vi": "Điểm tựa có thể đặt lệch về một phía (như xà beng, kìm) để tạo lợi về lực khi nâng vật nặng."
+    },
+    {
+      "misconception_id": "m_mass_vs_force",
+      "concept_id": "c_parts",
+      "label_vi": "Nhầm đơn vị khối lượng (kg) với đơn vị lực (N)",
+      "fix_vi": "Khối lượng đo bằng kg, còn trọng lực kéo xuống đo bằng N (gần đúng F = 10 × m trên Trái Đất)."
+    }
+  ],
+  "questions": [
+    {
+      "question_id": "lq_d1",
+      "stage": "diagnostic",
+      "concept_id": "c_parts",
+      "term_ids": ["t_lever", "t_fulcrum"],
+      "stem_en": "What is the fixed point that a lever turns around called?",
+      "stem_vi_hint": "Điểm cố định mà thanh đòn bẩy quay quanh gọi là gì?",
+      "options": [
+        { "id": "a", "text_en": "Fulcrum", "is_correct": true },
+        { "id": "b", "text_en": "Load", "is_correct": false, "misconception_id": "m_fulcrum_middle" },
+        { "id": "c", "text_en": "Effort", "is_correct": false, "misconception_id": "m_fulcrum_middle" },
+        { "id": "d", "text_en": "Newton", "is_correct": false, "misconception_id": "m_mass_vs_force" }
+      ],
+      "explanation_vi": "Điểm cố định để thanh đòn bẩy tựa vào và quay quanh được gọi là điểm tựa (fulcrum)."
+    },
+    {
+      "question_id": "lq_d2",
+      "stage": "diagnostic",
+      "concept_id": "c_balance",
+      "term_ids": ["t_lever", "t_mass", "t_distance", "t_balance"],
+      "stem_en": "A 20 kg box sits 2 m left of the fulcrum. Where should a 40 kg box sit on the right to make the lever balanced?",
+      "stem_vi_hint": "Vật 20 kg đặt cách điểm tựa 2 m bên trái. Vật 40 kg phải đặt cách điểm tựa bao xa bên phải để cân bằng?",
+      "options": [
+        { "id": "a", "text_en": "1 m from the fulcrum", "is_correct": true },
+        { "id": "b", "text_en": "2 m from the fulcrum", "is_correct": false, "misconception_id": "m_ignore_distance" },
+        { "id": "c", "text_en": "4 m from the fulcrum", "is_correct": false, "misconception_id": "m_heavier_always" },
+        { "id": "d", "text_en": "It can never be balanced because 40 kg is heavier", "is_correct": false, "misconception_id": "m_heavier_always" }
+      ],
+      "explanation_vi": "Áp dụng cân bằng mô-men: 20 × 10 × 2 = 400 N·m. Bên phải cần 40 × 10 × d = 400 N·m → d = 1 m."
+    },
+    {
+      "question_id": "lq_d3",
+      "stage": "diagnostic",
+      "concept_id": "c_torque",
+      "term_ids": ["t_force", "t_distance", "t_torque"],
+      "stem_en": "Which change increases the turning effect of a force on a lever?",
+      "stem_vi_hint": "Thay đổi nào giúp tăng tác dụng làm quay (mô-men lực) trên đòn bẩy?",
+      "options": [
+        { "id": "a", "text_en": "Moving the force farther from the fulcrum", "is_correct": true },
+        { "id": "b", "text_en": "Moving the force closer to the fulcrum", "is_correct": false, "misconception_id": "m_ignore_distance" },
+        { "id": "c", "text_en": "Reducing the mass to zero", "is_correct": false, "misconception_id": "m_mass_vs_force" },
+        { "id": "d", "text_en": "Keeping both force and distance smaller", "is_correct": false, "misconception_id": "m_ignore_distance" }
+      ],
+      "explanation_vi": "Mô-men lực M = F × d. Khi tăng khoảng cách d từ điểm đặt lực tới điểm tựa, tác dụng làm quay tăng lên tỉ lệ thuận."
+    },
+    {
+      "question_id": "lq_d4",
+      "stage": "diagnostic",
+      "concept_id": "c_parts",
+      "term_ids": ["t_mass", "t_force", "t_newton"],
+      "stem_en": "On Earth, approximately how much downward force does a 20 kg object exert?",
+      "stem_vi_hint": "Trên Trái Đất, vật có khối lượng 20 kg chịu trọng lực hướng xuống xấp xỉ bao nhiêu?",
+      "options": [
+        { "id": "a", "text_en": "200 newtons", "is_correct": true },
+        { "id": "b", "text_en": "20 newtons", "is_correct": false, "misconception_id": "m_mass_vs_force" },
+        { "id": "c", "text_en": "2 newtons", "is_correct": false, "misconception_id": "m_mass_vs_force" },
+        { "id": "d", "text_en": "2000 newtons", "is_correct": false, "misconception_id": "m_ignore_distance" }
+      ],
+      "explanation_vi": "Trên Trái Đất, g ≈ 10 N/kg nên trọng lực F = m × 10 = 20 × 10 = 200 N."
+    },
+    {
+      "question_id": "lq_p1",
+      "stage": "practice",
+      "concept_id": "c_balance",
+      "term_ids": ["t_torque", "t_balance"],
+      "stem_en": "Left side has 30 kg at 2 m. Right side has 20 kg at 3 m. What happens to the lever?",
+      "stem_vi_hint": "Bên trái 30 kg ở 2 m, bên phải 20 kg ở 3 m. Đòn bẩy sẽ thế nào?",
+      "options": [
+        { "id": "a", "text_en": "It stays balanced", "is_correct": true },
+        { "id": "b", "text_en": "It tilts down on the left", "is_correct": false, "misconception_id": "m_heavier_always" },
+        { "id": "c", "text_en": "It tilts down on the right", "is_correct": false, "misconception_id": "m_ignore_distance" },
+        { "id": "d", "text_en": "The fulcrum breaks immediately", "is_correct": false, "misconception_id": "m_fulcrum_middle" }
+      ],
+      "explanation_vi": "Mô-men trái = 300 × 2 = 600 N·m; mô-men phải = 200 × 3 = 600 N·m. Hai bên bằng nhau nên đòn bẩy cân bằng."
+    },
+    {
+      "question_id": "lq_p2",
+      "stage": "practice",
+      "concept_id": "c_torque",
+      "term_ids": ["t_effort", "t_distance", "t_load"],
+      "stem_en": "If the left side is 15 kg at 2 m and the right side is 15 kg at 3 m, which way does the lever tilt?",
+      "stem_vi_hint": "Hai bên đều là 15 kg nhưng bên trái cách 2 m, bên phải cách 3 m. Đòn bẩy nghiêng về bên nào?",
+      "options": [
+        { "id": "a", "text_en": "Down on the right side", "is_correct": true },
+        { "id": "b", "text_en": "It stays perfectly flat", "is_correct": false, "misconception_id": "m_ignore_distance" },
+        { "id": "c", "text_en": "Down on the left side", "is_correct": false, "misconception_id": "m_heavier_always" },
+        { "id": "d", "text_en": "Neither side moves", "is_correct": false, "misconception_id": "m_ignore_distance" }
+      ],
+      "explanation_vi": "Cùng khối lượng 15 kg nhưng bên phải xa điểm tựa hơn (3 m > 2 m) nên mô-men bên phải lớn hơn (450 > 300 N·m) → nghiêng phải."
+    },
+    {
+      "question_id": "lq_p3",
+      "stage": "practice",
+      "concept_id": "c_everyday",
+      "term_ids": ["t_lever", "t_fulcrum", "t_effort"],
+      "stem_en": "Why does a long crowbar make it easier to lift a heavy rock?",
+      "stem_vi_hint": "Vì sao dùng xà beng dài giúp bẩy hòn đá nặng dễ dàng hơn?",
+      "options": [
+        { "id": "a", "text_en": "Your hands apply effort farther from the fulcrum", "is_correct": true },
+        { "id": "b", "text_en": "It reduces the rock's mass to zero", "is_correct": false, "misconception_id": "m_mass_vs_force" },
+        { "id": "c", "text_en": "The fulcrum must always sit at the exact center", "is_correct": false, "misconception_id": "m_fulcrum_middle" },
+        { "id": "d", "text_en": "Heavier tools never obey balance rules", "is_correct": false, "misconception_id": "m_heavier_always" }
+      ],
+      "explanation_vi": "Đặt điểm tựa gần hòn đá và tay cầm xa điểm tựa giúp tăng cánh tay đòn d của lực tay, từ đó cần lực nhỏ hơn để nâng đá."
+    },
+    {
+      "question_id": "lq_p4",
+      "stage": "practice",
+      "concept_id": "c_balance",
+      "term_ids": ["t_load", "t_distance", "t_balance"],
+      "stem_en": "A 10 kg child sits 3 m from the fulcrum. What mass placed 1.5 m on the other side balances the seesaw?",
+      "stem_vi_hint": "Em bé 10 kg ngồi cách điểm tựa 3 m. Cần đặt vật mấy kg ở cách điểm tựa 1,5 m bên kia để cân bằng?",
+      "options": [
+        { "id": "a", "text_en": "20 kg", "is_correct": true },
+        { "id": "b", "text_en": "10 kg", "is_correct": false, "misconception_id": "m_ignore_distance" },
+        { "id": "c", "text_en": "5 kg", "is_correct": false, "misconception_id": "m_heavier_always" },
+        { "id": "d", "text_en": "30 kg", "is_correct": false, "misconception_id": "m_mass_vs_force" }
+      ],
+      "explanation_vi": "Ta có m1 × d1 = m2 × d2 → 10 × 3 = m2 × 1,5 → m2 = 30 / 1,5 = 20 kg."
+    },
+    {
+      "question_id": "lq_p5",
+      "stage": "practice",
+      "concept_id": "c_everyday",
+      "term_ids": ["t_fulcrum", "t_lever"],
+      "stem_en": "Which statement about the fulcrum of a lever is true?",
+      "stem_vi_hint": "Phát biểu nào sau đây đúng về điểm tựa của đòn bẩy?",
+      "options": [
+        { "id": "a", "text_en": "It can be placed closer to the load to reduce needed effort", "is_correct": true },
+        { "id": "b", "text_en": "It must always be placed at the exact middle of the bar", "is_correct": false, "misconception_id": "m_fulcrum_middle" },
+        { "id": "c", "text_en": "It only exists on seesaws, not on tools", "is_correct": false, "misconception_id": "m_fulcrum_middle" },
+        { "id": "d", "text_en": "It changes kilograms directly into meters", "is_correct": false, "misconception_id": "m_mass_vs_force" }
+      ],
+      "explanation_vi": "Điểm tựa có thể đặt linh hoạt dọc theo thanh; đặt gần vật nặng giúp tiết kiệm lực khi nâng."
+    },
+    {
+      "question_id": "lq_p6",
+      "stage": "practice",
+      "concept_id": "c_torque",
+      "term_ids": ["t_torque", "t_newton", "t_distance"],
+      "stem_en": "What is the turning effect of a 50 kg load placed 2 m from the fulcrum (using g = 10 N/kg)?",
+      "stem_vi_hint": "Tính mô-men lực của vật nặng 50 kg đặt cách điểm tựa 2 m (lấy g = 10 N/kg).",
+      "options": [
+        { "id": "a", "text_en": "1000 N·m", "is_correct": true },
+        { "id": "b", "text_en": "100 N·m", "is_correct": false, "misconception_id": "m_mass_vs_force" },
+        { "id": "c", "text_en": "500 N·m", "is_correct": false, "misconception_id": "m_ignore_distance" },
+        { "id": "d", "text_en": "52 N·m", "is_correct": false, "misconception_id": "m_ignore_distance" }
+      ],
+      "explanation_vi": "Trọng lực F = 50 × 10 = 500 N. Mô-men lực M = F × d = 500 × 2 = 1000 N·m."
+    }
+  ]
+}

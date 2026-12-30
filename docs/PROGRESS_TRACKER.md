@@ -2,7 +2,7 @@
 
 > **Rule (Mandatory):** Every time a task is completed, update its checkbox `[x]`, record the exact **Verification Proof** (test suite / SQL count / HTTP status / screenshot), and link the commit or PR. Never mark a task `[x]` without running `npm run verify` (or the relevant cloud check).
 
-**Last Updated:** 2026-12-29 · **Live URL:** https://phuongndfree.github.io/scibee-academy/
+**Last Updated:** 2026-12-30 · **Live URL:** https://phuongndfree.github.io/scibee-academy/
 
 ---
 
@@ -60,8 +60,10 @@
 | [x] | `F-10` | Live SePay VietQR Webhook deployed on Supabase Edge Functions (`vietqr-webhook`, `ACTIVE`, `ap-southeast-1`) + incoming/account `906288528`/idempotency guards + `vercel.json` + `SUPABASE_URL` on Vercel | `GET` health `200`, `POST` unauth `503` (pending founder `VIETQR_WEBHOOK_SECRET` in Dashboard), `webhook.test.ts` `7/7` |
 | [x] | `F-14` | Exam Hubs framework matching `Trang tính2` (8 hubs × 5 blocks: Overview, Schedule, Free Mock, Packages, APP ANBEE Books/Apps) + lazy `ExamHubsView` + `#exams/<slug>` routing + `.agents/skills/exam-hub-cleanroom/SKILL.md` | `eslint` `0`, `tsc` `0`, Vitest `8/8` (`53/53`), `0` PDFs in `src/`, Playwright E2E Test 8 verified |
 | [x] | `F-11-Pilot` | Grade 4–5 Clean-room Pilot (`20` Qs × 5 strands + `32` glossary terms CSV in `content-staging/`), Photosynthesis 4-step course + interactive lab, automated CI validator `content-staging.test.ts` | `eslint` `0`, `tsc` `0`, Vitest `9/9` (`62/62`), Playwright E2E `9/9` (`18.7s`), main chunk `408.45 kB` |
-| [ ] | `INT-1` / `F-08` | Migration cầu nối `003` (khóa học, bộ đề, gói học, quyền học, nhật ký duyệt, `prerequisite_ids`, cột FSRS) + Docker local + test quyền | Local `28/28`; còn chờ chạy lên Cloud + Security Advisor `0` lints |
-| [ ] | `INT-3` / `F-09` | Tài khoản gia đình nhiều con, quản lý gói học/bộ đề trong `#admin`, Docker VPS, migration `004` | Local: Vitest `68/68`, E2E `9/9` + `2/2`, DB `32/32`; còn chờ `003` + `004` lên Cloud |
+| [x] | `INT-1` / `F-08` | Migration cầu nối `003` (khóa học, bộ đề, gói học, quyền học, nhật ký duyệt, `prerequisite_ids`, cột FSRS, sửa `prevent_role_escalation()`) | PR #1 merged; Cloud `003` applied; Security Advisor `0` SQL/RLS lints |
+| [x] | `INT-3` / `F-09` | Tài khoản gia đình nhiều con, quản lý gói học/bộ đề trong `#admin`, Docker VPS, migration `004` | PR #2 merged; Cloud `004` applied; Security Advisor `0` SQL/RLS lints |
+| [x] | `F-11-G23-G67` | Châu PR #3: Clean-room Khối 2–3 & Khối 6–7 (`40` Qs + `73` terms) + test chống trùng toàn `content-staging/` | Integrated on `main`; seeded Cloud `draft`; `content-staging-g23-g67.test.ts` `5/5` |
+| [x] | `F-11-B1` | Phương: Lô Vật lý & Hóa học Khối 4–5 Đợt 1 (`40` Qs + `30` terms) + Khóa #3 Đòn bẩy Archimedes (`CourseLeverLab`) | Cloud `29 approved`, `101 draft`, `170` terms, `129` skill nodes; Vitest `11/11` (`75/75`) |
 
 ---
 

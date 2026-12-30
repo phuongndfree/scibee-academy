@@ -172,4 +172,28 @@ test.describe('SciBee Academy — E2E Smoke Suite', () => {
     expect(overflow).toBeLessThanOrEqual(2);
     expect(errors).toEqual([]);
   });
+
+  test('10. Lever 4-step course (F-11-B1): balanced preset, slider tilt change & mobile layout', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+
+    await page.goto('/');
+    await page.getByRole('tab', { name: /Khóa học/i }).click();
+    await page.locator('[data-course-id="luc-don-bay-archimedes"]').getByRole('button', { name: /Vào học miễn phí/i }).click();
+    await expect(page.getByRole('heading', { name: /Lực & Đòn bẩy Archimedes/i })).toBeVisible();
+
+    await page.getByRole('button', { name: /2\. Lab/i }).click();
+    await expect(page.getByText('CÂN BẰNG', { exact: true })).toBeVisible();
+
+    await page.getByLabel(/Khối lượng m1/i).fill('40');
+    await page.getByLabel(/Khối lượng m1/i).dispatchEvent('input');
+    await expect(page.getByText('NGHIÊNG TRÁI')).toBeVisible();
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth
+    );
+    expect(overflow).toBeLessThanOrEqual(2);
+    expect(errors).toEqual([]);
+  });
 });

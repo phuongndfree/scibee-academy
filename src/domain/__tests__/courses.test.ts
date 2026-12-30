@@ -1,12 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { simulate } from '../courses/circuit';
 import { simulatePhotosynthesis } from '../courses/photosynthesis';
+import { solveLever } from '../physics';
 import { buildReport, shuffle } from '../courses/report';
 import { splitByTerms } from '../courses/terms';
 import { findCleanroomViolations } from '../exams/catalog';
 import type { CourseContent } from '../courses/types';
 import sampleCourse from '../../data/course_circuit_sample.json';
 import bioPhotosynthesisCourse from '../../data/courses/bio_photosynthesis_g45.json';
+import phyLeverCourse from '../../data/courses/phy_lever_g45.json';
 
 describe('Course circuit physics simulator', () => {
   it('simulates simple circuit (6V / 10Ω = 0.6A, 3.6W)', () => {
@@ -128,5 +130,26 @@ describe('Photosynthesis course & limiting-factor lab simulator', () => {
       expect(q.options.filter((o) => o.is_correct).length, `Question ${q.question_id}`).toBe(1);
     }
     expect(findCleanroomViolations(bioCourse)).toEqual([]);
+  });
+});
+
+describe('Lever course & torque balance integrity (F-11-B1)', () => {
+  const leverCourse = phyLeverCourse as unknown as CourseContent;
+
+  it('computes balanced torque for 20kg x 2m vs 40kg x 1m', () => {
+    const r = solveLever({ m1: 20, d1: 2, m2: 40, d2: 1 });
+    expect(r.balanced).toBe(true);
+    expect(r.torqueLeft).toBe(400);
+    expect(r.torqueRight).toBe(400);
+  });
+
+  it('validates phy_lever_g45.json integrity & clean-room guard', () => {
+    expect(leverCourse.lab).toBe('lever');
+    expect(leverCourse.questions.some((q) => q.stage === 'diagnostic')).toBe(true);
+    expect(leverCourse.questions.some((q) => q.stage === 'practice')).toBe(true);
+    for (const q of leverCourse.questions) {
+      expect(q.options.filter((o) => o.is_correct).length, `Question ${q.question_id}`).toBe(1);
+    }
+    expect(findCleanroomViolations(leverCourse)).toEqual([]);
   });
 });
