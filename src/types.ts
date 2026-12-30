@@ -93,6 +93,8 @@ export interface ExamAttempt {
   score: number;
   maxScore: number;
   durationSec: number;
+  /** Hồ sơ con đang học lúc làm bài; trống khi chưa đăng nhập. */
+  studentId?: string;
 }
 
 export interface BugReport {

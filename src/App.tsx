@@ -149,6 +149,9 @@ export function App() {
             refreshTick={refreshTick}
             onConfigChange={setConfig}
             onOpenGlossary={setGlossaryKey}
+            onOpenPrivacy={() => setPrivacyOpen(true)}
+            onOpenQr={() => setQrOpen(true)}
+            onStudentChange={() => setRefreshTick((n) => n + 1)}
           />
         )}
       </main>

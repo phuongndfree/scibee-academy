@@ -7,6 +7,7 @@ import { getAttempts, getBugReports, getLeads, getOrders } from '../../lib/stora
 import { WrongAnswerSheet } from './WrongAnswerSheet';
 import { ParentHistoryTab } from './ParentHistoryTab';
 import { ParentSettingsTab } from './ParentSettingsTab';
+import { FamilyPanel } from '../auth/FamilyPanel';
 
 interface ParentCornerViewProps {
   config: SiteConfig;
@@ -15,6 +16,9 @@ interface ParentCornerViewProps {
   refreshTick: number;
   onConfigChange: (cfg: SiteConfig) => void;
   onOpenGlossary: (term: string) => void;
+  onOpenPrivacy: () => void;
+  onOpenQr: () => void;
+  onStudentChange: () => void;
 }
 
 export function ParentCornerView({
@@ -24,11 +28,14 @@ export function ParentCornerView({
   refreshTick,
   onConfigChange,
   onOpenGlossary,
+  onOpenPrivacy,
+  onOpenQr,
+  onStudentChange,
 }: ParentCornerViewProps) {
   const [unlocked, setUnlocked] = useState(false);
   const [pinInput, setPinInput] = useState('');
   const [pinError, setPinError] = useState('');
-  const [subTab, setSubTab] = useState<'print' | 'history' | 'settings'>('print');
+  const [subTab, setSubTab] = useState<'print' | 'history' | 'family' | 'settings'>('print');
   const [sampleMode, setSampleMode] = useState(false);
   const [draft, setDraft] = useState<SiteConfig>(config);
   const [savedNotice, setSavedNotice] = useState('');
@@ -103,6 +110,7 @@ export function ParentCornerView({
           {([
             ['print', `▤ Phiếu câu sai A4 (${wrongItems.length})`],
             ['history', `📊 Lịch sử & Báo lỗi (${attempts.length})`],
+            ['family', '👨‍👩‍👧 Tài khoản & Con'],
             ['settings', '⚙ Cấu hình & Quản trị'],
           ] as const).map(([id, lbl]) => (
             <button key={id} type="button" onClick={() => setSubTab(id)} className={`rounded-lg px-3.5 py-2 text-xs font-bold cursor-pointer ${subTab === id ? 'bg-[var(--primary)] text-white' : 'border border-[var(--border)] bg-[var(--bg)] text-[var(--ink-soft)]'}`}>
@@ -117,6 +125,7 @@ export function ParentCornerView({
         <WrongAnswerSheet config={config} latest={latest} wrongItems={wrongItems} glossary={glossaryCatalog} sampleMode={sampleMode} onEnableSample={() => setSampleMode(true)} onOpenGlossary={onOpenGlossary} />
       )}
       {subTab === 'history' && <ParentHistoryTab attempts={attempts} bugs={bugs} />}
+      {subTab === 'family' && <FamilyPanel onOpenPrivacy={onOpenPrivacy} onOpenQr={onOpenQr} onStudentChange={onStudentChange} />}
       {subTab === 'settings' && (
         <ParentSettingsTab draft={draft} orders={orders} leads={leads} savedNotice={savedNotice} onDraftChange={setDraft} onSave={handleSaveConfig} onReset={handleResetConfig} />
       )}

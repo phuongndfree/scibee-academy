@@ -11,6 +11,7 @@ const KEYS = {
   orders: 'scibee_presale_orders_v1',
   leads: 'scibee_leads_v1',
   activeDraft: 'scibee_exam_draft_v1',
+  activeStudent: 'scibee_active_student_v1',
 };
 
 function readJson<T>(key: string, fallback: T): T {
@@ -30,29 +31,51 @@ function writeJson<T>(key: string, value: T): void {
   }
 }
 
+/** Con đang học trên máy này. Chỉ có khi phụ huynh đã đăng nhập. */
+export interface ActiveStudent {
+  id: string;
+  householdId: string;
+  name: string;
+}
+
+export function getActiveStudent(): ActiveStudent | null {
+  return readJson<ActiveStudent | null>(KEYS.activeStudent, null);
+}
+
+export function setActiveStudent(student: ActiveStudent | null): void {
+  if (student) writeJson(KEYS.activeStudent, student);
+  else localStorage.removeItem(KEYS.activeStudent);
+}
+
+/** Bài làm của con đang chọn, cùng những bài làm trên máy này trước khi có hồ sơ con. */
 export function getAttempts(): ExamAttempt[] {
-  return readJson<ExamAttempt[]>(KEYS.attempts, []);
+  const studentId = getActiveStudent()?.id;
+  return readJson<ExamAttempt[]>(KEYS.attempts, []).filter((a) => !a.studentId || a.studentId === studentId);
 }
 
 export function saveAttempt(attempt: ExamAttempt): void {
-  const list = getAttempts();
-  writeJson(KEYS.attempts, [attempt, ...list].slice(0, 30));
+  const student = getActiveStudent();
+  const saved: ExamAttempt = student ? { ...attempt, studentId: student.id } : attempt;
+  writeJson(KEYS.attempts, [saved, ...readJson<ExamAttempt[]>(KEYS.attempts, [])].slice(0, 60));
+  void syncAttempt(saved, student);
+}
 
-  if (supabase) {
-    void supabase
-      .from('exam_attempts')
-      .insert({
-        exam_mode: attempt.examMode,
-        scoring_mode: attempt.scoringMode,
-        answers_json: attempt.answers,
-        score: attempt.score,
-        max_score: attempt.maxScore,
-        duration_sec: attempt.durationSec,
-      })
-      .then(({ error }) => {
-        if (error) console.warn('[SciBee] Supabase exam_attempts sync failed:', error.message);
-      });
-  }
+async function syncAttempt(attempt: ExamAttempt, student: ActiveStudent | null): Promise<void> {
+  if (!supabase) return;
+  const row = {
+    exam_mode: attempt.examMode,
+    scoring_mode: attempt.scoringMode,
+    answers_json: attempt.answers,
+    score: attempt.score,
+    max_score: attempt.maxScore,
+    duration_sec: attempt.durationSec,
+  };
+  let { error } = await supabase
+    .from('exam_attempts')
+    .insert({ ...row, household_id: student?.householdId ?? null, student_id: student?.id ?? null });
+  // Phiên đăng nhập đã hết hoặc hồ sơ con vừa bị xóa ở máy khác: vẫn lưu bài, không gắn với con.
+  if (error && student) ({ error } = await supabase.from('exam_attempts').insert(row));
+  if (error) console.warn('[SciBee] Supabase exam_attempts sync failed:', error.message);
 }
 
 export function getBugReports(): BugReport[] {
@@ -112,22 +135,27 @@ export function saveOrder(order: PreSaleOrder): void {
   const list = getOrders();
   writeJson(KEYS.orders, [order, ...list]);
 
-  if (supabase) {
-    void supabase
-      .from('orders')
-      .insert({
-        order_code: order.orderCode,
-        parent_name: order.parentName,
-        zalo_phone: order.zaloPhone,
-        child_grade: order.childGrade,
-        amount: order.amount,
-        ref_code: order.refCode || null,
-        status: 'pending_transfer',
-      })
-      .then(({ error }) => {
-        if (error) console.warn('[SciBee] Supabase orders sync failed:', error.message);
-      });
-  }
+  void syncOrder(order);
+}
+
+async function syncOrder(order: PreSaleOrder): Promise<void> {
+  if (!supabase) return;
+  const row = {
+    order_code: order.orderCode,
+    parent_name: order.parentName,
+    zalo_phone: order.zaloPhone,
+    child_grade: order.childGrade,
+    amount: order.amount,
+    ref_code: order.refCode || null,
+    status: 'pending_transfer',
+  };
+  // Đang đăng nhập thì gắn đơn vào tài khoản, để gói tự mở khi tiền về.
+  const { data } = await supabase.auth.getSession();
+  const householdId = data.session?.user.id;
+  let { error } = await supabase.from('orders').insert({ ...row, household_id: householdId ?? null });
+  // Chưa có hồ sơ gia đình: vẫn phải giữ được đơn, admin gắn tài khoản sau.
+  if (error && householdId && error.code !== '23505') ({ error } = await supabase.from('orders').insert(row));
+  if (error) console.warn('[SciBee] Supabase orders sync failed:', error.message);
 }
 
 export function updateOrderStatus(orderCode: string, status: PreSaleOrder['status']): void {
