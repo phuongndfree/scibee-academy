@@ -29,6 +29,7 @@ export function Header({
 
   const tabs: { id: AppTab; label: string; badge?: number }[] = [
     { id: 'home', label: 'Trang chủ' },
+    { id: 'exams', label: 'Các Kỳ Thi' },
     { id: 'courses', label: 'Khóa học' },
     { id: 'exam', label: 'Thi thử 30 câu' },
     { id: 'labs', label: '3 Lab tương tác' },

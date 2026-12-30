@@ -12,6 +12,7 @@ import { ExamBugModal } from './ExamBugModal';
 interface ExamViewProps {
   questionsCatalog?: Question[];
   lang: LangMode;
+  initialScoringMode?: ScoringMode;
   onOpenGlossary: (term: string) => void;
   onOpenLab: (lab: LabId) => void;
   onOpenReview: () => void;
@@ -27,6 +28,7 @@ function formatClock(sec: number) {
 export function ExamView({
   questionsCatalog = ALL_QUESTIONS,
   lang,
+  initialScoringMode,
   onOpenGlossary,
   onOpenLab,
   onOpenReview,
@@ -34,7 +36,7 @@ export function ExamView({
 }: ExamViewProps) {
   const [stage, setStage] = useState<'setup' | 'countdown' | 'running' | 'result'>('setup');
   const [examMode, setExamMode] = useState<ExamMode>('quick10');
-  const [scoringMode, setScoringMode] = useState<ScoringMode>('iksc');
+  const [scoringMode, setScoringMode] = useState<ScoringMode>(initialScoringMode ?? 'iksc');
   const [countdown, setCountdown] = useState(3);
   const [answers, setAnswers] = useState<Record<string, 'A' | 'B' | 'C' | 'D'>>({});
   const [flagged, setFlagged] = useState<Record<string, boolean>>({});
@@ -53,6 +55,12 @@ export function ExamView({
     [questionsCatalog, examMode]
   );
   const rule = SCORING_RULES[scoringMode];
+
+  useEffect(() => {
+    if (stage === 'setup' && initialScoringMode) {
+      setScoringMode(initialScoringMode);
+    }
+  }, [initialScoringMode, stage]);
 
   useEffect(() => {
     if (stage !== 'countdown') return;

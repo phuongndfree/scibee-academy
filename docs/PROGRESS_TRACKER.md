@@ -58,6 +58,7 @@
 | [x] | `M2.5-6` | GitHub Branch Protection on `main` requiring green `verify` CI check | Enabled via `gh api` (`main protected: True`) |
 | [x] | `INT-2` | Selective merge from `chaund-N0`: 4-step `CoursePlayer` + *"Mạch điện cơ bản"* course, NĐ 13/2023 `PrivacyModal` + `ConsentFields`, CSV Importer in `#admin` CMS | `courses.test.ts`, `questions-csv.test.ts` & E2E Test 7 green |
 | [x] | `F-10` | Live SePay VietQR Webhook deployed on Supabase Edge Functions (`vietqr-webhook`, `ACTIVE`, `ap-southeast-1`) + incoming/account `906288528`/idempotency guards + `vercel.json` + `SUPABASE_URL` on Vercel | `GET` health `200`, `POST` unauth `503` (pending founder `VIETQR_WEBHOOK_SECRET` in Dashboard), `webhook.test.ts` `7/7` |
+| [x] | `F-14` | Exam Hubs framework matching `Trang tính2` (8 hubs × 5 blocks: Overview, Schedule, Free Mock, Packages, APP ANBEE Books/Apps) + lazy `ExamHubsView` + `#exams/<slug>` routing + `.agents/skills/exam-hub-cleanroom/SKILL.md` | `eslint` `0`, `tsc` `0`, Vitest `8/8` (`53/53`), `0` PDFs in `src/`, Playwright E2E Test 8 verified |
 
 ---
 

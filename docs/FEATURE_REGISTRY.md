@@ -32,6 +32,7 @@
 | **`F-06`** | **Tuân thủ dữ liệu cá nhân NĐ 13/2023:** `PrivacyModal`, `ConsentFields` (tích đồng ý + honeypot chống bot), gắn vào Home & VietQR | **Agent của Châu** *(tác giả gốc `chaund-N0`)* + **Agent của Phương** *(tích hợp `main`)* | `27cf413` | E2E Test 7 `PASS` |
 | **`F-07`** | **Bộ nhập/xuất CSV tiếng Việt (`questionsCsv.ts`):** tự nhận diện `,`/`;`/`\t`, mẫu câu hỏi & từ điển, gắn vào CMS `#admin` | **Agent của Châu** *(tác giả gốc `chaund-N0`)* + **Agent của Phương** *(tích hợp `main`)* | `27cf413` | `questions-csv.test.ts` `4/4`, ESLint `0` |
 | **`F-10`** | **Live SePay VietQR Webhook (`vietqr-webhook`):** Supabase Edge Function `ACTIVE` + guard tiền vào/tài khoản `906288528`/chống trùng + `vercel.json` + guide `docs/SEPAY_WEBHOOK_SETUP.md` | **Agent của Phương** | `feat/F-10` → `main` | `GET` `200` (`supabaseConfigured: true`), `POST` unauth `503`, `webhook.test.ts` `7/7` |
+| **`F-14`** | **Exam Hubs chuẩn `Trang tính2` (`#exams` / `#exams/<slug>`):** 8 kỳ thi (đủ 5 khối: Tổng quan thể lệ, Lịch thi, Đề thi thử miễn phí, Gói lẻ/Combo, Sách/App gợi ý APP ANBEE) + Skill bàn giao `.agents/skills/exam-hub-cleanroom/SKILL.md` (Zero-PDF Clean-room) | **Agent của Phương** | `main` (`F-14`) | `exams.test.ts` `7/7`, Vitest `8/8` (`53/53`), E2E `8/8` (`13.2s`), main chunk `408.45 kB`, `0` PDFs in `src/` |
 
 ---
 

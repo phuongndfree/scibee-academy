@@ -115,4 +115,39 @@ test.describe('SciBee Academy — E2E Smoke Suite', () => {
     await page.getByRole('button', { name: /Đóng chính sách/i }).click();
     expect(errors).toEqual([]);
   });
+
+  test('8. Exam Hubs (Trang tinh 2): directory filter, 5-block detail, free mock handoff & mobile layout', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+
+    await page.goto('/');
+    await page.getByRole('tab', { name: /Các Kỳ Thi/i }).click();
+    await expect(page.getByRole('heading', { name: /Các Kỳ Thi & Lộ Trình Theo Cấp Độ/i })).toBeVisible();
+
+    await page.getByRole('button', { name: 'Lớp 4–5' }).click();
+    await page.getByRole('button', { name: /Xem trang HKISO/i }).click();
+
+    await expect(page.getByRole('heading', { name: /1\. Tổng quan thể lệ/i })).toBeVisible();
+    await expect(page.getByRole('heading', { name: /2\. Lịch thi/i })).toBeVisible();
+    await expect(page.locator('#hub-mock').getByText(/3\. Đề thi thử miễn phí/i)).toBeVisible();
+    await expect(page.getByRole('heading', { name: /4\. Các gói luyện thi/i })).toBeVisible();
+    await expect(page.getByRole('heading', { name: /5\. Sách & App gợi ý/i })).toBeVisible();
+
+    const bodyText = await page.locator('body').innerText();
+    expect(bodyText).not.toMatch(/drive\.google\.com/i);
+    expect(bodyText).not.toMatch(/Cổ đông/i);
+    expect(bodyText).not.toMatch(/\bMRR\b/);
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth
+    );
+    expect(overflow).toBeLessThanOrEqual(2);
+
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.getByRole('button', { name: /Làm đề thi thử miễn phí ngay/i }).click();
+    await expect(page.getByRole('button', { name: /Bắt đầu làm bài ngay/i })).toBeVisible();
+
+    expect(errors).toEqual([]);
+  });
 });
