@@ -64,6 +64,7 @@
 | [x] | `INT-3` / `F-09` | Tài khoản gia đình nhiều con, quản lý gói học/bộ đề trong `#admin`, Docker VPS, migration `004` | PR #2 merged; Cloud `004` applied; Security Advisor `0` SQL/RLS lints |
 | [x] | `F-11-G23-G67` | Châu PR #3: Clean-room Khối 2–3 & Khối 6–7 (`40` Qs + `73` terms) + test chống trùng toàn `content-staging/` | Integrated on `main`; seeded Cloud `draft`; `content-staging-g23-g67.test.ts` `5/5` |
 | [x] | `F-11-B1` | Phương: Lô Vật lý & Hóa học Khối 4–5 Đợt 1 (`40` Qs + `30` terms) + Khóa #3 Đòn bẩy Archimedes (`CourseLeverLab`) | Cloud `29 approved`, `101 draft`, `170` terms, `129` skill nodes; Vitest `11/11` (`75/75`) |
+| [x] | `F-11-Chau-B2` | Châu: Mở rộng Clean-room Khối 2–3 (`+40` câu `L1–L2` + `40` từ) & Khối 6–7 (`+40` câu `L1–L3` + `40` từ) | `npm run verify` xanh (`79/79`), `content-staging-g23-g67.test.ts` `9/9`; chờ seed Cloud `draft` |
 
 ---
 

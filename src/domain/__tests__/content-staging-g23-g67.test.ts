@@ -8,8 +8,10 @@ const questions = load(import.meta.glob<string>('../../../content-staging/questi
 const glossary = load(import.meta.glob<string>('../../../content-staging/glossary/*.csv', { query: '?raw', import: 'default', eager: true }));
 
 const PACKS = [
-  { q: 'g2-3_hkiso_iksc.csv', g: 'g2-3_science_core.csv', grades: [2, 3], levels: ['L1', 'L2'] },
-  { q: 'g6-7_hkiso_imso.csv', g: 'g6-7_bio_imso.csv', grades: [6, 7], levels: ['L2', 'L3'] },
+  { q: 'g2-3_hkiso_iksc.csv', g: 'g2-3_science_core.csv', grades: [2, 3], levels: ['L1', 'L2'], minQ: 20 },
+  { q: 'g6-7_hkiso_imso.csv', g: 'g6-7_bio_imso.csv', grades: [6, 7], levels: ['L2', 'L3'], minQ: 20 },
+  { q: 'g2-3_hkiso_iksc_b2.csv', g: 'g2-3_science_core_b2.csv', grades: [2, 3], levels: ['L1', 'L2'], minQ: 40 },
+  { q: 'g6-7_hkiso_imso_b2.csv', g: 'g6-7_bio_imso_b2.csv', grades: [6, 7], levels: ['L1', 'L2', 'L3'], minQ: 40 },
 ];
 const questionRows = (text: string) => {
   const parsed = readImport(text);
@@ -38,9 +40,9 @@ describe('Gói Khối 2–3 và 6–7 trong content-staging/', () => {
     for (const cells of parseCsv(glossary[g])) expect(cells.length, cells[0]).toBe(GLOSSARY_COLUMNS.length);
   });
 
-  it.each(PACKS)('$q: 20 câu, 5 trụ cột, đúng lớp và mức; đáp án đúng rải đều', ({ q, g, grades, levels }) => {
+  it.each(PACKS)('$q: đủ số câu, 5 trụ cột, đúng lớp và mức; đáp án đúng rải đều', ({ q, g, grades, levels, minQ }) => {
     const rows = questionRows(questions[q]);
-    expect(rows.length).toBeGreaterThanOrEqual(20);
+    expect(rows.length).toBeGreaterThanOrEqual(minQ);
     expect(terms(glossary[g]).length).toBeGreaterThanOrEqual(30);
     expect(new Set(rows.map((r) => r.strand)).size).toBe(5);
     expect(rows.filter((r) => !grades.includes(r.grade) || !levels.includes(r.level))).toEqual([]);
