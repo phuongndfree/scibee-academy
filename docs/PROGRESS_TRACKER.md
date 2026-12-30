@@ -67,6 +67,7 @@
 | [x] | `F-11-B2` | Phương: Lô Sinh học GSA Khối 4–5 Đợt 2 (`40` Qs + `30` terms, SVG tế bào/chuỗi thức ăn) | Seeded Cloud `draft`; `content-staging*.test.ts` green |
 | [x] | `F-11-B3` | Phương: Lô Trái đất & Thiên văn Khối 4–5 Đợt 3 (`40` Qs + `30` terms, SVG chu trình đá/trục nghiêng 23,5°) | Seeded Cloud `draft`; Cloud **`29 approved`, `181 draft`, `230` terms, `209` skill_nodes** |
 | [x] | `F-16` | Sponsor Blitz: **6 Khóa học 4 bước**, **6 Lab đủ 5 trụ cột**, **4 luật chấm Olympic** (`IKSC`/`VANDA`/`HKISO`/`PIMSO`), & **Luyện tập theo chuyên đề (`strand_practice`)** | `CourseSeparationLab`, `CourseWaterCycleLab`, `LabsView`, `ExamSetup`, `courses.test.ts`, `scoring.test.ts` |
+| [x] | `F-17` | Trạm Duyệt Câu Hỏi 2 Luồng (`Past Papers` Fast-Track vs `Practice` AI Verifier) + Highlight từ chuyên ngành tự động + `catalogMapper` (`approved`+`free`, chặn tràn 30/10 câu, lọc Khối lớp, auto-refresh thoát `#admin`) + Migration `006` (`210/210` `source_file`) | Cloud `006` applied (`0` SQL/RLS lints); ESLint `0`; TS `0`; Vitest `14/14` (`96/96`); Build `443.10 kB`; E2E Test 2, 12 & 13 `PASS` |
 
 ---
 

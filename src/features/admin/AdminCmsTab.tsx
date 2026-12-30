@@ -1,20 +1,35 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Check, Download, Plus, Trash2, Upload } from 'lucide-react';
+import type { GlossaryEntry } from '../../types';
 import { canTransitionQaStatus, type QaStatus, type StaffRole } from '../../domain/admin';
 import { QuestionSchema } from '../../domain/schemas';
 import { readImport, templateCsv } from '../../domain/questionsCsv';
 import {
+  auditQuestionForQa,
+  buildAiVerifierPrompt,
+  isFastTrackPublishable,
+  normalizeOrigin,
+  ORIGIN_META,
+  type QuestionOrigin,
+} from '../../domain/qaAudit';
+import {
+  bulkUpdateQuestionQaStatus,
   deleteAdminQuestion,
   deleteGlossaryTerm,
   downloadCsvFile,
+  fetchAdminExamSets,
   fetchAdminGlossary,
   fetchAdminQuestions,
+  fetchSkillNodes,
   updateQuestionQaStatus,
   upsertAdminQuestion,
   upsertGlossaryTerm,
   type GlossaryRow,
   type QuestionRow,
 } from '../../lib/adminService';
+import { GlossaryModal } from '../../components/GlossaryModal';
+import { AdminQuestionReviewCard } from './AdminQuestionReviewCard';
+import { AdminQuestionEditorModal } from './AdminQuestionEditorModal';
 
 interface AdminCmsTabProps {
   role: StaffRole;
@@ -23,75 +38,40 @@ interface AdminCmsTabProps {
   onToast: (msg: string) => void;
 }
 
-const QA_BADGE: Record<string, string> = {
-  draft: 'bg-slate-200 text-slate-700',
-  teacher_reviewed: 'bg-amber-500/20 text-amber-800',
-  approved: 'bg-emerald-500/20 text-emerald-800',
-};
-
 export function AdminCmsTab({ role, userId, initialSearch = '', onToast }: AdminCmsTabProps) {
   const [sub, setSub] = useState<'questions' | 'glossary'>('questions');
   const [questions, setQuestions] = useState<QuestionRow[]>([]);
   const [glossary, setGlossary] = useState<GlossaryRow[]>([]);
+  const [skillTitles, setSkillTitles] = useState<Record<string, string>>({});
+  const [examSetNames, setExamSetNames] = useState<Record<string, string>>({});
+  const [originTab, setOriginTab] = useState<'all' | QuestionOrigin>('all');
+  const [examFilter, setExamFilter] = useState('all');
+  const [gradeFilter, setGradeFilter] = useState('all');
   const [strandFilter, setStrandFilter] = useState('all');
+  const [fileFilter, setFileFilter] = useState('all');
   const [qaFilter, setQaFilter] = useState('all');
+  const [onlyFlagged, setOnlyFlagged] = useState(false);
   const [search, setSearch] = useState(initialSearch);
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
+  const [importOrigin, setImportOrigin] = useState<QuestionOrigin>('past_paper');
   const [bulkOpen, setBulkOpen] = useState(false);
   const [bulkJson, setBulkJson] = useState('');
+  const [editingQuestion, setEditingQuestion] = useState<QuestionRow | null>(null);
+  const [previewTerm, setPreviewTerm] = useState<string | null>(null);
   const [gTerm, setGTerm] = useState({ term: '', ipa: '', vi: '', strand: 'physics', explain_vi: '', example_vi: '' });
   const fileRef = useRef<HTMLInputElement | null>(null);
 
-  async function handleCsvFile(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
-    e.target.value = '';
-    if (!file) return;
-    try {
-      const text = await file.text();
-      const parsed = readImport(text);
-      let count = 0;
-      if (parsed.kind === 'glossary') {
-        for (const row of parsed.rows) {
-          const res = await upsertGlossaryTerm(row);
-          if (res.error) return onToast(`Lỗi nhập từ "${row.term}": ${res.error}`);
-          count += 1;
-        }
-        onToast(`✓ Đã nhập ${count} thuật ngữ từ CSV.`);
-      } else {
-        for (const q of parsed.rows) {
-          const res = await upsertAdminQuestion({
-            id: q.id,
-            skill_node_id: q.skill_node_id,
-            grade: q.grade,
-            strand: q.strand,
-            level: q.level,
-            curriculum_tags: q.curriculum_tags,
-            stem_en: q.stem_en,
-            stem_vi: q.stem_vi,
-            options_json: q.options_json,
-            correct_key: q.correct_key,
-            distractors_json: q.distractors_json,
-            vocab_keys: q.vocab_keys,
-            socratic_json: q.socratic_json,
-            svg_markup: q.svg_markup,
-            lab_id: q.lab_id,
-            audit_source: q.audit_source,
-            qa_status: 'draft',
-          });
-          if (res.error) return onToast(`Lỗi nhập câu "${q.id}": ${res.error}`);
-          count += 1;
-        }
-        onToast(`✓ Đã nhập ${count} câu hỏi từ CSV (trạng thái draft chờ QA).`);
-      }
-      void loadAll();
-    } catch (err) {
-      onToast(err instanceof Error ? err.message : 'Không đọc được file CSV.');
-    }
-  }
-
   async function loadAll() {
-    const [qs, gl] = await Promise.all([fetchAdminQuestions(), fetchAdminGlossary()]);
+    const [qs, gl, nodes, sets] = await Promise.all([
+      fetchAdminQuestions(),
+      fetchAdminGlossary(),
+      fetchSkillNodes(),
+      fetchAdminExamSets(),
+    ]);
     setQuestions(qs);
     setGlossary(gl);
+    setSkillTitles(Object.fromEntries(nodes.map((n) => [n.id, n.title_vi])));
+    setExamSetNames(Object.fromEntries(sets.map((s) => [s.id, s.name])));
   }
 
   useEffect(() => {
@@ -102,22 +82,123 @@ export function AdminCmsTab({ role, userId, initialSearch = '', onToast }: Admin
     if (initialSearch) setSearch(initialSearch);
   }, [initialSearch]);
 
-  const filteredQs = questions.filter((q) => {
-    if (strandFilter !== 'all' && q.strand !== strandFilter) return false;
-    if (qaFilter !== 'all' && q.qa_status !== qaFilter) return false;
+  const glossaryKeys = useMemo(() => glossary.map((g) => g.term), [glossary]);
+  const glossaryMap = useMemo<Record<string, GlossaryEntry>>(
+    () =>
+      Object.fromEntries(
+        glossary.map((g) => [g.term, { vi: g.vi, ipa: g.ipa, strand: g.strand, explain: g.explain_vi, example: g.example_vi }])
+      ),
+    [glossary]
+  );
+
+  const originCounts = useMemo(() => {
+    const counts = { all: questions.length, past_paper: 0, practice_variant: 0, original: 0 };
+    for (const q of questions) counts[normalizeOrigin(q.question_origin)] += 1;
+    return counts;
+  }, [questions]);
+
+  const examOptions = useMemo(() => Array.from(new Set(questions.flatMap((q) => q.curriculum_tags || []))).sort(), [questions]);
+  const gradeOptions = useMemo(() => Array.from(new Set(questions.map((q) => q.grade))).sort((a, b) => a - b), [questions]);
+  const fileOptions = useMemo(() => Array.from(new Set(questions.map((q) => q.source_file || '').filter(Boolean))).sort(), [questions]);
+
+  const filteredQs = useMemo(() => {
     const s = search.trim().toLowerCase();
-    if (!s) return true;
-    return q.id.toLowerCase().includes(s) || q.stem_en.toLowerCase().includes(s) || q.stem_vi.toLowerCase().includes(s);
-  });
+    return questions.filter((q) => {
+      if (originTab !== 'all' && normalizeOrigin(q.question_origin) !== originTab) return false;
+      if (examFilter !== 'all' && !(q.curriculum_tags || []).includes(examFilter)) return false;
+      if (gradeFilter !== 'all' && String(q.grade) !== gradeFilter) return false;
+      if (strandFilter !== 'all' && q.strand !== strandFilter) return false;
+      if (fileFilter !== 'all' && (q.source_file || '') !== fileFilter) return false;
+      if (qaFilter !== 'all' && q.qa_status !== qaFilter) return false;
+      if (onlyFlagged && auditQuestionForQa(q, glossaryKeys).length === 0) return false;
+      if (!s) return true;
+      return (
+        q.id.toLowerCase().includes(s) ||
+        q.stem_en.toLowerCase().includes(s) ||
+        (q.source_file || '').toLowerCase().includes(s) ||
+        (q.vocab_keys || []).some((k) => k.toLowerCase().includes(s))
+      );
+    });
+  }, [questions, originTab, examFilter, gradeFilter, strandFilter, fileFilter, qaFilter, onlyFlagged, search, glossaryKeys]);
+
+  async function handleCsvFile(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    try {
+      const parsed = readImport(await file.text());
+      let count = 0;
+      if (parsed.kind === 'glossary') {
+        for (const row of parsed.rows) {
+          const res = await upsertGlossaryTerm(row);
+          if (res.error) return onToast(`Lỗi nhập từ "${row.term}": ${res.error}`);
+          count += 1;
+        }
+        onToast(`✓ Đã nhập ${count} thuật ngữ từ CSV.`);
+      } else {
+        for (const q of parsed.rows) {
+          const origin = q.question_origin ?? importOrigin;
+          const usage = q.usage_type ?? (origin === 'past_paper' ? 'exam' : origin === 'practice_variant' ? 'practice' : 'both');
+          const res = await upsertAdminQuestion({
+            id: q.id, skill_node_id: q.skill_node_id, grade: q.grade, strand: q.strand, level: q.level,
+            curriculum_tags: q.curriculum_tags, stem_en: q.stem_en, stem_vi: q.stem_vi,
+            options_json: q.options_json, correct_key: q.correct_key, distractors_json: q.distractors_json,
+            vocab_keys: q.vocab_keys, socratic_json: q.socratic_json, svg_markup: q.svg_markup,
+            lab_id: q.lab_id, audit_source: q.audit_source, qa_status: 'draft',
+            question_origin: origin, usage_type: usage, source_file: q.source_file || file.name,
+          });
+          if (res.error) return onToast(`Lỗi nhập câu "${q.id}": ${res.error}`);
+          count += 1;
+        }
+        onToast(`✓ Đã nhập ${count} câu (${ORIGIN_META[importOrigin].shortLabel}) từ ${file.name}.`);
+      }
+      void loadAll();
+    } catch (err) {
+      onToast(err instanceof Error ? err.message : 'Không đọc được file CSV.');
+    }
+  }
 
   async function handleQaChange(q: QuestionRow, next: QaStatus) {
-    if (!canTransitionQaStatus(role, next)) {
-      onToast('Chỉ Admin mới có quyền ký phát hành (approved).');
-      return;
-    }
+    if (!canTransitionQaStatus(role, next)) return onToast('Chỉ Admin mới có quyền ký phát hành (approved).');
     const res = await updateQuestionQaStatus(q.id, next, userId);
     if (res.error) return onToast(`Lỗi cập nhật QA: ${res.error}`);
     onToast(`Câu ${q.id} → ${next}`);
+    void loadAll();
+  }
+
+  async function handleBulkStatus(next: QaStatus) {
+    const ids = Array.from(selectedIds);
+    if (ids.length === 0) return;
+    if (!canTransitionQaStatus(role, next)) return onToast('Chỉ Admin mới có quyền phát hành hàng loạt.');
+    const res = await bulkUpdateQuestionQaStatus(ids, next, userId);
+    if (res.error) return onToast(`Lỗi cập nhật hàng loạt: ${res.error}`);
+    onToast(`✓ Đã chuyển ${ids.length} câu sang "${next}".`);
+    setSelectedIds(new Set());
+    void loadAll();
+  }
+
+  function handleSelectCleanFiltered() {
+    const cleanIds = filteredQs.filter((q) => isFastTrackPublishable(q, auditQuestionForQa(q, glossaryKeys))).map((q) => q.id);
+    setSelectedIds(new Set(cleanIds));
+    onToast(`Đã chọn ${cleanIds.length} câu đạt điều kiện Fast-Track.`);
+  }
+
+  async function handleCopyVerifier(q: QuestionRow) {
+    try {
+      await navigator.clipboard.writeText(buildAiVerifierPrompt(q));
+      onToast(`✓ Đã copy Prompt AI Verifier cho câu ${q.id}.`);
+    } catch {
+      onToast('Không thể copy tự động trên trình duyệt này.');
+    }
+  }
+
+  async function handleSaveEditor(patch: Partial<QuestionRow> & { id: string }) {
+    const base = editingQuestion;
+    if (!base) return;
+    const res = await upsertAdminQuestion({ ...base, ...patch });
+    if (res.error) return onToast(`Lỗi lưu câu ${patch.id}: ${res.error}`);
+    onToast(`✓ Đã lưu thay đổi cho câu ${patch.id}.`);
+    setEditingQuestion(null);
     void loadAll();
   }
 
@@ -136,37 +217,21 @@ export function AdminCmsTab({ role, userId, initialSearch = '', onToast }: Admin
       let imported = 0;
       for (const item of list) {
         const checked = QuestionSchema.safeParse(item);
-        if (!checked.success) {
-          onToast(`Câu lỗi schema: ${checked.error.issues[0]?.message}`);
-          return;
-        }
+        if (!checked.success) return onToast(`Câu lỗi schema: ${checked.error.issues[0]?.message}`);
         const q = checked.data;
         const res = await upsertAdminQuestion({
-          id: q.id,
-          skill_node_id: q.skillNode,
-          grade: 4,
-          strand: q.strandKey,
-          level: q.level,
-          curriculum_tags: q.tags,
-          stem_en: q.enHtml,
-          stem_vi: q.viText,
-          options_json: q.options,
-          correct_key: q.correct,
-          distractors_json: q.distractors,
-          vocab_keys: q.vocabKeys,
-          socratic_json: q.socratic,
-          svg_markup: q.svg,
-          lab_id: q.labTarget ?? null,
-          audit_source: q.audit,
-          qa_status: 'draft',
+          id: q.id, skill_node_id: q.skillNode, grade: 4, strand: q.strandKey, level: q.level,
+          curriculum_tags: q.tags, stem_en: q.enHtml, stem_vi: q.viText, options_json: q.options,
+          correct_key: q.correct, distractors_json: q.distractors, vocab_keys: q.vocabKeys,
+          socratic_json: q.socratic, svg_markup: q.svg, lab_id: q.labTarget ?? null,
+          audit_source: q.audit, qa_status: 'draft', question_origin: importOrigin,
+          usage_type: importOrigin === 'past_paper' ? 'exam' : importOrigin === 'practice_variant' ? 'practice' : 'both',
+          source_file: 'bulk_json_import',
         });
-        if (res.error) {
-          onToast(`Lỗi lưu ${q.id}: ${res.error}`);
-          return;
-        }
+        if (res.error) return onToast(`Lỗi lưu ${q.id}: ${res.error}`);
         imported += 1;
       }
-      onToast(`✓ Đã import ${imported} câu (trạng thái draft để duyệt QA).`);
+      onToast(`✓ Đã import ${imported} câu (${ORIGIN_META[importOrigin].shortLabel}).`);
       setBulkJson('');
       setBulkOpen(false);
       void loadAll();
@@ -187,122 +252,126 @@ export function AdminCmsTab({ role, userId, initialSearch = '', onToast }: Admin
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4">
-        <div className="flex gap-2">
-          <button type="button" onClick={() => setSub('questions')} className={`rounded-lg px-3 py-1.5 text-xs font-bold cursor-pointer ${sub === 'questions' ? 'bg-[var(--primary)] text-white' : 'bg-[var(--bg)] text-[var(--muted)]'}`}>
-            Câu hỏi ({questions.length})
-          </button>
-          <button type="button" onClick={() => setSub('glossary')} className={`rounded-lg px-3 py-1.5 text-xs font-bold cursor-pointer ${sub === 'glossary' ? 'bg-[var(--primary)] text-white' : 'bg-[var(--bg)] text-[var(--muted)]'}`}>
-            Từ điển ({glossary.length})
-          </button>
+      <div className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap gap-2">
+            <button type="button" onClick={() => setSub('questions')} className={`rounded-lg px-3 py-1.5 text-xs font-bold cursor-pointer ${sub === 'questions' ? 'bg-[var(--primary)] text-white' : 'bg-[var(--bg)] text-[var(--muted)]'}`}>
+              Trạm duyệt câu hỏi ({questions.length})
+            </button>
+            <button type="button" onClick={() => setSub('glossary')} className={`rounded-lg px-3 py-1.5 text-xs font-bold cursor-pointer ${sub === 'glossary' ? 'bg-[var(--primary)] text-white' : 'bg-[var(--bg)] text-[var(--muted)]'}`}>
+              Từ điển chuyên ngành ({glossary.length})
+            </button>
+          </div>
+          {sub === 'questions' && (
+            <div className="flex flex-wrap items-center gap-2 text-xs">
+              <select value={importOrigin} onChange={(e) => setImportOrigin(e.target.value as QuestionOrigin)} className="rounded-lg border border-[var(--border-strong)] bg-[var(--bg)] px-2 py-1.5 font-bold" title="Chọn luồng nguồn gốc cho file CSV/JSON sắp nhập">
+                <option value="past_paper">Luồng nhập: Đề thi thật</option>
+                <option value="practice_variant">Luồng nhập: Luyện tập tự sinh</option>
+                <option value="original">Luồng nhập: Biên soạn gốc</option>
+              </select>
+              <button type="button" onClick={() => setBulkOpen((v) => !v)} className="inline-flex items-center gap-1 rounded-lg bg-[var(--primary)] px-3 py-1.5 font-bold text-white cursor-pointer"><Upload size={13} /> JSON</button>
+              <button type="button" onClick={() => fileRef.current?.click()} className="inline-flex items-center gap-1 rounded-lg border border-[var(--primary)] bg-[var(--primary-soft)] px-3 py-1.5 font-bold text-[var(--primary)] cursor-pointer"><Upload size={13} /> CSV</button>
+              <button type="button" onClick={() => downloadCsvFile('scibee-questions-template.csv', templateCsv('questions'))} className="inline-flex items-center gap-1 rounded-lg border border-[var(--border)] bg-[var(--bg)] px-2 py-1.5 font-bold cursor-pointer"><Download size={12} /> Mẫu câu hỏi</button>
+              <button type="button" onClick={() => downloadCsvFile('scibee-glossary-template.csv', templateCsv('glossary'))} className="inline-flex items-center gap-1 rounded-lg border border-[var(--border)] bg-[var(--bg)] px-2 py-1.5 font-bold cursor-pointer"><Download size={12} /> Mẫu từ điển</button>
+              <input ref={fileRef} type="file" accept=".csv,text/csv" className="hidden" onChange={(e) => void handleCsvFile(e)} />
+            </div>
+          )}
         </div>
 
         {sub === 'questions' && (
-          <div className="flex flex-wrap gap-2">
-            <input type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Tìm mã / nội dung..." className="rounded-lg border border-[var(--border-strong)] bg-[var(--bg)] px-3 py-1.5 text-xs outline-none" />
-            <select value={strandFilter} onChange={(e) => setStrandFilter(e.target.value)} className="rounded-lg border border-[var(--border-strong)] bg-[var(--bg)] px-2.5 py-1.5 text-xs">
-              <option value="all">Tất cả mảng</option>
-              <option value="physics">Vật lý</option>
-              <option value="biology">Sinh học</option>
-              <option value="chemistry">Hóa học</option>
-              <option value="earth">Trái đất</option>
-              <option value="space">Thiên văn</option>
-            </select>
-            <select value={qaFilter} onChange={(e) => setQaFilter(e.target.value)} className="rounded-lg border border-[var(--border-strong)] bg-[var(--bg)] px-2.5 py-1.5 text-xs">
-              <option value="all">Mọi trạng thái QA</option>
-              <option value="draft">draft</option>
-              <option value="teacher_reviewed">teacher_reviewed</option>
-              <option value="approved">approved</option>
-            </select>
-            <button type="button" onClick={() => setBulkOpen((v) => !v)} className="inline-flex items-center gap-1 rounded-lg bg-[var(--primary)] px-3 py-1.5 text-xs font-bold text-white cursor-pointer">
-              <Upload size={13} /> Import JSON
-            </button>
-            <button type="button" onClick={() => fileRef.current?.click()} className="inline-flex items-center gap-1 rounded-lg border border-[var(--primary)] bg-[var(--primary-soft)] px-3 py-1.5 text-xs font-bold text-[var(--primary)] cursor-pointer">
-              <Upload size={13} /> Import CSV
-            </button>
-            <button type="button" onClick={() => downloadCsvFile('scibee-questions-template.csv', templateCsv('questions'))} className="inline-flex items-center gap-1 rounded-lg border border-[var(--border)] bg-[var(--bg)] px-2.5 py-1.5 text-xs font-bold cursor-pointer">
-              <Download size={12} /> Mẫu CSV câu hỏi
-            </button>
-            <button type="button" onClick={() => downloadCsvFile('scibee-glossary-template.csv', templateCsv('glossary'))} className="inline-flex items-center gap-1 rounded-lg border border-[var(--border)] bg-[var(--bg)] px-2.5 py-1.5 text-xs font-bold cursor-pointer">
-              <Download size={12} /> Mẫu CSV từ điển
-            </button>
-            <input ref={fileRef} type="file" accept=".csv,text/csv" className="hidden" onChange={(e) => void handleCsvFile(e)} />
-          </div>
+          <>
+            <div className="flex flex-wrap gap-1.5 border-t border-[var(--border)] pt-3">
+              {([['all', `Tất cả (${originCounts.all})`], ['past_paper', `📄 Đề thi thật (${originCounts.past_paper})`], ['practice_variant', `✨ Luyện tập tự sinh (${originCounts.practice_variant})`], ['original', `✍️ Biên soạn gốc (${originCounts.original})`]] as const).map(([key, label]) => (
+                <button key={key} type="button" onClick={() => setOriginTab(key)} className={`rounded-full border px-3 py-1 text-xs font-bold cursor-pointer ${originTab === key ? 'border-[var(--primary)] bg-[var(--primary)] text-white' : 'border-[var(--border)] bg-[var(--bg)] text-[var(--ink-soft)]'}`}>
+                  {label}
+                </button>
+              ))}
+            </div>
+
+            <div className="grid grid-cols-2 sm:grid-cols-6 gap-2 text-xs">
+              <input type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Tìm mã / đề EN / file / từ khóa..." className="col-span-2 sm:col-span-2 rounded-lg border border-[var(--border-strong)] bg-[var(--bg)] px-3 py-1.5 outline-none" />
+              <select value={examFilter} onChange={(e) => setExamFilter(e.target.value)} className="rounded-lg border border-[var(--border-strong)] bg-[var(--bg)] px-2 py-1.5"><option value="all">Mọi kỳ thi</option>{examOptions.map((t) => <option key={t} value={t}>{t}</option>)}</select>
+              <select value={gradeFilter} onChange={(e) => setGradeFilter(e.target.value)} className="rounded-lg border border-[var(--border-strong)] bg-[var(--bg)] px-2 py-1.5"><option value="all">Mọi lớp</option>{gradeOptions.map((g) => <option key={g} value={String(g)}>Lớp {g}</option>)}</select>
+              <select value={strandFilter} onChange={(e) => setStrandFilter(e.target.value)} className="rounded-lg border border-[var(--border-strong)] bg-[var(--bg)] px-2 py-1.5"><option value="all">Mọi trụ cột</option><option value="physics">Vật lý</option><option value="biology">Sinh học</option><option value="chemistry">Hóa học</option><option value="earth">Trái đất</option><option value="space">Thiên văn</option></select>
+              <select value={qaFilter} onChange={(e) => setQaFilter(e.target.value)} className="rounded-lg border border-[var(--border-strong)] bg-[var(--bg)] px-2 py-1.5"><option value="all">Mọi trạng thái</option><option value="draft">draft</option><option value="teacher_reviewed">teacher_reviewed</option><option value="approved">approved</option></select>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div className="flex flex-wrap items-center gap-3">
+                <select value={fileFilter} onChange={(e) => setFileFilter(e.target.value)} className="max-w-xs rounded-lg border border-[var(--border)] bg-[var(--bg)] px-2 py-1 font-mono text-[11px]"><option value="all">Mọi file nguồn ({fileOptions.length})</option>{fileOptions.map((f) => <option key={f} value={f}>{f}</option>)}</select>
+                <label className="inline-flex items-center gap-1.5 font-bold text-amber-800 dark:text-amber-300 cursor-pointer"><input type="checkbox" checked={onlyFlagged} onChange={(e) => setOnlyFlagged(e.target.checked)} className="accent-amber-600" /> Chỉ câu có cảnh báo QA</label>
+                <span className="text-[var(--muted)]">Hiển thị <strong>{filteredQs.length}</strong> câu</span>
+              </div>
+              <div className="flex flex-wrap items-center gap-1.5">
+                <button type="button" onClick={handleSelectCleanFiltered} className="rounded-lg border border-[var(--primary)]/40 bg-[var(--primary-soft)] px-2.5 py-1 font-bold text-[var(--primary)] cursor-pointer">Chọn câu sạch Fast-Track</button>
+                {selectedIds.size > 0 && (
+                  <>
+                    <button type="button" onClick={() => setSelectedIds(new Set())} className="rounded-lg border border-[var(--border)] px-2 py-1 font-bold cursor-pointer">Bỏ chọn</button>
+                    <button type="button" onClick={() => void handleBulkStatus('teacher_reviewed')} className="rounded-lg bg-amber-500/20 px-2.5 py-1 font-bold text-amber-800 cursor-pointer">GV duyệt ({selectedIds.size})</button>
+                    <button type="button" disabled={!canTransitionQaStatus(role, 'approved')} onClick={() => void handleBulkStatus('approved')} className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-2.5 py-1 font-bold text-white cursor-pointer disabled:opacity-40"><Check size={12} /> Phát hành cả lô ({selectedIds.size})</button>
+                  </>
+                )}
+              </div>
+            </div>
+          </>
         )}
       </div>
 
       {sub === 'questions' && bulkOpen && (
-        <div className="rounded-2xl border border-[var(--primary)] bg-[var(--card)] p-4 space-y-2">
-          <div className="text-xs font-bold">Dán mảng JSON câu hỏi (sẽ được kiểm duyệt bằng `QuestionSchema` của Zod trước khi lưu `draft`):</div>
+        <div className="rounded-2xl border border-[var(--primary)] bg-[var(--card)] p-4 space-y-2 text-xs">
+          <div className="font-bold">Dán mảng JSON câu hỏi (kiểm tra bằng `QuestionSchema` trước khi lưu `draft`):</div>
           <textarea rows={5} value={bulkJson} onChange={(e) => setBulkJson(e.target.value)} className="w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg)] p-2 font-mono text-[11px]" placeholder='[{"id":"PHY-NEW-1",...}]' />
           <div className="flex gap-2">
-            <button type="button" onClick={handleBulkImport} className="rounded-lg bg-[var(--primary)] px-3 py-1.5 text-xs font-bold text-white cursor-pointer">Kiểm tra & Import</button>
-            <button type="button" onClick={() => setBulkOpen(false)} className="rounded-lg border border-[var(--border)] px-3 py-1.5 text-xs font-bold cursor-pointer">Đóng</button>
+            <button type="button" onClick={() => void handleBulkImport()} className="rounded-lg bg-[var(--primary)] px-3 py-1.5 font-bold text-white cursor-pointer">Kiểm tra &amp; Import</button>
+            <button type="button" onClick={() => setBulkOpen(false)} className="rounded-lg border border-[var(--border)] px-3 py-1.5 font-bold cursor-pointer">Đóng</button>
           </div>
         </div>
       )}
 
       {sub === 'questions' ? (
-        <div className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4 space-y-2">
+        <div className="space-y-3">
           {filteredQs.map((q) => (
-            <div key={q.id} className="flex flex-wrap items-start justify-between gap-3 rounded-xl border border-[var(--border)] bg-[var(--bg)] p-3 text-xs">
-              <div className="space-y-1 flex-1 min-w-[240px]">
-                <div className="flex flex-wrap items-center gap-1.5">
-                  <span className="font-mono font-black text-[var(--ink)]">{q.id}</span>
-                  <span className="rounded bg-blue-500/10 px-1.5 py-0.5 text-[10px] font-bold text-blue-700">{q.strand}</span>
-                  <span className="rounded bg-slate-500/10 px-1.5 py-0.5 text-[10px] font-bold">{q.level}</span>
-                  <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${QA_BADGE[q.qa_status] || ''}`}>{q.qa_status}</span>
-                </div>
-                <div className="text-[var(--ink-soft)] line-clamp-2">{q.stem_vi}</div>
-                <div className="text-[10px] text-[var(--muted)]">Đáp án: <strong>{q.correct_key}</strong> · Nguồn: {q.audit_source}</div>
-              </div>
-              <div className="flex flex-wrap items-center gap-1">
-                <button type="button" onClick={() => handleQaChange(q, 'draft')} className="rounded border border-[var(--border)] bg-[var(--card)] px-2 py-1 text-[10px] font-bold cursor-pointer">draft</button>
-                <button type="button" onClick={() => handleQaChange(q, 'teacher_reviewed')} className="rounded bg-amber-500/20 px-2 py-1 text-[10px] font-bold text-amber-800 cursor-pointer">GV duyệt</button>
-                <button
-                  type="button"
-                  disabled={!canTransitionQaStatus(role, 'approved')}
-                  onClick={() => handleQaChange(q, 'approved')}
-                  title={canTransitionQaStatus(role, 'approved') ? 'Ký phát hành câu hỏi' : 'Chỉ Admin mới được ký phát hành'}
-                  className="inline-flex items-center gap-0.5 rounded bg-emerald-600 px-2 py-1 text-[10px] font-bold text-white cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
-                >
-                  <Check size={11} /> Phát hành
-                </button>
-                {role === 'admin' && (
-                  <button type="button" onClick={() => handleDeleteQ(q.id)} className="rounded p-1 text-red-600 hover:bg-red-500/10 cursor-pointer" title="Xóa câu hỏi">
-                    <Trash2 size={13} />
-                  </button>
-                )}
-              </div>
-            </div>
+            <AdminQuestionReviewCard
+              key={q.id}
+              question={q}
+              skillTitle={skillTitles[q.skill_node_id]}
+              examSetName={q.exam_set_id ? examSetNames[q.exam_set_id] : undefined}
+              glossaryKeys={glossaryKeys}
+              role={role}
+              selected={selectedIds.has(q.id)}
+              onToggleSelect={(id) => setSelectedIds((prev) => { const next = new Set(prev); if (next.has(id)) next.delete(id); else next.add(id); return next; })}
+              onOpenGlossary={setPreviewTerm}
+              onEdit={setEditingQuestion}
+              onCopyVerifierPrompt={(item) => void handleCopyVerifier(item)}
+              onQaChange={(item, next) => void handleQaChange(item, next)}
+              onDelete={(id) => void handleDeleteQ(id)}
+            />
           ))}
         </div>
       ) : (
         <div className="space-y-4">
-          <form onSubmit={handleSaveGlossary} className="grid grid-cols-1 sm:grid-cols-3 gap-2 rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4 text-xs">
+          <form onSubmit={(e) => void handleSaveGlossary(e)} className="grid grid-cols-1 sm:grid-cols-3 gap-2 rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4 text-xs">
             <input required placeholder="Thuật ngữ EN (vd: refraction)" value={gTerm.term} onChange={(e) => setGTerm({ ...gTerm, term: e.target.value })} className="rounded-lg border border-[var(--border-strong)] bg-[var(--bg)] px-2.5 py-1.5" />
             <input placeholder="IPA (vd: /rɪˈfræk.ʃən/)" value={gTerm.ipa} onChange={(e) => setGTerm({ ...gTerm, ipa: e.target.value })} className="rounded-lg border border-[var(--border-strong)] bg-[var(--bg)] px-2.5 py-1.5" />
             <input required placeholder="Nghĩa tiếng Việt" value={gTerm.vi} onChange={(e) => setGTerm({ ...gTerm, vi: e.target.value })} className="rounded-lg border border-[var(--border-strong)] bg-[var(--bg)] px-2.5 py-1.5" />
             <input required placeholder="Giải thích ngắn" value={gTerm.explain_vi} onChange={(e) => setGTerm({ ...gTerm, explain_vi: e.target.value })} className="sm:col-span-2 rounded-lg border border-[var(--border-strong)] bg-[var(--bg)] px-2.5 py-1.5" />
-            <button type="submit" className="inline-flex items-center justify-center gap-1 rounded-lg bg-[var(--primary)] px-3 py-1.5 font-bold text-white cursor-pointer">
-              <Plus size={13} /> Lưu thuật ngữ
-            </button>
+            <button type="submit" className="inline-flex items-center justify-center gap-1 rounded-lg bg-[var(--primary)] px-3 py-1.5 font-bold text-white cursor-pointer"><Plus size={13} /> Lưu thuật ngữ</button>
           </form>
           <div className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4 grid grid-cols-1 md:grid-cols-2 gap-2 text-xs">
             {glossary.map((g) => (
               <div key={g.term} className="flex items-start justify-between gap-2 rounded-xl border border-[var(--border)] bg-[var(--bg)] p-2.5">
-                <div>
-                  <div className="font-bold text-[var(--ink)]">{g.term} <span className="font-normal text-[var(--muted)]">{g.ipa}</span></div>
-                  <div className="text-[var(--primary)] font-semibold">{g.vi}</div>
-                </div>
-                {role === 'admin' && (
-                  <button type="button" onClick={async () => { await deleteGlossaryTerm(g.term); void loadAll(); }} className="p-1 text-red-600 cursor-pointer"><Trash2 size={12} /></button>
-                )}
+                <div><div className="font-bold text-[var(--ink)]">{g.term} <span className="font-normal text-[var(--muted)]">{g.ipa}</span></div><div className="text-[var(--primary)] font-semibold">{g.vi}</div></div>
+                {role === 'admin' && <button type="button" onClick={async () => { await deleteGlossaryTerm(g.term); void loadAll(); }} className="p-1 text-red-600 cursor-pointer"><Trash2 size={12} /></button>}
               </div>
             ))}
           </div>
         </div>
       )}
+
+      {editingQuestion && (
+        <AdminQuestionEditorModal question={editingQuestion} role={role} userId={userId} onSave={handleSaveEditor} onClose={() => setEditingQuestion(null)} />
+      )}
+      <GlossaryModal termKey={previewTerm} glossary={glossaryMap} onClose={() => setPreviewTerm(null)} />
     </div>
   );
 }

@@ -624,6 +624,7 @@ export type Database = {
       questions: {
         Row: {
           access_tier: string;
+          ai_verifier_json: Json | null;
           approved_by: string | null;
           audit_source: string;
           correct_key: string;
@@ -637,18 +638,23 @@ export type Database = {
           lane: string;
           level: string;
           options_json: NonNullable<Json>;
+          qa_note: string;
           qa_status: string;
+          question_origin: string;
           skill_node_id: string;
           socratic_json: NonNullable<Json>;
+          source_file: string;
           stem_en: string;
           stem_vi: string;
           strand: string;
           svg_markup: string | null;
+          usage_type: string;
           vocab_keys: string[];
         };
         ComputedFields: never;
         Insert: {
           access_tier?: string;
+          ai_verifier_json?: Json | null;
           approved_by?: string | null;
           audit_source?: string;
           correct_key: string;
@@ -662,17 +668,22 @@ export type Database = {
           lane?: string;
           level: string;
           options_json: NonNullable<Json>;
+          qa_note?: string;
           qa_status?: string;
+          question_origin?: string;
           skill_node_id: string;
           socratic_json?: NonNullable<Json>;
+          source_file?: string;
           stem_en: string;
           stem_vi: string;
           strand: string;
           svg_markup?: string | null;
+          usage_type?: string;
           vocab_keys?: string[];
         };
         Update: {
           access_tier?: string;
+          ai_verifier_json?: Json | null;
           approved_by?: string | null;
           audit_source?: string;
           correct_key?: string;
@@ -686,13 +697,17 @@ export type Database = {
           lane?: string;
           level?: string;
           options_json?: NonNullable<Json>;
+          qa_note?: string;
           qa_status?: string;
+          question_origin?: string;
           skill_node_id?: string;
           socratic_json?: NonNullable<Json>;
+          source_file?: string;
           stem_en?: string;
           stem_vi?: string;
           strand?: string;
           svg_markup?: string | null;
+          usage_type?: string;
           vocab_keys?: string[];
         };
         Relationships: [

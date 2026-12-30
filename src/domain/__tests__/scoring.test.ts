@@ -1,7 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { evaluateTrafficLight, gradeExam, selectQuestionsForMode } from '../scoring';
+import {
+  countQuestionsByGradeBand,
+  evaluateTrafficLight,
+  gradeExam,
+  selectQuestionsForMode,
+} from '../scoring';
 import { canSubmitBugReport } from '../../lib/storage';
-import type { BugReport, StrandKey } from '../../types';
+import type { BugReport, Question, StrandKey } from '../../types';
 
 function makeSampleQuestions(count = 10) {
   const strands: StrandKey[] = ['physics', 'biology', 'chemistry', 'earth', 'space'];
@@ -95,6 +100,72 @@ describe('gradeExam — VANDA & IKSC scoring rules', () => {
     const bioOnly = selectQuestionsForMode(qs, 'strand_practice', 'biology');
     expect(bioOnly.length).toBe(2);
     expect(bioOnly.every((q) => q.strandKey === 'biology')).toBe(true);
+  });
+
+  it('caps full30 at 30 balanced questions, quick10 at 10, strand_practice at 10, and isolates grade bands (210Q stress test)', () => {
+    const strands: StrandKey[] = ['physics', 'biology', 'chemistry', 'earth', 'space'];
+    const makeBank = (prefix: string, grade: number, count: number): Question[] =>
+      Array.from({ length: count }, (_, i) => ({
+        id: `${prefix}-${i + 1}`,
+        skillNode: `${prefix}-SK-${i + 1}`,
+        grade,
+        strandKey: strands[i % strands.length],
+        strandLabel: strands[i % strands.length],
+        level: 'L1',
+        tags: ['HKISO', 'IKSC'],
+        enHtml: `Question ${prefix} ${i + 1}`,
+        viText: `Câu ${prefix} ${i + 1}`,
+        options: [],
+        correct: 'A',
+        distractors: { A: '', B: '', C: '', D: '' },
+        vocabKeys: [],
+        socratic: [],
+        audit: '',
+        svg: '',
+      }));
+
+    const bank210 = [
+      ...makeBank('G23', 2, 20),
+      ...makeBank('G45', 4, 170),
+      ...makeBank('G67', 6, 20),
+    ];
+
+    expect(countQuestionsByGradeBand(bank210)).toEqual({
+      all: 210,
+      'g2-3': 20,
+      'g4-5': 170,
+      'g6-7': 20,
+    });
+
+    const full = selectQuestionsForMode(bank210, 'full30', undefined, 'g4-5');
+    expect(full).toHaveLength(30);
+    expect(full.every((q) => q.grade === 4)).toBe(true);
+    for (const s of strands) {
+      expect(full.filter((q) => q.strandKey === s)).toHaveLength(6);
+    }
+
+    const quick = selectQuestionsForMode(bank210, 'quick10', undefined, 'g4-5');
+    expect(quick).toHaveLength(10);
+    for (const s of strands) {
+      expect(quick.filter((q) => q.strandKey === s)).toHaveLength(2);
+    }
+
+    const topic = selectQuestionsForMode(bank210, 'strand_practice', 'biology', 'g4-5');
+    expect(topic).toHaveLength(10);
+    expect(topic.every((q) => q.strandKey === 'biology' && q.grade === 4)).toBe(true);
+
+    const g23 = selectQuestionsForMode(bank210, 'full30', undefined, 'g2-3');
+    expect(g23).toHaveLength(20);
+    expect(g23.every((q) => q.grade === 2)).toBe(true);
+
+    const g67 = selectQuestionsForMode(bank210, 'quick10', undefined, 'g6-7');
+    expect(g67).toHaveLength(10);
+    expect(g67.every((q) => q.grade === 6)).toBe(true);
+
+    // Fallback safety when requested grade band has zero questions
+    const onlyG4 = makeBank('ONLY4', 4, 5);
+    const fallback = selectQuestionsForMode(onlyG4, 'quick10', undefined, 'g2-3');
+    expect(fallback).toHaveLength(5);
   });
 });
 

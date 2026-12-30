@@ -232,4 +232,215 @@ test.describe('SciBee Academy — E2E Smoke Suite', () => {
     expect(overflow).toBeLessThanOrEqual(2);
     expect(errors).toEqual([]);
   });
+
+  test('12. Original English exam & specialist keyword highlight toggle (F-17)', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+
+    await page.goto('/');
+    await expect(page.getByRole('button', { name: /Từ chuyên ngành: BẬT/i })).toBeVisible();
+
+    await page.getByRole('tab', { name: /Thi thử & Luyện đề/i }).click();
+    await page.getByRole('button', { name: /Bắt đầu làm bài ngay/i }).click();
+    await page.getByRole('button', { name: /Vào làm luôn/i }).click();
+
+    await expect(page.locator('.gloss-term').first()).toBeVisible();
+    await page.locator('.gloss-term').first().click();
+    await expect(page.getByRole('button', { name: 'Nghe phát âm' })).toBeVisible();
+    await page.getByRole('button', { name: 'Đóng' }).click();
+
+    await page.getByRole('button', { name: /KEYWORD: BẬT/i }).click();
+    await expect(page.getByRole('button', { name: /KEYWORD: TẮT/i })).toBeVisible();
+    await expect(page.locator('.gloss-term')).toHaveCount(0);
+
+    await page.getByRole('button', { name: /KEYWORD: TẮT/i }).click();
+    await expect(page.locator('.gloss-term').first()).toBeVisible();
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth
+    );
+    expect(overflow).toBeLessThanOrEqual(2);
+    expect(errors).toEqual([]);
+  });
+
+  test('13. Option glossary click does not pick answer, wrong answer flows to A4 sheet, and draft/paid rows never leak', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+
+    let interceptedSupabase = false;
+    await page.route('**/rest/v1/questions*', async (route) => {
+      interceptedSupabase = true;
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify([
+          {
+            id: 'LIVE-G45-01',
+            skill_node_id: 'PHY-MAT-01',
+            grade: 4,
+            strand: 'physics',
+            level: 'L1',
+            curriculum_tags: ['HKISO', 'IKSC'],
+            lab_id: null,
+            stem_en: 'Which property allows aluminium foil to bend without snapping?',
+            stem_vi: 'Tính chất nào giúp lá nhôm uốn cong không gãy?',
+            options_json: [
+              { key: 'A', en: 'Brittle', vi: 'Giòn' },
+              { key: 'B', en: 'Malleable', vi: 'Dễ dát mỏng' },
+              { key: 'C', en: 'Magnetic', vi: 'Từ tính' },
+              { key: 'D', en: 'Soluble', vi: 'Hòa tan' },
+            ],
+            correct_key: 'B',
+            distractors_json: { A: 'Sai — giòn dễ vỡ.', B: 'Đúng — dễ dát mỏng.', C: 'Sai.', D: 'Sai.' },
+            vocab_keys: ['malleable', 'brittle'],
+            socratic_json: ['Think about rolling foil.'],
+            audit_source: 'SciBee QA Test',
+            svg_markup: null,
+            qa_status: 'approved',
+            access_tier: 'free',
+            question_origin: 'past_paper',
+            usage_type: 'exam',
+            source_file: 'iksc_test.pdf',
+          },
+          {
+            id: 'LIVE-G23-01',
+            skill_node_id: 'BIO-G23-01',
+            grade: 2,
+            strand: 'biology',
+            level: 'L1',
+            curriculum_tags: ['IKSC'],
+            lab_id: null,
+            stem_en: 'Grade 2 approved plant root question.',
+            stem_vi: 'Câu hỏi rễ cây lớp 2.',
+            options_json: [
+              { key: 'A', en: 'Root', vi: 'Rễ' },
+              { key: 'B', en: 'Leaf', vi: 'Lá' },
+              { key: 'C', en: 'Flower', vi: 'Hoa' },
+              { key: 'D', en: 'Seed', vi: 'Hạt' },
+            ],
+            correct_key: 'A',
+            distractors_json: { A: 'Đúng.', B: 'Sai.', C: 'Sai.', D: 'Sai.' },
+            vocab_keys: [],
+            socratic_json: ['Look underground.'],
+            audit_source: 'SciBee QA Test',
+            svg_markup: null,
+            qa_status: 'approved',
+            access_tier: 'free',
+            question_origin: 'original',
+            usage_type: 'both',
+            source_file: 'g23_test.csv',
+          },
+          {
+            id: 'LEAK-DRAFT',
+            skill_node_id: 'PHY-00',
+            grade: 4,
+            strand: 'physics',
+            level: 'L1',
+            curriculum_tags: ['HKISO'],
+            lab_id: null,
+            stem_en: 'SECRET_DRAFT_SHOULD_NEVER_RENDER',
+            stem_vi: 'Nháp',
+            options_json: [
+              { key: 'A', en: 'One', vi: '' },
+              { key: 'B', en: 'Two', vi: '' },
+              { key: 'C', en: 'Three', vi: '' },
+              { key: 'D', en: 'Four', vi: '' },
+            ],
+            correct_key: 'A',
+            distractors_json: { A: '', B: '', C: '', D: '' },
+            vocab_keys: [],
+            socratic_json: [],
+            audit_source: '',
+            svg_markup: null,
+            qa_status: 'draft',
+            access_tier: 'free',
+          },
+          {
+            id: 'LEAK-PAID',
+            skill_node_id: 'PHY-00',
+            grade: 4,
+            strand: 'physics',
+            level: 'L1',
+            curriculum_tags: ['HKISO'],
+            lab_id: null,
+            stem_en: 'SECRET_PAID_SHOULD_NEVER_RENDER',
+            stem_vi: 'Trả phí',
+            options_json: [
+              { key: 'A', en: 'One', vi: '' },
+              { key: 'B', en: 'Two', vi: '' },
+              { key: 'C', en: 'Three', vi: '' },
+              { key: 'D', en: 'Four', vi: '' },
+            ],
+            correct_key: 'A',
+            distractors_json: { A: '', B: '', C: '', D: '' },
+            vocab_keys: [],
+            socratic_json: [],
+            audit_source: '',
+            svg_markup: null,
+            qa_status: 'approved',
+            access_tier: 'paid',
+          },
+        ]),
+      });
+    });
+    await page.route('**/rest/v1/glossary_terms*', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify([
+          { term: 'malleable', ipa: '/ˈmæl.i.ə.bəl/', vi: 'dễ dát mỏng', strand: 'Vật lý', explain_vi: 'Có thể uốn hoặc dát mỏng không gãy.', example_vi: 'Aluminium foil is malleable.' },
+          { term: 'brittle', ipa: '/ˈbrɪt.əl/', vi: 'giòn', strand: 'Vật lý', explain_vi: 'Dễ nứt vỡ khi uốn.', example_vi: 'Glass is brittle.' },
+        ]),
+      });
+    });
+
+    await page.goto('/');
+    await page.getByRole('tab', { name: /Thi thử & Luyện đề/i }).click();
+    await expect(page.getByRole('button', { name: /^Khối 4–5 \(/ })).toBeVisible();
+    await page.getByRole('button', { name: /Bắt đầu làm bài ngay/i }).click();
+    await page.getByRole('button', { name: /Vào làm luôn/i }).click();
+
+    const bodyText = await page.locator('body').innerText();
+    expect(bodyText).not.toContain('SECRET_DRAFT_SHOULD_NEVER_RENDER');
+    expect(bodyText).not.toContain('SECRET_PAID_SHOULD_NEVER_RENDER');
+
+    if (interceptedSupabase) {
+      await expect(page.getByText(/aluminium foil/i)).toBeVisible();
+      // Clicking glossary term inside option B must open modal WITHOUT selecting option B
+      await page.locator('article').first().locator('button span.gloss-term').first().click();
+      await expect(page.getByRole('button', { name: 'Nghe phát âm' })).toBeVisible();
+      await page.getByRole('button', { name: 'Đóng' }).click();
+      await expect(page.getByText('Đã trả lời: 0/1')).toBeVisible();
+
+      // Answer wrongly (A), submit, and confirm question lands on A4 Wrong Answer Sheet
+      await page.locator('article').first().locator('button').filter({ hasText: /^A/ }).first().click();
+      await page.getByRole('button', { name: /Nộp bài →/i }).click();
+      await page.getByRole('button', { name: /In Phiếu Câu Làm Sai/i }).click();
+      await page.getByPlaceholder(/Nhập PIN/i).fill('2027');
+      await page.getByRole('button', { name: /Mở khóa Góc Ba Mẹ/i }).click();
+      await expect(page.getByText(/aluminium foil/i)).toBeVisible();
+
+      // Verify Grade 2-3 band isolates LIVE-G23-01
+      await page.getByRole('tab', { name: /Thi thử & Luyện đề/i }).click();
+      await page.getByRole('button', { name: /^Khối 2–3 \(/ }).click();
+      await page.getByRole('button', { name: /Bắt đầu làm bài ngay/i }).click();
+      await page.getByRole('button', { name: /Vào làm luôn/i }).click();
+      await expect(page.getByText(/Grade 2 approved plant root question/i)).toBeVisible();
+    } else {
+      // Fallback catalog mode (e.g., CI without VITE_SUPABASE_URL)
+      const optionGloss = page.locator('article button span.gloss-term');
+      if ((await optionGloss.count()) > 0) {
+        await optionGloss.first().click();
+        await expect(page.getByRole('button', { name: 'Nghe phát âm' })).toBeVisible();
+        await page.getByRole('button', { name: 'Đóng' }).click();
+        await expect(page.getByText(/Đã trả lời: 0\//)).toBeVisible();
+      }
+      await page.locator('article').first().locator('button').filter({ hasText: /^A/ }).first().click();
+      await page.getByRole('button', { name: /Nộp bài →/i }).click();
+      await expect(page.getByRole('button', { name: /In Phiếu Câu Làm Sai/i })).toBeVisible();
+    }
+
+    expect(errors).toEqual([]);
+  });
 });

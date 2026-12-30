@@ -10,6 +10,12 @@ export const STRAND_NAMES: Record<CsvStrandKey, string> = {
   space: 'Thiên văn',
 };
 
+export type CsvLabId = 'circuit' | 'lever' | 'eclipse' | 'photosynthesis' | 'separation' | 'water_cycle';
+export type CsvOrigin = 'past_paper' | 'practice_variant' | 'original';
+export type CsvUsageType = 'exam' | 'practice' | 'both';
+
+const VALID_LABS: CsvLabId[] = ['circuit', 'lever', 'eclipse', 'photosynthesis', 'separation', 'water_cycle'];
+
 export interface ImportedQuestionRow {
   id: string;
   skill_node_id: string;
@@ -28,8 +34,11 @@ export interface ImportedQuestionRow {
   vocab_keys: string[];
   socratic_json: string[];
   svg_markup: string | null;
-  lab_id: 'circuit' | 'lever' | 'eclipse' | null;
+  lab_id: CsvLabId | null;
   audit_source: string;
+  question_origin?: CsvOrigin;
+  usage_type?: CsvUsageType;
+  source_file?: string;
 }
 
 export interface ImportedGlossaryRow {
@@ -125,8 +134,18 @@ export function readImport(text: string): CsvImportResult {
     kind: 'questions',
     rows: records.map((r) => {
       const strand = strandKey(r.mang);
-      const lab = r.lab === 'circuit' || r.lab === 'lever' || r.lab === 'eclipse' ? r.lab : null;
+      const lab = VALID_LABS.includes(r.lab as CsvLabId) ? (r.lab as CsvLabId) : null;
       const gradeNum = Number(r.khoi);
+      const rawOrigin = (r.nguon_goc || '').toLowerCase();
+      const question_origin: CsvOrigin | undefined =
+        rawOrigin === 'past_paper' || rawOrigin === 'practice_variant' || rawOrigin === 'original'
+          ? rawOrigin
+          : undefined;
+      const rawUsage = (r.muc_dich || '').toLowerCase();
+      const usage_type: CsvUsageType | undefined =
+        rawUsage === 'exam' || rawUsage === 'practice' || rawUsage === 'both'
+          ? rawUsage
+          : undefined;
       return {
         id: r.ma_cau,
         skill_node_id: r.ky_nang,
@@ -147,6 +166,9 @@ export function readImport(text: string): CsvImportResult {
         svg_markup: r.hinh_svg || null,
         lab_id: lab,
         audit_source: r.nguon,
+        ...(question_origin ? { question_origin } : {}),
+        ...(usage_type ? { usage_type } : {}),
+        ...(r.file_nguon ? { source_file: r.file_nguon } : {}),
       };
     }),
   };

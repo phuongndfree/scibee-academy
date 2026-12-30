@@ -68,19 +68,48 @@ body {
 
 .gloss-term {
   display: inline;
-  border: 0;
-  border-bottom: 2px dotted var(--primary);
-  background: var(--primary-soft);
-  color: var(--primary);
-  font-weight: 700;
-  padding: 0 4px;
-  border-radius: 4px;
+  border: 1px solid rgba(217, 119, 6, 0.35);
+  border-bottom: 2px solid var(--amber);
+  background: var(--amber-soft);
+  color: var(--ink);
+  font-weight: 800;
+  padding: 0 5px;
+  margin: 0 1px;
+  border-radius: 5px;
   cursor: pointer;
-  transition: filter 0.15s ease;
+  transition: filter 0.15s ease, transform 0.1s ease, border-color 0.15s ease;
+}
+
+.gloss-term::after {
+  content: " ↗";
+  font-size: 0.72em;
+  color: var(--amber);
+  font-weight: 900;
 }
 
 .gloss-term:hover {
-  filter: brightness(0.94);
+  border-color: var(--primary);
+  filter: brightness(0.96);
+}
+
+[data-theme="dark"] .gloss-term {
+  border-color: rgba(251, 191, 36, 0.45);
+  border-bottom-color: var(--amber);
+  background: rgba(251, 191, 36, 0.18);
+  color: #fef3c7;
+}
+
+@media print {
+  .gloss-term {
+    border: 0;
+    border-bottom: 1px dotted #334155;
+    background: transparent;
+    color: inherit;
+    padding: 0;
+  }
+  .gloss-term::after {
+    content: "";
+  }
 }
 
 @keyframes flowDash {
