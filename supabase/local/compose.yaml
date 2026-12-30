@@ -1,0 +1,53 @@
+# Supabase thu nhỏ cho máy local. Dùng qua: node supabase/local/db.mjs setup (xem README.md)
+# Mật khẩu và khóa ở đây là khóa công khai để thử, không dùng cho bản thật.
+name: scibee-bridge-local
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_PASSWORD: local
+    ports: ["127.0.0.1:${LOCAL_DB_PORT:-54322}:5432"]
+    volumes:
+      - data:/var/lib/postgresql/data
+      - ..:/supabase:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres", "-h", "127.0.0.1"]
+      interval: 1s
+      retries: 60
+  auth:
+    image: supabase/gotrue:v2.200.0
+    environment:
+      GOTRUE_API_HOST: 0.0.0.0
+      GOTRUE_API_PORT: 9999
+      API_EXTERNAL_URL: http://127.0.0.1:${LOCAL_API_PORT:-54321}/auth/v1
+      GOTRUE_SITE_URL: http://localhost:5173
+      GOTRUE_CORS_ALLOWED_HEADERS: apikey
+      GOTRUE_DB_DRIVER: postgres
+      GOTRUE_DB_DATABASE_URL: postgres://supabase_auth_admin:local@db:5432/postgres
+      GOTRUE_JWT_SECRET: scibee-local-secret-khong-dung-cho-ban-that
+      GOTRUE_JWT_EXP: 3600
+      GOTRUE_JWT_AUD: authenticated
+      GOTRUE_JWT_DEFAULT_GROUP_NAME: authenticated
+      GOTRUE_JWT_ADMIN_ROLES: service_role
+      GOTRUE_DISABLE_SIGNUP: "false"
+      GOTRUE_EXTERNAL_EMAIL_ENABLED: "true"
+      GOTRUE_MAILER_AUTOCONFIRM: "true" # local không gửi email nên bỏ bước xác nhận
+      GOTRUE_PASSWORD_MIN_LENGTH: 8
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://localhost:9999/health"]
+      interval: 1s
+      retries: 60
+  rest:
+    image: postgrest/postgrest:v12.2.8
+    environment:
+      PGRST_DB_URI: postgres://authenticator:local@db:5432/postgres
+      PGRST_DB_SCHEMAS: public
+      PGRST_DB_ANON_ROLE: anon
+      PGRST_JWT_SECRET: scibee-local-secret-khong-dung-cho-ban-that
+  gateway: # gộp rest và auth vào một địa chỉ như Supabase thật
+    image: nginx:1.29-alpine
+    volumes:
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    ports: ["127.0.0.1:${LOCAL_API_PORT:-54321}:80"]
+volumes:
+  data:

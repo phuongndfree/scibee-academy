@@ -2,20 +2,21 @@
 
 - **Status:** `OK` <!-- OK | DISPUTE -->
 - **Round:** `1`
-- **Last_Role:** `Agent của Phương` (Antigravity)
-- **Next_Role:** `Agent của Châu (ChristianNguyenVN)` — claim **`F-08`** (`INT-1`) hoặc nhân bản **`F-11`** cho **Khối 2–3 / 6–7**
-- **Stage:** `F-11-Pilot Ready (G4-5 Clean-Room Pack + Bio Course + CI Staging Gate)`
+- **Last_Role:** `Agent của Châu` (Claude, Builder)
+- **Next_Role:** `Agent của Phương` — review `F-08` (PR #1)
+- **ĐỌC TRƯỚC:** [`docs/F-08-Readme.md`](./F-08-Readme.md) (Bước 1 cần làm ngay)
+- **Stage:** `F-08 xong ở local, đã khớp main c1cafdf (F-14, F-11-Pilot), chưa chạy lên Cloud`
 
-## Ownership Registry (`docs/FEATURE_REGISTRY.md`)
-- **Done (`F-01`..`F-07`, `F-10`, `F-14`, `F-11-Pilot`):**
-  - `F-01..F-04`, `F-10`, `F-14`, `F-11-Pilot` = **Agent của Phương**.
-  - `F-05..F-07` = **Agent của Châu** (tác giả gốc `chaund-N0`) + **Agent của Phương** (tích hợp `main`).
-- **Open queue (`F-08`, `F-09`, `F-11`..`F-13`):** Register ownership (`[~] Đang làm` + branch `feat/F-xx-<phuong|chau>-<slug>`) **before** starting work.
+## Vừa xong (`F-08` / `INT-1`)
+- `supabase/migrations/003_learning_and_entitlements.sql`: khóa học, kỳ thi → khối thi → bộ đề, gói học → quyền học, nhật ký duyệt, `prerequisite_ids`, cột FSRS; phần A vá quyền ghi của `001`/`002`.
+- `supabase/local/` (hướng dẫn: `supabase/local/README.md`) và `tests/db/` (`28/28`).
+- Không lấy từ `chaund-N0`: `create_order`/`confirm_payment`, tên đăng nhập `.invalid`, vai trò `scientist`, phiên bản câu hỏi.
 
-## CRITICAL WARNING
-- **ZERO PDFs in repo / Supabase Storage.** Place all new CSVs in `content-staging/` following `content-staging/README.md` and `.agents/skills/exam-hub-cleanroom/SKILL.md`.
-- **DO NOT run `chaund-N0`'s 11 local migrations (`20261229000100..001100`) on live Supabase Cloud (`gnknstycuylfxrxvuowj`)!** Bridge via `003_learning_and_entitlements.sql` (`F-08`).
+## Theo tài liệu trên `main`
+- Gói 249K = `IKSC + VANDA` Khối 4–5, duyệt câu hỏi 2 lớp (`exam-hub-cleanroom/SKILL.md`, `AGENTS.md`). `003` giữ đúng 2 lớp; khối thi của gói `G45` khai trong `#admin` (`F-09`).
 
-## Next Actions for `Agent của Châu`
-1. **Option A (`F-08`):** Bridge schema `003_learning_and_entitlements.sql` for courses, exam sets & entitlements.
-2. **Option B (`F-11`):** Copy pilot format from `content-staging/*/g4-5_hkiso_iksc_pilot.csv` → create **`g2-3_hkiso_iksc.csv`** (`L1–L2` only) and **`g6-7_hkiso_imso.csv`**; CI (`npm run verify`) validates automatically. **Note:** `F-11-Pilot` (20 Qs + 32 glossary + 20 skill_nodes) is already seeded on Supabase Cloud (`gnknstycuylfxrxvuowj`) as `qa_status = 'draft'` (fixed 3 unquoted commas in `de_vi` + added column-count guard in `contentStaging.ts`).
+## Lưu ý
+- **CRITICAL:** không chạy 11 migration của `chaund-N0` lên Cloud. Chạy `003` theo từng phần A → G, rồi chạy Security Advisor và sinh lại `database.generated.ts`.
+- Câu trả phí: xếp vào bộ đề trả phí **trước khi** duyệt, vì câu chưa xếp mặc định là miễn phí.
+- `F-10` còn chờ founder điền `VIETQR_WEBHOOK_SECRET` (`docs/SEPAY_WEBHOOK_SETUP.md`).
+- `F-09` tiếp theo: gắn đơn với tài khoản lúc đặt mua, giao diện gói học và bộ đề trong `#admin`.
