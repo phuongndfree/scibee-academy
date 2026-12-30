@@ -126,6 +126,27 @@ function pickBalancedQuestions(pool: Question[], targetTotal: number, perStrand:
   return picked;
 }
 
+function usageRankForMode(q: Question, mode: ExamMode): number {
+  const usage = q.usageType ?? 'both';
+  if (mode === 'strand_practice') {
+    if (usage === 'practice') return 0;
+    if (usage === 'both') return 1;
+    return 2;
+  }
+  if (usage === 'exam') return 0;
+  if (usage === 'both') return 1;
+  return 2;
+}
+
+/**
+ * Orders questions so mock exams (`quick10` / `full30`) prioritize real past papers
+ * (`usageType = 'exam'`) first, while `strand_practice` prioritizes `'practice'` first —
+ * gracefully falling back to the remaining pool if a grade band is not yet filled.
+ */
+export function prioritizeByUsage(pool: Question[], mode: ExamMode): Question[] {
+  return [...pool].sort((a, b) => usageRankForMode(a, mode) - usageRankForMode(b, mode));
+}
+
 /**
  * Selects a balanced 10-question diagnostic (2 per strand), a capped 30-question exam (6 per strand),
  * or up to 10 questions for single-strand topic practice — always respecting gradeBand.
@@ -136,9 +157,9 @@ export function selectQuestionsForMode(
   strandFilter?: StrandKey,
   gradeBand: ExamGradeBand = 'all'
 ): Question[] {
-  const bandPool =
+  const rawPool =
     gradeBand === 'all' ? allQuestions : allQuestions.filter((q) => matchesGradeBand(q.grade, gradeBand));
-  const pool = bandPool.length > 0 ? bandPool : allQuestions;
+  const pool = prioritizeByUsage(rawPool.length > 0 ? rawPool : allQuestions, mode);
 
   if (mode === 'full30') {
     return pickBalancedQuestions(pool, 30, 6);

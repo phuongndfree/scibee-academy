@@ -179,6 +179,45 @@ describe('gradeExam — VANDA & IKSC scoring rules', () => {
     expect(scoringModeForCertification('imso')).toBe('iksc');
   });
 
+  it('prioritizes exam questions for mock exams and practice questions for strand_practice with graceful fallback', () => {
+    const base = {
+      skillNode: 'SK-1',
+      grade: 4,
+      strandLabel: 'Vật lý',
+      level: 'L1' as const,
+      tags: ['HKISO'],
+      enHtml: 'q',
+      viText: 'q',
+      options: [],
+      correct: 'A' as const,
+      distractors: { A: '', B: '', C: '', D: '' },
+      vocabKeys: [],
+      socratic: [],
+      audit: '',
+      svg: '',
+    };
+    const mixed: Question[] = [
+      { ...base, id: 'PR-1', strandKey: 'physics', usageType: 'practice' },
+      { ...base, id: 'PR-2', strandKey: 'physics', usageType: 'practice' },
+      { ...base, id: 'PR-3', strandKey: 'biology', usageType: 'practice' },
+      { ...base, id: 'EX-1', strandKey: 'physics', usageType: 'exam' },
+      { ...base, id: 'EX-2', strandKey: 'physics', usageType: 'exam' },
+      { ...base, id: 'EX-3', strandKey: 'biology', usageType: 'exam' },
+      { ...base, id: 'BO-1', strandKey: 'physics', usageType: 'both' },
+    ];
+
+    const mockPicked = selectQuestionsForMode(mixed, 'quick10', undefined, 'g4-5');
+    const mockPhy = mockPicked.filter((q) => q.strandKey === 'physics').map((q) => q.id);
+    // Picks EX-1, EX-2 first; pads with BO-1 then PR-1, PR-2 so mock exam is not starved
+    expect(mockPhy).toEqual(['EX-1', 'EX-2', 'BO-1', 'PR-1', 'PR-2']);
+    expect(mockPicked.some((q) => q.id === 'EX-3')).toBe(true);
+    expect(mockPicked.length).toBe(7);
+
+    const practicePicked = selectQuestionsForMode(mixed, 'strand_practice', 'physics', 'g4-5');
+    expect(practicePicked.slice(0, 3).map((q) => q.id)).toEqual(['PR-1', 'PR-2', 'BO-1']);
+    expect(practicePicked.map((q) => q.id)).toEqual(['PR-1', 'PR-2', 'BO-1', 'EX-1', 'EX-2']);
+  });
+
   it('formats attempt mode labels accurately without hardcoded 30 câu (F15-Error B4)', () => {
     expect(formatAttemptModeLabel('set:HKISO Đề 1', 2)).toBe('HKISO Đề 1 (2 câu)');
     expect(formatAttemptModeLabel('set:VANDA Trial')).toBe('VANDA Trial');

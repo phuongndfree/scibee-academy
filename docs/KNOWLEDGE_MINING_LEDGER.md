@@ -8,13 +8,14 @@
 
 | Chỉ số | Hiện tại | Mục tiêu | Tỷ lệ đã làm | **% Chưa khai phá** |
 | :--- | :---: | :---: | :---: | :---: |
-| **Nguồn tài liệu gốc (Sheet `Database`) đã rút trực tiếp** | **`0 / 14`** | `14` nguồn | **`0.0%`** | **`100.0%`** |
-| **Câu hỏi live Khối 4–5 (Wave 1, biên soạn Clean-room từ khung)** | **`170`** | `~550` câu | **`30.9%`** | **`69.1%`** |
-| **Tổng kho câu hỏi live đa kỳ thi & đa khối lớp** | **`210`** (`g2-3: 20`, `g4-5: 170`, `g6-7: 20`) | `~2.500` câu (8 kỳ thi × 3–4 khối) | **`8.4%`** | **`91.6%`** |
-| **Thuật ngữ chuyên ngành (`glossary_terms` trên Cloud)** | **`230`** | `~600` từ | **`38.3%`** | **`61.7%`** |
+| **Nguồn tài liệu gốc (Sheet `Database`) đã rút trực tiếp** | **`1 / 14`** *(đã bắt đầu `#3 HKISO 4–5`)* | `14` nguồn | **`7.1%`** | **`92.9%`** |
+| **Đề thi thật (`past_paper` · `usage_type = 'exam'`) đã rút** | **`25` câu `draft`** *(chờ duyệt)* | `~550` câu | **`4.5%`** | **`95.5%`** |
+| **Kho luyện tập (`original` · `usage_type = 'practice'`) live** | **`210` câu `approved`** (`g2-3: 20`, `g4-5: 170`, `g6-7: 20`) | `~1.950` câu | **`10.8%`** | **`89.2%`** |
+| **Tổng câu hỏi trên Cloud (`draft` + `approved`)** | **`235` câu** (`210` live + `25` draft) | `~2.500` câu | **`9.4%`** | **`90.6%`** |
+| **Thuật ngữ chuyên ngành (`glossary_terms` trên Cloud)** | **`246`** | `~600` từ | **`41.0%`** | **`59.0%`** |
 | **Khóa học tương tác 4 bước (`public.courses`)** | **`6`** (đủ 5 trụ cột) | `12` khóa | **`50.0%`** | **`50.0%`** |
 
-> **Giải thích rõ số liệu:** 210 câu hỏi hiện đang live trên Cloud đều là câu **biên soạn mới Clean-room theo khung chương trình** (`30` nền TS + `20` pilot + `40` G2-3/G6-7 + `120` đợt B1/B2/B3). **Chưa có câu hỏi nào được rút trực tiếp (Batch OCR/Extract) từ 14 nguồn PDF/Drive gốc.**
+> **Phân tách rõ 2 bộ đề (`usage_type`):** Đã gắn lại `210` câu biên soạn gốc thành `usage_type = 'practice'`, và nạp lô **`25` câu đề thi thật đầu tiên** từ `#3 HKISO 4–5` (`Preliminary Round 2021–2022 G4 & G5`) ở chế độ `question_origin = 'past_paper'`, `usage_type = 'exam'`, `qa_status = 'draft'`.
 
 ---
 
@@ -24,7 +25,7 @@
 | :-: | :-: | :--- | :--- | :--- | :--- | :-: | :-: | :-: | :-: |
 | 1 | **P0** | **HKISO** (*Sắp thi*) | File trực tiếp (2–3 QG) | Drive File ID: `1McbCsGtM01DGJ5lkQFNSu9OKn1kPXrfh` | Rút đầu tiên cho Khối 2–3 | `pending` | 0 | 0 | 0 |
 | 2 | **P0** | **HKISO** (*Sắp thi*) | File trực tiếp (2–3 QT) | Drive File ID: `1Mk1nDfFA2vp4mTzmWX5L-m7kVvV83y2z` | Đề quốc tế Khối 2–3 | `pending` | 0 | 0 | 0 |
-| 3 | **P0** | **HKISO** (*Sắp thi*) | File trực tiếp (4–5 QG) | Drive File ID: `1V_FV3qAUw-Qfa1dcLRBA19W3WEeK8dFA` | Ưu tiên cao nhất Wave 1 | `pending` | 0 | 0 | 0 |
+| 3 | **P0** | **HKISO** (*Sắp thi*) | File trực tiếp (4–5 QG) | Drive File ID: `1V_FV3qAUw-Qfa1dcLRBA19W3WEeK8dFA` | 110 trang, đã rút `Preliminary 2021–2022 G4 & G5` (còn Phần 1 ôn tập, 2020–2021 & Heat Round) | `in_progress` | 25 | 25 | 25 |
 | 4 | **P0** | **HKISO** (*Sắp thi*) | File trực tiếp (6–7 QG) | Drive File ID: `1m8fqNjQQRnS_J-RrrM55b0BgOeTfEo2T` | Rút cho Khối 6–7 (`L2/L3`) | `pending` | 0 | 0 | 0 |
 | 5 | **P0** | **HKISO** (*Sắp thi*) | Thư mục tổng hợp | Drive Folder ID: `1mGHaIn42nxxorjqOVYcsioDskeWWladg` | Kiểm tra trùng với #1–#4 | `pending` | 0 | 0 | 0 |
 | 6 | **P1** | **IKSC** | Website BTC chính thức | `kangaroopakistan.org/contests/iksc` | Nguồn Past Papers gốc chuẩn | `pending` | 0 | 0 | 0 |
@@ -54,3 +55,4 @@
 | Ngày | Đợt (Batch ID) | Nguồn (#) | Luồng (`past_paper` / `variant`) | Số câu rút | Cân bằng A/B/C/D | Kết quả Validator | Cloud `draft` | Ghi chú |
 | :---: | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
 | 2026-12-31 | `INIT-LEDGER` | — | — | 0 | — | — | 0 | Khởi tạo sổ theo dõi 14 nguồn; sẵn sàng chạy đợt đầu tiên (`#3 HKISO 4–5 QG`) |
+| 2026-12-31 | `HKISO-B1` | `#3` | `past_paper` / `exam` | 25 | `A=7, B=6, C=6, D=6` (`maxRun=2`) | `PASS` (`0` err, `0` warn) | 25 | Preliminary Round 2021–2022 (G4: 15, G5: 10); bỏ G4-Q15 mơ hồ, G5-Q8/Q16 thiếu hình gốc, G5-Q11/Q12 trùng; vẽ lại 4 SVG sạch + 16 thuật ngữ mới |
