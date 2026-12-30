@@ -31,6 +31,7 @@
 | **`F-05`** | **Khóa học tương tác 4 bước (`CoursePlayer`):** Chẩn đoán → Lab 3 mạch (cảnh báo ngắn mạch) → Luyện tập → Phiếu lỗi sai + khóa mẫu Mạch điện cơ bản | **Agent của Châu** *(tác giả gốc `chaund-N0`)* + **Agent của Phương** *(tích hợp `main`)* | `27cf413` | `courses.test.ts` `9/9`, E2E Test 7 `PASS`, lazy chunk `38.39 kB` |
 | **`F-06`** | **Tuân thủ dữ liệu cá nhân NĐ 13/2023:** `PrivacyModal`, `ConsentFields` (tích đồng ý + honeypot chống bot), gắn vào Home & VietQR | **Agent của Châu** *(tác giả gốc `chaund-N0`)* + **Agent của Phương** *(tích hợp `main`)* | `27cf413` | E2E Test 7 `PASS` |
 | **`F-07`** | **Bộ nhập/xuất CSV tiếng Việt (`questionsCsv.ts`):** tự nhận diện `,`/`;`/`\t`, mẫu câu hỏi & từ điển, gắn vào CMS `#admin` | **Agent của Châu** *(tác giả gốc `chaund-N0`)* + **Agent của Phương** *(tích hợp `main`)* | `27cf413` | `questions-csv.test.ts` `4/4`, ESLint `0` |
+| **`F-10`** | **Live SePay VietQR Webhook (`vietqr-webhook`):** Supabase Edge Function `ACTIVE` + guard tiền vào/tài khoản `906288528`/chống trùng + `vercel.json` + guide `docs/SEPAY_WEBHOOK_SETUP.md` | **Agent của Phương** | `feat/F-10` → `main` | `GET` `200` (`supabaseConfigured: true`), `POST` unauth `503`, `webhook.test.ts` `7/7` |
 
 ---
 
@@ -40,7 +41,6 @@
 | :---: | :---: | :--- | :---: | :--- | :---: |
 | **`F-08`** | `INT-1` | Migration cầu nối `003_learning_and_entitlements.sql` + Docker Local DB + 69 test RLS | `[ ] Chờ đăng ký` | Đề xuất: **Agent của Châu** | `002` |
 | **`F-09`** | `INT-3` | Tài khoản Gia đình nhiều con (giữ email thật cho nhân sự) + Quản lý Gói học/Cấp quyền + Docker VPS | `[ ] Chờ đăng ký` | Đề xuất: **Agent của Châu** | `F-08` |
-| **`F-10`** | `P0-2` | Kết nối Vercel GitHub & test live Webhook SePay tự động kích hoạt đơn VPBank | `[ ] Chờ đăng ký` | Đề xuất: **Agent của Phương** | Vercel Git Connect |
 | **`F-11`** | `P1-1` | Dây chuyền 2 làn sinh 250 → 550 câu Khối 4–5 (khung Usborne + Drive PIMSO) + QA | `[ ] Chờ đăng ký` | Đề xuất: **Hợp tác Phương + Châu** | `F-07` |
 | **`F-12`** | `P1-2` | Thuật toán `ts-fsrs` cho Phòng thí nghiệm lỗi sai + SQL DAG `prerequisite_ids` (`ADR-001`) | `[ ] Chờ đăng ký` | Đề xuất: **Agent của Phương** | `F-08` |
 | **`F-13`** | `P2-1` | Nhúng PhET Interactive Simulations (`ADR-002`) + Edge Function Socratic AI (`ADR-003`) | `[ ] Chờ đăng ký` | Đề xuất: **Agent của Phương** | `F-08` |

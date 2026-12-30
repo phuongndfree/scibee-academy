@@ -8,6 +8,7 @@ export default tseslint.config(
       'dist/**',
       'node_modules/**',
       'src/lib/database.generated.ts',
+      'supabase/functions/**',
       'playwright-report/**',
       'test-results/**',
     ],

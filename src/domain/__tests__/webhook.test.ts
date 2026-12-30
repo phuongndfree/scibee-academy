@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   buildOrderActivationPatchUrl,
+  isMatchingAccount,
   parseVietQrWebhook,
   validateWebhookSecret,
 } from '../webhook';
@@ -26,6 +27,7 @@ describe('parseVietQrWebhook', () => {
     expect(parsed.orderCode).toBeNull();
     expect(parsed.transferAmount).toBe(249000);
     expect(parsed.txId).toBe('tx-1');
+    expect(parsed.isIncoming).toBe(true);
   });
 
   it('extracts normalized orderCode case-insensitively', () => {
@@ -33,9 +35,31 @@ describe('parseVietQrWebhook', () => {
       description: 'CK scibee906288 hoc phi VANDA',
       amount: 249000,
       referenceCode: 'REF-88',
+      transferType: 'in',
+      accountNumber: '906288528',
     });
     expect(parsed.orderCode).toBe('SCIBEE 906288');
     expect(parsed.txId).toBe('REF-88');
+    expect(parsed.isIncoming).toBe(true);
+    expect(parsed.accountNumber).toBe('906288528');
+  });
+
+  it('flags outgoing transfers so they never activate an order', () => {
+    const parsed = parseVietQrWebhook({
+      content: 'SCIBEE 906288 hoan tien',
+      transferAmount: 249000,
+      transferType: 'out',
+    });
+    expect(parsed.isIncoming).toBe(false);
+  });
+});
+
+describe('isMatchingAccount', () => {
+  it('accepts expected VPBank account or omitted account, rejects others', () => {
+    expect(isMatchingAccount('906288528')).toBe(true);
+    expect(isMatchingAccount('906 288 528')).toBe(true);
+    expect(isMatchingAccount('')).toBe(true);
+    expect(isMatchingAccount('111222333')).toBe(false);
   });
 });
 
