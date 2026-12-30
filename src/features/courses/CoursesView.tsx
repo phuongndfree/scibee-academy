@@ -4,6 +4,9 @@ import type { Course, CourseContent } from '../../domain/courses/types';
 import sampleCircuitRaw from '../../data/course_circuit_sample.json';
 import bioPhotosynthesisRaw from '../../data/courses/bio_photosynthesis_g45.json';
 import phyLeverRaw from '../../data/courses/phy_lever_g45.json';
+import spaEclipseRaw from '../../data/courses/spa_eclipse_g45.json';
+import cheMixturesRaw from '../../data/courses/che_mixtures_g45.json';
+import earWaterCycleRaw from '../../data/courses/ear_water_cycle_g45.json';
 import { CoursePlayer } from './CoursePlayer';
 
 const AVAILABLE_COURSES: Course[] = [
@@ -19,10 +22,23 @@ const AVAILABLE_COURSES: Course[] = [
     id: 'luc-don-bay-archimedes',
     ...(phyLeverRaw as unknown as CourseContent),
   },
+  {
+    id: 'he-mat-troi-nhat-thuc-pha-trang',
+    ...(spaEclipseRaw as unknown as CourseContent),
+  },
+  {
+    id: 'hon-hop-hoa-tan-tach-chat',
+    ...(cheMixturesRaw as unknown as CourseContent),
+  },
+  {
+    id: 'vong-tuan-hoan-nuoc-khi-hau',
+    ...(earWaterCycleRaw as unknown as CourseContent),
+  },
 ].sort((a, b) => a.position - b.position);
 
 const UPCOMING_COURSES = [
-  { title: 'Hệ Mặt Trời, Nhật thực & Pha Trăng', strand: 'Thiên văn', grades: 'Lớp 4–6', wave: 'Đợt 2 · 01/03/2027' },
+  { title: 'Ánh sáng, Phản xạ & Thấu kính', strand: 'Vật lý', grades: 'Lớp 5–7', wave: 'Giai đoạn 2 · Mở rộng IMSO' },
+  { title: 'Tế bào & Cơ thể người chuyên sâu IMSO', strand: 'Sinh học', grades: 'Lớp 5–7', wave: 'Giai đoạn 2 · Mở rộng IMSO' },
 ];
 
 export function CoursesView() {

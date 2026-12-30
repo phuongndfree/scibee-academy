@@ -79,12 +79,12 @@ export function HomeView({ config, onNavigate, onOpenQr, onOpenPrivacy }: HomeVi
               onClick={() => onNavigate('labs')}
               className="inline-flex items-center gap-2 rounded-xl border border-[var(--cyan)] bg-[var(--cyan-soft)] px-5 py-3 text-sm font-bold text-[var(--cyan)] hover:opacity-90 cursor-pointer"
             >
-              <Atom size={17} /> Thử 3 Lab vật lý tương tác
+              <Atom size={17} /> Thử 6 Lab đủ 5 trụ cột
             </button>
           </div>
 
           <p className="text-xs text-[var(--muted)]">
-            ✓ Không yêu cầu đăng nhập để thi thử &nbsp;·&nbsp; ✓ Chấm tự động đúng luật VANDA &amp; Kangaroo IKSC &nbsp;·&nbsp; ✓ Giải thích rõ từng đáp án đúng/sai
+            ✓ 6 khóa học 4 bước miễn phí &nbsp;·&nbsp; ✓ 4 luật chấm Olympic (IKSC, VANDA, HKISO, PIMSO) &nbsp;·&nbsp; ✓ 170+ thuật ngữ song ngữ chạm-dịch
           </p>
         </div>
       </section>
@@ -95,12 +95,12 @@ export function HomeView({ config, onNavigate, onOpenQr, onOpenPrivacy }: HomeVi
           {
             icon: <Volume2 size={20} className="text-blue-600" />,
             title: 'Chạm-dịch & phát âm',
-            desc: '45+ thuật ngữ Lý–Hóa–Sinh–Trái đất–Thiên văn tích hợp ngay trong câu hỏi. Không phá nhịp đọc đề thi tiếng Anh.',
+            desc: '170+ thuật ngữ Lý–Hóa–Sinh–Trái đất–Thiên văn tích hợp ngay trong đề thi và 6 khóa học 4 bước.',
           },
           {
             icon: <Atom size={20} className="text-cyan-600" />,
-            title: '3 Lab tính vật lý thật',
-            desc: 'Đứt bóng B1 ở mạch song song thì B2 giữ nguyên độ sáng; kéo cân đòn bẩy Archimedes; quay quỹ đạo Nhật thực 2 góc nhìn.',
+            title: '6 Lab đủ 5 trụ cột',
+            desc: 'Mạch điện Ohm, Đòn bẩy Archimedes, Nhật thực 2 góc nhìn, Quang hợp, Tách hỗn hợp Hóa học & Vòng tuần hoàn Nước.',
           },
           {
             icon: <FileDown size={20} className="text-emerald-600" />,

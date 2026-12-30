@@ -4,7 +4,7 @@
 -- =====================================================================
 
 -- Mở rộng danh sách lab hợp lệ trong private.course_problem:
--- thêm 'lever' (Khóa #3: Lực & Đòn bẩy Archimedes) và 'eclipse' (Khóa #4: Hệ Mặt Trời, Nhật thực & Pha Trăng).
+-- thêm 'lever', 'eclipse', 'separation', 'water_cycle' (đủ 6 khóa & 6 lab trên main).
 create or replace function private.course_problem(d jsonb)
 returns text language plpgsql immutable set search_path = '' as $$
 declare
@@ -14,7 +14,7 @@ begin
     if length(trim(coalesce(d ->> k, ''))) not between 1 and 1000 then return 'missing_' || k; end if;
   end loop;
   if coalesce(d ->> 'access', '') not in ('free', 'paid') then return 'invalid_access'; end if;
-  if coalesce(d ->> 'lab', '') not in ('circuit', 'photosynthesis', 'lever', 'eclipse', 'none') then return 'invalid_lab'; end if;
+  if coalesce(d ->> 'lab', '') not in ('circuit', 'photosynthesis', 'lever', 'eclipse', 'separation', 'water_cycle', 'none') then return 'invalid_lab'; end if;
   if coalesce(d ->> 'position', '') !~ '^[0-9]{1,3}$' then return 'invalid_position'; end if;
   foreach k in array array['terms', 'concepts', 'misconceptions', 'questions'] loop
     if jsonb_typeof(d -> k) is distinct from 'array' then return 'missing_' || k; end if;

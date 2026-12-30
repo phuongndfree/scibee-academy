@@ -1,0 +1,276 @@
+{
+  "title_vi": "Hỗn hợp, Hòa tan & Tách chất",
+  "title_en": "Mixtures, Dissolving & Separation",
+  "strand": "Hóa học",
+  "grades": "Lớp 4–5",
+  "summary": "Phân biệt chất tan/không tan và chọn đúng kỹ thuật tách chất: Lọc, Cô cạn, Nam châm và Chiết gạn. Có Lab thí nghiệm tách 4 hỗn hợp trực tiếp.",
+  "access": "free",
+  "lab": "separation",
+  "position": 5,
+  "terms": [
+    {
+      "term_id": "t_mixture",
+      "term_en": "mixture",
+      "ipa": "/ˈmɪkstʃər/",
+      "term_vi": "hỗn hợp",
+      "def_vi_simple": "Hai hay nhiều chất trộn lẫn vào nhau nhưng mỗi chất vẫn giữ nguyên tính chất riêng.",
+      "example_en": "Sand and water form a mixture that can be separated."
+    },
+    {
+      "term_id": "t_solution",
+      "term_en": "solution",
+      "ipa": "/səˈluːʃən/",
+      "term_vi": "dung dịch",
+      "def_vi_simple": "Hỗn hợp đồng nhất khi chất tan hòa tan hoàn toàn vào chất lỏng.",
+      "example_en": "Saltwater is a clear solution."
+    },
+    {
+      "term_id": "t_soluble",
+      "term_en": "soluble",
+      "ipa": "/ˈsɒljəbəl/",
+      "term_vi": "tan được",
+      "def_vi_simple": "Tính chất của một chất có thể hòa tan trong chất lỏng như nước.",
+      "example_en": "Sugar and salt are soluble in water."
+    },
+    {
+      "term_id": "t_insoluble",
+      "term_en": "insoluble",
+      "ipa": "/ɪnˈsɒljəbəl/",
+      "term_vi": "không tan",
+      "def_vi_simple": "Tính chất của chất không hòa tan được trong nước mà lắng xuống hoặc nổi lên.",
+      "example_en": "Sand is insoluble in water."
+    },
+    {
+      "term_id": "t_filtration",
+      "term_en": "filtration",
+      "ipa": "/fɪlˈtreɪʃən/",
+      "term_vi": "sự lọc",
+      "def_vi_simple": "Phương pháp dùng giấy lọc hoặc màng lọc để tách chất rắn không tan khỏi chất lỏng.",
+      "example_en": "Filtration traps sand while letting clean water pass."
+    },
+    {
+      "term_id": "t_evap_sep",
+      "term_en": "evaporation",
+      "ipa": "/ɪˌvæpəˈreɪʃən/",
+      "term_vi": "sự bay hơi / cô cạn",
+      "def_vi_simple": "Làm nước chuyển thành hơi để thu lại chất rắn đã hòa tan như muối.",
+      "example_en": "Evaporation leaves salt crystals behind."
+    },
+    {
+      "term_id": "t_magnetic",
+      "term_en": "magnetic",
+      "ipa": "/mæɡˈnetɪk/",
+      "term_vi": "có từ tính",
+      "def_vi_simple": "Vật liệu bị nam châm hút mạnh như sắt, thép, niken.",
+      "example_en": "Iron filings are magnetic, but sand is not."
+    },
+    {
+      "term_id": "t_decanting",
+      "term_en": "decanting",
+      "ipa": "/dɪˈkæntɪŋ/",
+      "term_vi": "chiết / gạn tách lớp",
+      "def_vi_simple": "Tách hai chất lỏng không tan vào nhau dựa vào sự khác nhau về khối lượng riêng.",
+      "example_en": "Decanting separates floating oil from water below."
+    },
+    {
+      "term_id": "t_residue",
+      "term_en": "residue",
+      "ipa": "/ˈrezɪdjuː/",
+      "term_vi": "chất cặn giữ lại",
+      "def_vi_simple": "Phần chất rắn còn đọng lại trên giấy lọc sau khi lọc xong.",
+      "example_en": "The sand left on the filter paper is the residue."
+    },
+    {
+      "term_id": "t_filtrate",
+      "term_en": "filtrate",
+      "ipa": "/ˈfɪltreɪt/",
+      "term_vi": "nước lọc",
+      "def_vi_simple": "Phần chất lỏng trong suốt đã chảy qua giấy lọc xuống cốc.",
+      "example_en": "The clear water in the beaker is the filtrate."
+    }
+  ],
+  "concepts": [
+    { "concept_id": "c_solubility", "topic": "Soluble vs Insoluble", "topic_vi": "Chất tan & không tan" },
+    { "concept_id": "c_filter", "topic": "Filtration", "topic_vi": "Kỹ thuật Lọc chất rắn không tan" },
+    { "concept_id": "c_evap", "topic": "Evaporation", "topic_vi": "Cô cạn thu hồi chất tan" },
+    { "concept_id": "c_mag_dec", "topic": "Magnet & Decanting", "topic_vi": "Nam châm & Chiết tách lớp" }
+  ],
+  "misconceptions": [
+    {
+      "misconception_id": "m_sugar_gone",
+      "concept_id": "c_solubility",
+      "label_vi": "Nghĩ muối hoặc đường khi hòa tan thì biến mất hoàn toàn",
+      "fix_vi": "Chất tan vẫn còn trong nước dưới dạng các hạt siêu nhỏ. Ta có thể thu hồi lại bằng cách cô cạn nước."
+    },
+    {
+      "misconception_id": "m_filter_salt",
+      "concept_id": "c_filter",
+      "label_vi": "Tưởng giấy lọc tách được muối ăn khỏi nước muối",
+      "fix_vi": "Giấy lọc chỉ giữ được hạt rắn không tan như cát. Hạt muối đã tan quá nhỏ nên đi xuyên qua giấy lọc cùng nước."
+    },
+    {
+      "misconception_id": "m_magnet_all_metals",
+      "concept_id": "c_mag_dec",
+      "label_vi": "Nhầm nam châm hút được mọi chất rắn kể cả cát",
+      "fix_vi": "Nam châm chỉ hút vật liệu có từ tính như sắt, thép; không hút cát, gỗ hay nhựa."
+    },
+    {
+      "misconception_id": "m_oil_sink",
+      "concept_id": "c_mag_dec",
+      "label_vi": "Nhầm dầu ăn hòa tan hoặc chìm xuống dưới nước",
+      "fix_vi": "Dầu ăn không tan trong nước và nhẹ hơn nước nên nổi thành một lớp phía trên."
+    }
+  ],
+  "questions": [
+    {
+      "question_id": "cq_d1",
+      "stage": "diagnostic",
+      "concept_id": "c_filter",
+      "term_ids": ["t_filtration", "t_insoluble", "t_residue"],
+      "stem_en": "Which method best separates sand from water?",
+      "stem_vi_hint": "Phương pháp nào tốt nhất để tách cát khỏi nước?",
+      "options": [
+        { "id": "a", "text_en": "Filtration using filter paper", "is_correct": true },
+        { "id": "b", "text_en": "Magnetic attraction", "is_correct": false, "misconception_id": "m_magnet_all_metals" },
+        { "id": "c", "text_en": "Adding more salt", "is_correct": false, "misconception_id": "m_sugar_gone" },
+        { "id": "d", "text_en": "Shaking the beaker faster", "is_correct": false, "misconception_id": "m_oil_sink" }
+      ],
+      "explanation_vi": "Cát không tan trong nước và hạt cát lớn hơn lỗ giấy lọc, nên lọc là cách tách sạch và nhanh nhất."
+    },
+    {
+      "question_id": "cq_d2",
+      "stage": "diagnostic",
+      "concept_id": "c_evap",
+      "term_ids": ["t_soluble", "t_solution", "t_evap_sep"],
+      "stem_en": "Why does filtration fail to separate dissolved salt from saltwater?",
+      "stem_vi_hint": "Vì sao lọc bằng giấy lọc không tách được muối đã hòa tan khỏi nước muối?",
+      "options": [
+        { "id": "a", "text_en": "Dissolved salt particles are tiny and pass through filter paper", "is_correct": true },
+        { "id": "b", "text_en": "Salt vanishes forever when it touches water", "is_correct": false, "misconception_id": "m_sugar_gone" },
+        { "id": "c", "text_en": "Salt sticks permanently to magnets", "is_correct": false, "misconception_id": "m_magnet_all_metals" },
+        { "id": "d", "text_en": "Filter paper melts in cold water", "is_correct": false, "misconception_id": "m_filter_salt" }
+      ],
+      "explanation_vi": "Muối hòa tan tạo thành các hạt siêu nhỏ đi xuyên qua lỗ giấy lọc cùng nước, phải dùng cô cạn (bay hơi) mới tách được."
+    },
+    {
+      "question_id": "cq_d3",
+      "stage": "diagnostic",
+      "concept_id": "c_mag_dec",
+      "term_ids": ["t_magnetic", "t_mixture"],
+      "stem_en": "How can you quickly separate iron filings mixed with dry sand?",
+      "stem_vi_hint": "Làm cách nào tách nhanh mạt sắt trộn lẫn trong cát khô?",
+      "options": [
+        { "id": "a", "text_en": "Move a magnet over the mixture", "is_correct": true },
+        { "id": "b", "text_en": "Pour it through dry filter paper", "is_correct": false, "misconception_id": "m_filter_salt" },
+        { "id": "c", "text_en": "Wait for the sand to float above oil", "is_correct": false, "misconception_id": "m_oil_sink" },
+        { "id": "d", "text_en": "Dissolve both in cool water", "is_correct": false, "misconception_id": "m_sugar_gone" }
+      ],
+      "explanation_vi": "Sắt có từ tính nên bị nam châm hút hết lên, trong khi cát không có từ tính nên nằm lại trên khay."
+    },
+    {
+      "question_id": "cq_d4",
+      "stage": "diagnostic",
+      "concept_id": "c_mag_dec",
+      "term_ids": ["t_decanting", "t_insoluble"],
+      "stem_en": "Cooking oil is poured into water and left to settle. What do you observe?",
+      "stem_vi_hint": "Đổ dầu ăn vào nước rồi để yên, bạn quan sát thấy điều gì?",
+      "options": [
+        { "id": "a", "text_en": "Oil floats as a separate layer on top of water", "is_correct": true },
+        { "id": "b", "text_en": "Oil dissolves completely like salt", "is_correct": false, "misconception_id": "m_sugar_gone" },
+        { "id": "c", "text_en": "Oil sinks tightly beneath the water", "is_correct": false, "misconception_id": "m_oil_sink" },
+        { "id": "d", "text_en": "A magnet pulls the oil out", "is_correct": false, "misconception_id": "m_magnet_all_metals" }
+      ],
+      "explanation_vi": "Dầu ăn không tan trong nước và có khối lượng riêng nhỏ hơn nước nên nổi thành lớp riêng phía trên."
+    },
+    {
+      "question_id": "cq_p1",
+      "stage": "practice",
+      "concept_id": "c_evap",
+      "term_ids": ["t_evap_sep", "t_solution"],
+      "stem_en": "Which process recovers solid salt crystals from a saltwater solution?",
+      "stem_vi_hint": "Quá trình nào giúp thu hồi lại tinh thể muối từ nước muối?",
+      "options": [
+        { "id": "a", "text_en": "Evaporation", "is_correct": true },
+        { "id": "b", "text_en": "Filtration", "is_correct": false, "misconception_id": "m_filter_salt" },
+        { "id": "c", "text_en": "Magnetic attraction", "is_correct": false, "misconception_id": "m_magnet_all_metals" },
+        { "id": "d", "text_en": "Adding oil", "is_correct": false, "misconception_id": "m_oil_sink" }
+      ],
+      "explanation_vi": "Khi đun nóng (cô cạn), nước bay hơi thành khí còn muối ở lại tạo tinh thể rắn."
+    },
+    {
+      "question_id": "cq_p2",
+      "stage": "practice",
+      "concept_id": "c_filter",
+      "term_ids": ["t_residue", "t_filtrate", "t_filtration"],
+      "stem_en": "When filtering muddy water, what is the clear liquid collected in the beaker called?",
+      "stem_vi_hint": "Khi lọc nước đục, phần chất lỏng trong chảy xuống cốc gọi là gì?",
+      "options": [
+        { "id": "a", "text_en": "Filtrate", "is_correct": true },
+        { "id": "b", "text_en": "Residue", "is_correct": false, "misconception_id": "m_filter_salt" },
+        { "id": "c", "text_en": "Magnet", "is_correct": false, "misconception_id": "m_magnet_all_metals" },
+        { "id": "d", "text_en": "Solid salt", "is_correct": false, "misconception_id": "m_sugar_gone" }
+      ],
+      "explanation_vi": "Phần chất lỏng chảy qua giấy lọc gọi là nước lọc (filtrate); chất rắn bị giữ lại trên giấy lọc gọi là cặn (residue)."
+    },
+    {
+      "question_id": "cq_p3",
+      "stage": "practice",
+      "concept_id": "c_solubility",
+      "term_ids": ["t_soluble", "t_solution"],
+      "stem_en": "You stir 10 g of sugar into 100 g of water until it looks clear. What is the mass of the solution?",
+      "stem_vi_hint": "Khuấy tan 10 g đường vào 100 g nước cho đến khi trong suốt. Khối lượng dung dịch là bao nhiêu?",
+      "options": [
+        { "id": "a", "text_en": "110 g", "is_correct": true },
+        { "id": "b", "text_en": "100 g because sugar disappeared", "is_correct": false, "misconception_id": "m_sugar_gone" },
+        { "id": "c", "text_en": "90 g", "is_correct": false, "misconception_id": "m_sugar_gone" },
+        { "id": "d", "text_en": "10 g", "is_correct": false, "misconception_id": "m_filter_salt" }
+      ],
+      "explanation_vi": "Đường hòa tan không hề biến mất nên tổng khối lượng được bảo toàn: 100 g + 10 g = 110 g."
+    },
+    {
+      "question_id": "cq_p4",
+      "stage": "practice",
+      "concept_id": "c_mag_dec",
+      "term_ids": ["t_decanting", "t_mixture"],
+      "stem_en": "Which separation method is safest and fastest for separating oil from water?",
+      "stem_vi_hint": "Cách nào an toàn và nhanh nhất để tách dầu ăn khỏi nước?",
+      "options": [
+        { "id": "a", "text_en": "Decanting (using a separating funnel)", "is_correct": true },
+        { "id": "b", "text_en": "Using a strong magnet", "is_correct": false, "misconception_id": "m_magnet_all_metals" },
+        { "id": "c", "text_en": "Boiling the oil at very high heat", "is_correct": false, "misconception_id": "m_oil_sink" },
+        { "id": "d", "text_en": "Dissolving the oil with filter paper", "is_correct": false, "misconception_id": "m_filter_salt" }
+      ],
+      "explanation_vi": "Hai chất lỏng không tan đã phân lớp rõ rệt nên chỉ cần chiết / gạn mở khóa để nước chảy ra trước."
+    },
+    {
+      "question_id": "cq_p5",
+      "stage": "practice",
+      "concept_id": "c_filter",
+      "term_ids": ["t_filtration", "t_magnetic"],
+      "stem_en": "Why does filtration NOT separate iron filings from sand?",
+      "stem_vi_hint": "Vì sao không thể dùng giấy lọc để tách mạt sắt khỏi cát?",
+      "options": [
+        { "id": "a", "text_en": "Both are insoluble solids trapped together on the paper", "is_correct": true },
+        { "id": "b", "text_en": "Iron dissolves in air", "is_correct": false, "misconception_id": "m_sugar_gone" },
+        { "id": "c", "text_en": "Sand is magnetic", "is_correct": false, "misconception_id": "m_magnet_all_metals" },
+        { "id": "d", "text_en": "Oil blocks the paper", "is_correct": false, "misconception_id": "m_oil_sink" }
+      ],
+      "explanation_vi": "Cả hai đều là hạt rắn không tan nên đều nằm lại trên giấy lọc; cần dùng nam châm để tách dựa vào từ tính."
+    },
+    {
+      "question_id": "cq_p6",
+      "stage": "practice",
+      "concept_id": "c_solubility",
+      "term_ids": ["t_insoluble", "t_soluble"],
+      "stem_en": "Which pair lists one soluble substance and one insoluble substance in water?",
+      "stem_vi_hint": "Cặp chất nào gồm 1 chất tan được và 1 chất không tan trong nước?",
+      "options": [
+        { "id": "a", "text_en": "Salt (soluble) and sand (insoluble)", "is_correct": true },
+        { "id": "b", "text_en": "Salt and sugar", "is_correct": false, "misconception_id": "m_sugar_gone" },
+        { "id": "c", "text_en": "Sand and iron filings", "is_correct": false, "misconception_id": "m_filter_salt" },
+        { "id": "d", "text_en": "Oil and sand", "is_correct": false, "misconception_id": "m_oil_sink" }
+      ],
+      "explanation_vi": "Muối tan tốt trong nước tạo dung dịch, còn cát không tan trong nước."
+    }
+  ]
+}

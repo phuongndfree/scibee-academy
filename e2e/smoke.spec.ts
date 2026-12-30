@@ -26,7 +26,7 @@ test.describe('SciBee Academy — E2E Smoke Suite', () => {
     page.on('pageerror', (e) => errors.push(e.message));
 
     await page.goto('/');
-    await page.getByRole('tab', { name: /Thi thử 30 câu/i }).click();
+    await page.getByRole('tab', { name: /Thi thử & Luyện đề/i }).click();
     await expect(page.getByRole('heading', { name: /Thư viện bộ đề chính thức/i })).toBeVisible();
     await page.getByRole('button', { name: /Bắt đầu làm bài ngay/i }).click();
     await page.getByRole('button', { name: /Vào làm luôn/i }).click();
@@ -52,12 +52,12 @@ test.describe('SciBee Academy — E2E Smoke Suite', () => {
     expect(errors).toEqual([]);
   });
 
-  test('3. Interactive Labs: Circuit B1 blow keeps B2 at 6.00W, Lever & Eclipse render', async ({ page }) => {
+  test('3. Interactive Labs: 6 labs across all 5 strands render cleanly', async ({ page }) => {
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
 
     await page.goto('/');
-    await page.getByRole('tab', { name: /3 Lab tương tác/i }).click();
+    await page.getByRole('tab', { name: /6 Lab tương tác/i }).click();
     await expect(page.getByText('6.00 W').first()).toBeVisible();
 
     await page.getByRole('button', { name: /Bóng B1/i }).click();
@@ -69,6 +69,12 @@ test.describe('SciBee Academy — E2E Smoke Suite', () => {
 
     await page.getByRole('button', { name: /Nhật thực/i }).click();
     await expect(page.getByText(/NHẬT THỰC!/i)).toBeVisible();
+
+    await page.getByRole('button', { name: /Tách hỗn hợp/i }).click();
+    await expect(page.getByRole('heading', { name: /Lab Hóa học: Tách hỗn hợp/i })).toBeVisible();
+
+    await page.getByRole('button', { name: /Vòng tuần hoàn Nước/i }).click();
+    await expect(page.getByRole('heading', { name: /Lab Trái đất: Vòng tuần hoàn Nước/i })).toBeVisible();
     expect(errors).toEqual([]);
   });
 
@@ -198,6 +204,36 @@ test.describe('SciBee Academy — E2E Smoke Suite', () => {
     await page.getByLabel(/Khối lượng m1/i).fill('40');
     await page.getByLabel(/Khối lượng m1/i).dispatchEvent('input');
     await expect(page.getByText('NGHIÊNG TRÁI')).toBeVisible();
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth
+    );
+    expect(overflow).toBeLessThanOrEqual(2);
+    expect(errors).toEqual([]);
+  });
+
+  test('11. Sponsor Blitz: 6 courses visible, Separation Lab magnet success, Topic Practice + HKISO rule', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+
+    await page.goto('/');
+    await page.getByRole('tab', { name: /Khóa học/i }).click();
+    await expect(page.locator('[data-course-id]')).toHaveCount(6);
+
+    await page.locator('[data-course-id="hon-hop-hoa-tan-tach-chat"]').getByRole('button', { name: /Vào học miễn phí/i }).click();
+    await page.getByRole('button', { name: /2\. Lab/i }).click();
+    await page.getByRole('button', { name: /Mạt sắt \+ Cát/i }).click();
+    await page.getByRole('button', { name: /Nam châm/i }).click();
+    await expect(page.getByText(/Tách thành công \(100%\)/i)).toBeVisible();
+
+    await page.getByRole('tab', { name: /Thi thử & Luyện đề/i }).click();
+    await page.getByRole('button', { name: /Luyện tập theo từng Trụ cột/i }).click();
+    await page.getByRole('button', { name: 'Hóa học', exact: true }).click();
+    await page.getByRole('button', { name: /Luật HKISO/i }).click();
+    await page.getByRole('button', { name: /Bắt đầu làm bài ngay/i }).click();
+    await page.getByRole('button', { name: /Vào làm luôn/i }).click();
+    await expect(page.getByText(/Bài tập chuyên đề/i)).toBeVisible();
 
     await page.setViewportSize({ width: 390, height: 844 });
     const overflow = await page.evaluate(

@@ -57,7 +57,7 @@ test('phát hành ghi người duyệt; sửa nháp không đổi bản đang m�
   assert.equal(db.sql(`select p.full_name from courses c join profiles p on p.id = c.published_by`), 'Chủ');
 });
 
-test('migration 005: cho phép lab lever và eclipse, vẫn chặn lab lạ', async () => {
+test('migration 005: cho phép lever, eclipse, separation, water_cycle; vẫn chặn lab lạ', async () => {
   const leverId = 'luc-don-bay-archimedes';
   const leverRaw = JSON.parse(readFileSync(new URL('../../src/data/courses/phy_lever_g45.json', import.meta.url), 'utf8'));
   ok(await save('admin', leverId, leverRaw, null));
@@ -65,15 +65,19 @@ test('migration 005: cho phép lab lever và eclipse, vẫn chặn lab lạ', as
   assert.equal((await db.rpc('anon', 'get_course', { p_id: leverId })).body.lab, 'lever');
   ok(await db.rpc('admin', 'unpublish_course', { p_id: leverId }));
 
-  const eclipseId = 'he-mat-troi-nhat-thuc';
-  const eclipseDraft = { ...sample, lab: 'eclipse', position: 4 };
-  ok(await save('admin', eclipseId, eclipseDraft, null));
-  ok(await publish('admin', eclipseId, 1));
-  assert.equal((await db.rpc('anon', 'get_course', { p_id: eclipseId })).body.lab, 'eclipse');
-  ok(await db.rpc('admin', 'unpublish_course', { p_id: eclipseId }));
+  for (const [cid, lab, pos] of [
+    ['he-mat-troi-nhat-thuc', 'eclipse', 4],
+    ['hon-hop-tach-chat', 'separation', 5],
+    ['vong-tuan-hoan-nuoc', 'water_cycle', 6],
+  ]) {
+    ok(await save('admin', cid, { ...sample, lab, position: pos }, null));
+    ok(await publish('admin', cid, 1));
+    assert.equal((await db.rpc('anon', 'get_course', { p_id: cid })).body.lab, lab);
+    ok(await db.rpc('admin', 'unpublish_course', { p_id: cid }));
+  }
 
   const badId = 'lab-khong-hop-le';
-  ok(await save('admin', badId, { ...sample, lab: 'unknown', position: 5 }, null));
+  ok(await save('admin', badId, { ...sample, lab: 'unknown', position: 7 }, null));
   fails(await publish('admin', badId, 1), 'invalid_lab');
 });
 

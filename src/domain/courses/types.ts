@@ -40,7 +40,7 @@ export interface CourseInfo {
   summary: string;
   access: 'free' | 'paid';
   /** Lab đi kèm. 'none': khóa không có bước Lab. */
-  lab: 'circuit' | 'photosynthesis' | 'lever' | 'eclipse' | 'none';
+  lab: 'circuit' | 'photosynthesis' | 'lever' | 'eclipse' | 'separation' | 'water_cycle' | 'none';
   /** Thứ tự trên trang /course, số nhỏ lên trước. */
   position: number;
 }
