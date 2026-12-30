@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Check, Copy, ShieldCheck, X } from 'lucide-react';
 import type { PreSaleOrder, SiteConfig } from '../types';
 import { buildVietQrUrl, DELIVERY_WAVES, formatVnd } from '../config/site';
+import { generateOrderCode } from '../domain/webhook';
 import { getRefCodeFromUrl, saveOrder, updateOrderStatus } from '../lib/storage';
 import { ConsentFields } from './ConsentFields';
 
@@ -23,36 +24,48 @@ export function VietQrModal({ open, config, onClose, onOpenPrivacy }: VietQrModa
   const [agreed, setAgreed] = useState(false);
   const [marketing, setMarketing] = useState(false);
   const [trap, setTrap] = useState('');
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState('');
 
   useEffect(() => {
     if (open) {
       setRefCode(getRefCodeFromUrl());
       setQrFailed(false);
+      setSaveError('');
     }
   }, [open]);
 
   if (!open) return null;
 
-  function handleCreateOrder(e: React.FormEvent) {
+  async function handleCreateOrder(e: React.FormEvent) {
     e.preventDefault();
-    if (trap || !agreed) return;
+    if (saving || trap || !agreed) return;
     const digits = zaloPhone.replace(/\D/g, '');
-    if (digits.length < 8) return;
-    const suffix = digits.slice(-6);
-    const memo = `SCIBEE ${suffix}`;
+    if (digits.length < 8) {
+      setSaveError('Số điện thoại Zalo cần ít nhất 8 chữ số.');
+      return;
+    }
+    setSaving(true);
+    setSaveError('');
+    const code = generateOrderCode();
     const newOrder: PreSaleOrder = {
-      orderCode: memo,
+      orderCode: code,
       parentName: parentName.trim() || 'Phụ huynh',
       zaloPhone: digits,
       childGrade,
       refCode: refCode.trim().toUpperCase(),
       amount: config.pricing.earlyBird,
-      memo,
+      memo: code,
       createdAt: new Date().toISOString(),
       status: 'pending_transfer',
     };
-    saveOrder(newOrder);
-    setOrder(newOrder);
+    const res = await saveOrder(newOrder);
+    setSaving(false);
+    if (!res.ok) {
+      setSaveError(res.error || 'Chưa lưu được đơn hàng. Vui lòng thử lại.');
+      return;
+    }
+    setOrder(res.order);
     setQrFailed(false);
   }
 
@@ -169,11 +182,22 @@ export function VietQrModal({ open, config, onClose, onOpenPrivacy }: VietQrModa
               onOpenPrivacy={onOpenPrivacy}
             />
 
+            {saveError && (
+              <div role="alert" className="rounded-xl border border-[var(--bad)] bg-[var(--bad-soft)] p-3 text-xs text-[var(--ink)]">
+                <strong className="text-[var(--bad)]">{saveError}</strong>{' '}
+                Đơn chưa được tạo, vui lòng chưa chuyển khoản.
+                {config.contact.zaloPhone && (
+                  <> Hỗ trợ Zalo: <strong>{config.contact.zaloPhone}</strong>.</>
+                )}
+              </div>
+            )}
+
             <button
               type="submit"
-              className="w-full rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 py-3 text-sm font-extrabold text-white shadow-md hover:opacity-95 cursor-pointer"
+              disabled={saving}
+              className="w-full rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 py-3 text-sm font-extrabold text-white shadow-md hover:opacity-95 cursor-pointer disabled:opacity-60 disabled:cursor-wait"
             >
-              Tạo mã VietQR {config.bank.name} · {formatVnd(amount)} →
+              {saving ? 'Đang lưu đơn hàng…' : `Tạo mã VietQR ${config.bank.name} · ${formatVnd(amount)} →`}
             </button>
           </form>
         ) : (

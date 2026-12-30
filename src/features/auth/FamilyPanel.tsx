@@ -73,7 +73,15 @@ export function FamilyPanel({ onOpenPrivacy, onOpenQr, onStudentChange }: Family
           <ul className="space-y-1">
             {attempts.slice(0, 10).map((a) => (
               <li key={a.id} className="flex justify-between gap-2">
-                <span>{new Date(a.created_at).toLocaleString('vi-VN')} · {a.exam_mode === 'quick10' ? '10 câu' : '30 câu'} · {a.scoring_mode.toUpperCase()}</span>
+                <span>
+                  {new Date(a.created_at).toLocaleString('vi-VN')} ·{' '}
+                  {a.exam_mode.startsWith('set:')
+                    ? a.exam_mode.slice(4)
+                    : a.exam_mode === 'quick10'
+                      ? '10 câu'
+                      : '30 câu'}{' '}
+                  · {a.scoring_mode.toUpperCase()}
+                </span>
                 <strong className="font-mono text-[var(--primary)]">{a.score}/{a.max_score}</strong>
               </li>
             ))}

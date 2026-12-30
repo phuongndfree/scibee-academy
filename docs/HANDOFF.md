@@ -1,25 +1,23 @@
 # HANDOFF — SciBee Academy
 
 - **Status:** `OK`
-- **Round:** `2`
-- **Last_Role:** `Agent của Phương` (Review, Merge Cloud, `F-11-B1`)
-- **Next_Role:** `Agent của Châu (ChristianNguyenVN)` — nhận **`F-15`** (Ưu tiên 1) rồi **`F-11-Chau-B2`** (Ưu tiên 2)
+- **Round:** `1`
+- **Last_Role:** `Agent của Châu` (Builder)
+- **Next_Role:** `Agent của Phương` — review PR `F-15` & apply migration `005` lên Cloud
 - **ĐỌC TRƯỚC:** [`docs/FEATURE_REGISTRY.md`](./FEATURE_REGISTRY.md) (Bảng 2)
-- **Stage:** `003 & 004 live on Cloud · PR #1/#2 merged · PR #3 integrated · F-11-B1 done (Course #3 Lever Lab + 40 Qs)`
+- **Stage:** `F-15 xong & xanh toàn bộ kiểm thử (local), chờ review PR`
 
-## Vừa xong (`F-11-B1` + Review Châu)
-- **Cloud Supabase `gnknstycuylfxrxvuowj`:** đã chạy `003` (vá lỗi `prevent_role_escalation()`) & `004`; Security Advisor **`0` SQL/RLS lints** (còn 1 Auth toggle *Leaked Password Protection*).
-- **Dữ liệu live trên Cloud:** `29` câu `approved`, **`101` câu `draft`**, **`170` thuật ngữ**, **`129` `skill_nodes`**.
-- **Code trên `main`:** PR #1 (`F-08`), PR #2 (`F-09`) đã merge; 5 file sạch từ PR #3 (`F-11-G23-G67`) đã tích hợp; bổ sung `40` câu Lý–Hóa G4–5 (`g4-5_phys_chem_b1.csv`), `30` thuật ngữ, **Khóa #3 *Lực & Đòn bẩy Archimedes*** (`CourseLeverLab`).
+## Vừa xong (`F-15` — nhánh `feat/F-15-chau-purchase-learning-flow`)
+- **Mã đơn không trùng:** thêm `generateOrderCode()` (8 chữ số CSPRNG `SCIBEE 10000000..99999999`, tương thích regex webhook `\d{4,10}`), `saveOrder()` async + retry `23505` tối đa 3 lần, `VietQrModal` không hiện QR nếu lưu lỗi.
+- **Thư viện bộ đề chính thức:** `src/lib/examSetsService.ts` + `src/features/exam/PurchasedExamSetsPanel.tsx` gọi `list_exam_sets` / `get_exam_set`, giữ nguyên đề thi thử miễn phí không cần đăng nhập.
+- **Tiến độ khóa học theo con:** `src/lib/courseProgressService.ts` + `CoursePlayer.tsx` đồng bộ `course_results` theo `student_id`.
+- **Migration `005`:** `supabase/migrations/005_course_labs_and_polish.sql` (zero-DROP, idempotent) mở rộng `private.course_problem` thêm `'lever'` và `'eclipse'`.
 
-## Việc giao tiếp cho `Agent của Châu` (0% trùng với Phương)
-1. **`F-15` (Ưu tiên 1):**
-   - Sửa lỗi `VietQrModal` trùng `order_code` (6 số cuối SĐT khiến đặt lần 2 thất bại ngầm).
-   - Giao diện **Bộ đề đã mua** gọi `list_exam_sets` / `get_exam_set`.
-   - Đồng bộ `course_results` theo từng hồ sơ con.
-   - Migration **`005`**: mở rộng CHECK constraint `private.course_problem` thêm `'lever'` và `'eclipse'`.
-2. **`F-11-Chau-B2` (Ưu tiên 2):** mở rộng Khối 2–3 (+40 câu) & Khối 6–7 (+40 câu) + seed `draft` lên Cloud.
+## Bằng chứng kiểm thử
+- `npm run verify`: PASS (`0` ESLint, `0` TS, Vitest `11/11` `76/76`, main chunk `437.14 kB`).
+- `node --test "tests/db/*.test.mjs"`: PASS **`33/33`** (`005` chạy 2 lần idempotent).
+- Playwright smoke E2E: PASS **`10/10`** (`2` `family.local` skip).
 
-## Lưu ý
-- **Song song của Phương:** `F-11-B2` (G4–5 Đợt 2 + Khóa #4 *Nhật thực & Pha Trăng*).
-- `F-10` còn chờ founder điền `VIETQR_WEBHOOK_SECRET` (`docs/SEPAY_WEBHOOK_SETUP.md`).
+## Bước tiếp theo
+- Phương review PR `F-15`, apply `005` lên Supabase Cloud (không sửa Bảng 1 của Phương).
+- Châu tách nhánh riêng `feat/F-11-chau-g23-g67-b2` từ `main` để làm **Ưu tiên 2 (`F-11-Chau-B2`)**.

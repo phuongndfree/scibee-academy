@@ -27,6 +27,7 @@ test.describe('SciBee Academy — E2E Smoke Suite', () => {
 
     await page.goto('/');
     await page.getByRole('tab', { name: /Thi thử 30 câu/i }).click();
+    await expect(page.getByRole('heading', { name: /Thư viện bộ đề chính thức/i })).toBeVisible();
     await page.getByRole('button', { name: /Bắt đầu làm bài ngay/i }).click();
     await page.getByRole('button', { name: /Vào làm luôn/i }).click();
 
@@ -71,11 +72,20 @@ test.describe('SciBee Academy — E2E Smoke Suite', () => {
     expect(errors).toEqual([]);
   });
 
-  test('4. VPBank VietQR modal displays real beneficiary account', async ({ page }) => {
+  test('4. VPBank VietQR modal displays real beneficiary account and generates 8-digit non-phone order code', async ({ page }) => {
     await page.goto('/');
     await page.getByRole('button', { name: /Giữ suất 249K/i }).click();
     await expect(page.getByText('906288528').first()).toBeVisible();
     await expect(page.getByText(/Hộ kinh doanh sách APP ANBEE/i).first()).toBeVisible();
+
+    const modal = page.locator('div.fixed.inset-0').last();
+    await modal.getByPlaceholder(/Nguyễn Thị Hoa/i).fill('Phụ huynh Test');
+    await modal.getByPlaceholder(/0912345678/i).fill('0912345678');
+    await modal.getByRole('checkbox').first().check();
+    await modal.getByRole('button', { name: /Tạo mã VietQR/i }).click();
+    await expect(modal.getByText(/SCIBEE \d{8}/).first()).toBeVisible();
+    const modalText = await modal.innerText();
+    expect(modalText).not.toContain('SCIBEE 345678');
   });
 
   test('5. Parent Corner PIN unlock shows A4 sheet & #admin cloud link', async ({ page }) => {

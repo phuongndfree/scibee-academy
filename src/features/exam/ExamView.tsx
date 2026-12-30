@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Pause, Play } from 'lucide-react';
-import type { ExamAttempt, ExamMode, LabId, LangMode, Question, ScoringMode } from '../../types';
+import type { ExamAttempt, ExamMode, GlossaryEntry, LabId, LangMode, Question, ScoringMode } from '../../types';
 import { ALL_QUESTIONS } from '../../data';
 import { canSubmitBugReport, getExamDraft, saveAttempt, saveBugReport, saveExamDraft } from '../../lib/storage';
+import type { ExamSetPayload, ExamSetSummary } from '../../lib/examSetsService';
 import { gradeExam, SCORING_RULES, selectQuestionsForMode } from '../../domain/scoring';
 import { ExamSetup } from './ExamSetup';
+import { PurchasedExamSetsPanel } from './PurchasedExamSetsPanel';
 import { ExamResultSummary } from './ExamResultSummary';
 import { ExamQuestionCard } from './ExamQuestionCard';
 import { ExamBugModal } from './ExamBugModal';
@@ -14,8 +16,11 @@ interface ExamViewProps {
   lang: LangMode;
   initialScoringMode?: ScoringMode;
   onOpenGlossary: (term: string) => void;
+  onMergeGlossary?: (extra: Record<string, GlossaryEntry>) => void;
   onOpenLab: (lab: LabId) => void;
   onOpenReview: () => void;
+  onOpenParent?: () => void;
+  onOpenQr?: () => void;
   onAttemptSaved: () => void;
 }
 
@@ -30,13 +35,17 @@ export function ExamView({
   lang,
   initialScoringMode,
   onOpenGlossary,
+  onMergeGlossary,
   onOpenLab,
   onOpenReview,
+  onOpenParent,
+  onOpenQr,
   onAttemptSaved,
 }: ExamViewProps) {
   const [stage, setStage] = useState<'setup' | 'countdown' | 'running' | 'result'>('setup');
   const [examMode, setExamMode] = useState<ExamMode>('quick10');
   const [scoringMode, setScoringMode] = useState<ScoringMode>(initialScoringMode ?? 'iksc');
+  const [activeExamSet, setActiveExamSet] = useState<{ meta: ExamSetSummary; questions: Question[] } | null>(null);
   const [countdown, setCountdown] = useState(3);
   const [answers, setAnswers] = useState<Record<string, 'A' | 'B' | 'C' | 'D'>>({});
   const [flagged, setFlagged] = useState<Record<string, boolean>>({});
@@ -51,8 +60,8 @@ export function ExamView({
   const [hasDraft, setHasDraft] = useState(() => Boolean(getExamDraft()));
 
   const questions = useMemo(
-    () => selectQuestionsForMode(questionsCatalog, examMode),
-    [questionsCatalog, examMode]
+    () => (activeExamSet ? activeExamSet.questions : selectQuestionsForMode(questionsCatalog, examMode)),
+    [activeExamSet, questionsCatalog, examMode]
   );
   const rule = SCORING_RULES[scoringMode];
 
@@ -79,7 +88,7 @@ export function ExamView({
   }, [stage, paused]);
 
   useEffect(() => {
-    if (stage !== 'running') return;
+    if (stage !== 'running' || activeExamSet) return;
     saveExamDraft({
       examMode,
       scoringMode,
@@ -89,9 +98,10 @@ export function ExamView({
       timeLeft,
       updatedAt: Date.now(),
     });
-  }, [stage, examMode, scoringMode, questions, answers, flagged, timeLeft]);
+  }, [stage, activeExamSet, examMode, scoringMode, questions, answers, flagged, timeLeft]);
 
   function startNewExam() {
+    setActiveExamSet(null);
     setAnswers({});
     setFlagged({});
     setTimeLeft(examMode === 'quick10' ? 15 * 60 : 60 * 60);
@@ -101,9 +111,25 @@ export function ExamView({
     setStage('countdown');
   }
 
+  function startExamSet(meta: ExamSetSummary, payload: ExamSetPayload) {
+    if (onMergeGlossary && Object.keys(payload.glossary).length > 0) {
+      onMergeGlossary(payload.glossary);
+    }
+    setActiveExamSet({ meta, questions: payload.questions });
+    setScoringMode(meta.certificationId === 'vanda' ? 'vanda' : 'iksc');
+    setAnswers({});
+    setFlagged({});
+    setTimeLeft((meta.durationMinutes ?? 60) * 60);
+    setPaused(false);
+    setFilter('all');
+    setCountdown(3);
+    setStage('countdown');
+  }
+
   function resumeDraft() {
     const d = getExamDraft();
     if (!d) return;
+    setActiveExamSet(null);
     setExamMode(d.examMode);
     setScoringMode(d.scoringMode);
     setAnswers(d.answers || {});
@@ -115,11 +141,13 @@ export function ExamView({
 
   function submitExam() {
     const graded = gradeExam(questions, answers, scoringMode);
-    const fullTime = examMode === 'quick10' ? 15 * 60 : 60 * 60;
+    const fullTime = activeExamSet
+      ? (activeExamSet.meta.durationMinutes ?? 60) * 60
+      : examMode === 'quick10' ? 15 * 60 : 60 * 60;
     const attempt: ExamAttempt = {
       id: `att-${Date.now()}`,
       createdAt: new Date().toISOString(),
-      examMode,
+      examMode: activeExamSet ? 'full30' : examMode,
       scoringMode,
       questionIds: questions.map((q) => q.id),
       answers: { ...answers },
@@ -129,10 +157,14 @@ export function ExamView({
       score: graded.score,
       maxScore: graded.maxScore,
       durationSec: Math.max(1, fullTime - timeLeft),
+      examSetId: activeExamSet?.meta.id,
+      examSetName: activeExamSet?.meta.name,
     };
     saveAttempt(attempt);
-    saveExamDraft(null);
-    setHasDraft(false);
+    if (!activeExamSet) {
+      saveExamDraft(null);
+      setHasDraft(false);
+    }
     setLastAttempt(attempt);
     setStage('result');
     onAttemptSaved();
@@ -167,17 +199,24 @@ export function ExamView({
 
   if (stage === 'setup') {
     return (
-      <ExamSetup
-        examMode={examMode}
-        scoringMode={scoringMode}
-        totalQuestions={questionsCatalog.length}
-        hasDraft={hasDraft}
-        onSelectMode={setExamMode}
-        onSelectScoring={setScoringMode}
-        onResumeDraft={resumeDraft}
-        onDiscardDraft={() => { saveExamDraft(null); setHasDraft(false); }}
-        onStart={startNewExam}
-      />
+      <div className="space-y-6">
+        <ExamSetup
+          examMode={examMode}
+          scoringMode={scoringMode}
+          totalQuestions={questionsCatalog.length}
+          hasDraft={hasDraft}
+          onSelectMode={setExamMode}
+          onSelectScoring={setScoringMode}
+          onResumeDraft={resumeDraft}
+          onDiscardDraft={() => { saveExamDraft(null); setHasDraft(false); }}
+          onStart={startNewExam}
+        />
+        <PurchasedExamSetsPanel
+          onStartSet={startExamSet}
+          onOpenParent={onOpenParent ?? onOpenReview}
+          onOpenQr={onOpenQr ?? (() => {})}
+        />
+      </div>
     );
   }
 
@@ -213,7 +252,11 @@ export function ExamView({
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <span className="text-[11px] font-extrabold uppercase tracking-wider text-[var(--primary)]">
-              {examMode === 'quick10' ? 'Đề chẩn đoán 10 câu' : `Đề chuẩn kỳ thi ${questions.length} câu`} · {rule.badge}
+              {activeExamSet
+                ? `${activeExamSet.meta.certification} · ${activeExamSet.meta.name}`
+                : examMode === 'quick10'
+                  ? 'Đề chẩn đoán 10 câu'
+                  : `Đề chuẩn kỳ thi ${questions.length} câu`} · {rule.badge}
             </span>
             <p className="text-xs text-[var(--muted)]">
               Đã trả lời: <strong>{Object.keys(answers).length}/{questions.length}</strong> · Chạm từ gạch chân để dịch &amp; nghe phát âm (đã tự động lưu).
@@ -259,7 +302,7 @@ export function ExamView({
           formatClock={formatClock}
           onFilter={setFilter}
           onOpenReview={onOpenReview}
-          onRestart={() => setStage('setup')}
+          onRestart={() => { setActiveExamSet(null); setStage('setup'); }}
         />
       )}
 

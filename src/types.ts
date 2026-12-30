@@ -95,6 +95,9 @@ export interface ExamAttempt {
   durationSec: number;
   /** Hồ sơ con đang học lúc làm bài; trống khi chưa đăng nhập. */
   studentId?: string;
+  /** Thông tin bộ đề chính thức nếu làm từ mục "Bộ đề đã mua". */
+  examSetId?: string;
+  examSetName?: string;
 }
 
 export interface BugReport {

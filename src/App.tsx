@@ -176,8 +176,11 @@ export function App() {
             lang={lang}
             initialScoringMode={preferredScoringMode}
             onOpenGlossary={setGlossaryKey}
+            onMergeGlossary={(extra) => setGlossaryCatalog((prev) => ({ ...prev, ...extra }))}
             onOpenLab={openLab}
             onOpenReview={() => navigate('parent')}
+            onOpenParent={() => navigate('parent')}
+            onOpenQr={() => setQrOpen(true)}
             onAttemptSaved={() => setRefreshTick((n) => n + 1)}
           />
         )}

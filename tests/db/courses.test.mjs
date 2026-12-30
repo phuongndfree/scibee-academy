@@ -12,7 +12,11 @@ const sample = { access: 'free', lab: 'circuit', position: 1, ...content };
 const save = (who, cid, draft, revision) => db.rpc(who, 'save_course', { p_id: cid, p_draft: draft, p_revision: revision });
 const publish = (who, cid, revision) => db.rpc(who, 'publish_course', { p_id: cid, p_revision: revision });
 
-before(() => db.startAll());
+before(() => {
+  db.startAll();
+  // Chạy migration 005 hai lần để chứng minh idempotent và zero-DROP.
+  db.migrate('005_course_labs_and_polish.sql', '005_course_labs_and_polish.sql');
+});
 after(() => db.stop());
 
 test('chỉ admin soạn, phát hành, gỡ và đọc bản nháp', async () => {
@@ -51,6 +55,26 @@ test('phát hành ghi người duyệt; sửa nháp không đổi bản đang m�
   fails(await publish('admin', ID, 1), 'stale_revision');
   assert.equal((await db.rpc('an', 'get_course', { p_id: ID })).body.title_vi, sample.title_vi);
   assert.equal(db.sql(`select p.full_name from courses c join profiles p on p.id = c.published_by`), 'Chủ');
+});
+
+test('migration 005: cho phép lab lever và eclipse, vẫn chặn lab lạ', async () => {
+  const leverId = 'luc-don-bay-archimedes';
+  const leverRaw = JSON.parse(readFileSync(new URL('../../src/data/courses/phy_lever_g45.json', import.meta.url), 'utf8'));
+  ok(await save('admin', leverId, leverRaw, null));
+  ok(await publish('admin', leverId, 1));
+  assert.equal((await db.rpc('anon', 'get_course', { p_id: leverId })).body.lab, 'lever');
+  ok(await db.rpc('admin', 'unpublish_course', { p_id: leverId }));
+
+  const eclipseId = 'he-mat-troi-nhat-thuc';
+  const eclipseDraft = { ...sample, lab: 'eclipse', position: 4 };
+  ok(await save('admin', eclipseId, eclipseDraft, null));
+  ok(await publish('admin', eclipseId, 1));
+  assert.equal((await db.rpc('anon', 'get_course', { p_id: eclipseId })).body.lab, 'eclipse');
+  ok(await db.rpc('admin', 'unpublish_course', { p_id: eclipseId }));
+
+  const badId = 'lab-khong-hop-le';
+  ok(await save('admin', badId, { ...sample, lab: 'unknown', position: 5 }, null));
+  fails(await publish('admin', badId, 1), 'invalid_lab');
 });
 
 test('khóa thiếu nội dung lưu nháp được nhưng không phát hành được, kể cả ghi thẳng bảng', async () => {

@@ -1,9 +1,11 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ArrowLeft, RotateCcw } from 'lucide-react';
 import type { CircuitId, Course, CourseQuestion, CourseTerm } from '../../domain/courses/types';
 import { buildReport, shuffle } from '../../domain/courses/report';
 import { splitByTerms } from '../../domain/courses/terms';
-import { getCourseProgress, saveCourseProgress, type CourseProgress } from '../../lib/storage';
+import { onFamilyAuthChange } from '../../lib/accountService';
+import { loadCourseProgress, syncCourseProgress } from '../../lib/courseProgressService';
+import { getActiveStudent, getCourseProgress, type CourseProgress } from '../../lib/storage';
 import { CourseCircuit } from './CourseCircuit';
 import { CoursePhotosynthesisLab } from './CoursePhotosynthesisLab';
 import { CourseLeverLab } from './CourseLeverLab';
@@ -33,14 +35,33 @@ function TermText({ text, terms, onTerm }: { text: string; terms: CourseTerm[]; 
 }
 
 export function CoursePlayer({ course, onBack }: { course: Course; onBack: () => void }) {
+  const [studentName, setStudentName] = useState<string | null>(() => getActiveStudent()?.name ?? null);
+  const [studentId, setStudentId] = useState<string | null>(() => getActiveStudent()?.id ?? null);
   const [progress, setProgress] = useState<CourseProgress>(() => getCourseProgress(course.id));
   const [step, setStep] = useState<Step>('diagnostic');
   const [circuit, setCircuit] = useState<CircuitId>('simple');
   const [activeTerm, setActiveTerm] = useState<CourseTerm | null>(null);
 
+  useEffect(() => {
+    const syncStudent = () => {
+      const s = getActiveStudent();
+      setStudentId(s?.id ?? null);
+      setStudentName(s?.name ?? null);
+    };
+    return onFamilyAuthChange(syncStudent);
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    void loadCourseProgress(course.id).then((loaded) => {
+      if (!cancelled) setProgress(loaded);
+    });
+    return () => { cancelled = true; };
+  }, [course.id, studentId]);
+
   function save(next: CourseProgress) {
     setProgress(next);
-    saveCourseProgress(course.id, next);
+    void syncCourseProgress(course.id, next);
   }
 
   function go(next: Step) {
@@ -136,6 +157,11 @@ export function CoursePlayer({ course, onBack }: { course: Course; onBack: () =>
         <div>
           <h1 className="text-2xl font-black text-[var(--ink)]">{course.title_vi}</h1>
           <p className="text-xs text-[var(--muted)]" lang="en">{course.title_en} · {course.strand} · {course.grades}</p>
+          {studentName && (
+            <p className="mt-1 text-[11px] font-bold text-[var(--ok)]">
+              Đang đồng bộ tiến độ theo hồ sơ con: {studentName}
+            </p>
+          )}
         </div>
         <div className="flex flex-wrap gap-1.5" role="group" aria-label="Các bước của khóa học">
           {STEPS.map((s, i) => (

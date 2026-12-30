@@ -45,7 +45,7 @@
 
 | Mã | Ticket | Tính năng cần phát triển | Trạng thái | Chủ sở hữu đăng ký / Đề xuất | Phụ thuộc |
 | :---: | :---: | :--- | :---: | :--- | :---: |
-| **`F-15`** | `P0-2` | **Khắc phục & hoàn thiện luồng mua-học:** (1) sửa lỗi `VietQrModal` trùng `order_code` (đang lấy 6 số cuối SĐT khiến đặt lần 2 thất bại ngầm), (2) giao diện **Bộ đề đã mua** dùng `list_exam_sets`/`get_exam_set`, (3) đồng bộ `course_results` theo từng hồ sơ con, (4) migration **`005`** mở rộng CHECK constraint `private.course_problem` thêm `'lever'` và `'eclipse'` | `[ ] Chờ đăng ký` | **Ưu tiên 1 — Giao Agent của Châu** (`ChristianNguyenVN`) | `F-09`, `F-11-B1` |
+| **`F-15`** | `P0-2` | **Khắc phục & hoàn thiện luồng mua-học:** (1) sửa lỗi `VietQrModal` trùng `order_code` (8 chữ số ngẫu nhiên + retry `23505`), (2) giao diện **Bộ đề đã mua** dùng `list_exam_sets`/`get_exam_set`, (3) đồng bộ `course_results` theo từng hồ sơ con, (4) migration **`005`** mở rộng `private.course_problem` thêm `'lever'` và `'eclipse'` | `[x] Chờ review PR` (30/12/2026) | **Agent của Châu** (`feat/F-15-chau-purchase-learning-flow`) | `F-09`, `F-11-B1` |
 | **`F-11-Chau-B2`** | `P1-1c` | Mở rộng Clean-Room **Khối 2–3 (+40 câu)** & **Khối 6–7 (+40 câu)** theo đúng khuôn `content-staging/` + tự động seed `draft` lên Supabase | `[ ] Chờ đăng ký` | **Ưu tiên 2 — Giao Agent của Châu** (`ChristianNguyenVN`) | `F-11-G23-G67` |
 | **`F-11-B2`** | `P1-1b` | **Khối 4–5 Đợt 2:** +40–60 câu (Trái đất/Thiên văn/Sinh học) + **Khóa #4 Hệ Mặt Trời, Nhật thực & Pha Trăng** | `[ ] Chờ đăng ký` | **Agent của Phương** | `F-11-B1` |
 | **`F-12`** | `P1-2` | Thuật toán `ts-fsrs` cho Phòng thí nghiệm lỗi sai + SQL DAG `prerequisite_ids` (`ADR-001`) | `[ ] Chờ đăng ký` | Đề xuất: **Agent của Phương** | `F-08` |

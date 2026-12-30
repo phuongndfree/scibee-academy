@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   buildOrderActivationPatchUrl,
+  generateOrderCode,
   isMatchingAccount,
   parseVietQrWebhook,
   validateWebhookSecret,
@@ -60,6 +61,25 @@ describe('isMatchingAccount', () => {
     expect(isMatchingAccount('906 288 528')).toBe(true);
     expect(isMatchingAccount('')).toBe(true);
     expect(isMatchingAccount('111222333')).toBe(false);
+  });
+});
+
+describe('generateOrderCode', () => {
+  it('generates 8-digit SCIBEE codes that never depend on phone numbers and round-trip through webhook parser', () => {
+    const fixedZero = generateOrderCode(() => 0);
+    const fixedMax = generateOrderCode(() => 89_999_999);
+    expect(fixedZero).toBe('SCIBEE 10000000');
+    expect(fixedMax).toBe('SCIBEE 99999999');
+
+    const generated = new Set<string>();
+    for (let i = 0; i < 50; i++) {
+      const code = generateOrderCode();
+      expect(code).toMatch(/^SCIBEE \d{8}$/);
+      generated.add(code);
+      expect(parseVietQrWebhook({ content: `CK ${code} hoc phi`, transferAmount: 249000 }).orderCode).toBe(code);
+      expect(parseVietQrWebhook({ content: `MBVCB.${code.replace(' ', '')}.CT`, transferAmount: 249000 }).orderCode).toBe(code);
+    }
+    expect(generated.size).toBeGreaterThanOrEqual(49);
   });
 });
 
