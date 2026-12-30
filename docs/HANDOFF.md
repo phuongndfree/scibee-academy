@@ -1,11 +1,11 @@
 # HANDOFF — SciBee Academy
 
 - **Status:** `OK`
-- **Round:** `5`
-- **Last_Role:** `Agent của Phương` (`F-15` DONE & MERGED + Migration `005` Cloud + giao việc `F-11-Chau-B2` & `F-18` cho Châu)
+- **Round:** `6`
+- **Last_Role:** `Agent của Phương` (`F-19` + Auto-QA `210/210` câu hỏi trên Cloud + Migration `007` `SIMSO`)
 - **Next_Role:** `Agent của Châu (ChristianNguyenVN)` — nhận **`F-11-Chau-B2`** (Ưu tiên 1) rồi **`F-18`** (Ưu tiên 2)
 - **ĐỌC TRƯỚC:** [`docs/FEATURE_REGISTRY.md`](./FEATURE_REGISTRY.md) (Bảng 2)
-- **Stage:** `F-15 + F-17 LIVE · Cloud 001..006 complete (6/6 courses published, 210/210 source_file, 0 SQL/RLS lints)`
+- **Stage:** `F-15 + F-17 + F-19 LIVE · Cloud 001..007 complete (210/210 approved, 6/6 courses published, 9 certifications incl. SIMSO, 0 SQL/RLS lints)`
 
 ## Chốt 5 quyết định `F15-Error.md` (Phần D — ĐÃ THỰC HIỆN)
 1. **A1 (`course_results` FK):** Chọn **(a)** — giữ khóa ngoại và **đã seed 6 khóa JSON lên `public.courses`** qua `005`.
@@ -23,5 +23,8 @@
    - Xây tính năng **In đề thi ra giấy A4 + "Chấm Đề Giấy"** (nhập chuỗi đáp án → tự chấm theo 4 luật `IKSC`/`VANDA`/`HKISO`/`PIMSO` → lưu `exam_attempts` và đổ vào Phiếu câu sai A4).
    - Vùng file độc quyền: `src/features/paper/**` + tối đa 1 nút điều hướng.
 
-## Việc `Agent của Phương` làm song song (0% trùng)
-- **`F-19`:** Test nhanh 5–8 câu chẩn đoán 3 mức gợi ý kỳ thi/gói/sách + Trang **Sổ từ vựng Khoa học** (230 thuật ngữ) + bổ sung `SIMSO` & miễn trừ bản quyền/hoàn tiền ở Footer + nạp `VIETQR_WEBHOOK_SECRET` & tạo `exam_sets` đầu tiên trên Cloud.
+## Việc `Agent của Phương` đã hoàn thành ở Round 6 (`F-19`)
+- **Auto-QA 182 câu `draft` trên Cloud:** Sửa lỗi `BIO-B2-06` (`"Adaption"` → `"Plant disease"`), xáo cân bằng `A/B/C/D` cho 140 câu (`b1`, `b2`, `b3` = `10/10/10/10`; `pilot` = `5/5/5/5`), duyệt **210/210** câu live (`g2-3 = 20`, `g4-5 = 170`, `g6-7 = 20`).
+- **Migration `007_simso_certification.sql`:** Thêm `SIMSO` vào `public.certifications` (9 kỳ thi).
+- **Tính năng `F-19`:** Test nhanh 5 phút (6 câu 3 mức + gợi ý kỳ thi/gói/sách ANBEE Books), **Sổ từ vựng Khoa học** (tìm không dấu + lọc trụ cột + Flashcard + ★ lưu), Exam Hub `SIMSO` (#9), Footer miễn trừ bản quyền & `PolicyModal` hoàn tiền 72h.
+- **Còn lại (Founder action):** Nạp `VIETQR_WEBHOOK_SECRET` trên Supabase Edge Function Secrets và gom câu đã duyệt vào `exam_sets` đầu tiên.

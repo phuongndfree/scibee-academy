@@ -579,4 +579,69 @@ test.describe('SciBee Academy — E2E Smoke Suite', () => {
 
     expect(errors).toEqual([]);
   });
+
+  test('15. F-19: Quick Diagnostic 6Q (3 tiers + ANBEE books), Glossary Notebook (flashcard), SIMSO hub & Footer legal modal', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+
+    await page.goto('/');
+    await page.getByRole('button', { name: /Test nhanh 5 phút/i }).first().click();
+    await expect(page.getByRole('heading', { name: /Chẩn đoán nhanh năng lực Khoa học Quốc tế/i })).toBeVisible();
+
+    await page.getByRole('button', { name: /^Khối 4–5/ }).click();
+    await page.getByRole('button', { name: /Bắt đầu Test nhanh 6 câu/i }).click();
+
+    // Verify glossary highlight modal works inside diagnostic if highlighted term present
+    const firstGloss = page.locator('article button.gloss-term').first();
+    if ((await firstGloss.count()) > 0) {
+      await firstGloss.click();
+      await expect(page.getByRole('button', { name: 'Nghe phát âm' })).toBeVisible();
+      await page.getByRole('button', { name: 'Đóng' }).click();
+    }
+
+    // Answer all 6 questions by clicking the option key badge (avoids inline glossary spans)
+    for (let i = 0; i < 6; i++) {
+      await page.locator('article button[data-option-key="A"] > span').first().click();
+      if (i < 5) {
+        await page.getByRole('button', { name: /Câu tiếp theo/i }).click();
+      } else {
+        await page.getByRole('button', { name: /Xem kết quả chẩn đoán/i }).click();
+      }
+    }
+
+    await expect(page.getByText(/Kết quả chẩn đoán nhanh/i)).toBeVisible();
+    await expect(page.getByText(/ANBEE Books/i).first()).toBeVisible();
+
+    // Glossary Notebook: search, bookmark, flashcard flip
+    await page.getByRole('tab', { name: /Sổ từ vựng/i }).click();
+    await expect(page.getByRole('heading', { name: /Sổ từ vựng Khoa học/i })).toBeVisible();
+    await page.getByPlaceholder(/Tìm từ tiếng Anh/i).fill('photo');
+    await expect(page.locator('article').first()).toBeVisible();
+    await page.getByPlaceholder(/Tìm từ tiếng Anh/i).fill('');
+    await page.locator('article button[aria-label^="Lưu "]').first().click();
+    await page.getByRole('button', { name: /Thẻ Flashcard/i }).click();
+    await page.getByRole('button', { name: /Lật thẻ xem nghĩa/i }).click();
+    await expect(page.getByRole('button', { name: /Ẩn nghĩa/i })).toBeVisible();
+
+    // SIMSO Exam Hub (9th hub)
+    await page.getByRole('tab', { name: /Các Kỳ Thi/i }).click();
+    await expect(page.getByRole('button', { name: /Xem trang SIMSO/i })).toBeVisible();
+    await page.getByRole('button', { name: /Xem trang SIMSO/i }).click();
+    await expect(page.getByRole('heading', { name: /1\. Tổng quan thể lệ/i })).toBeVisible();
+    await expect(page.getByRole('heading', { name: /5\. Sách & App gợi ý/i })).toBeVisible();
+
+    // Footer copyright disclaimer & PolicyModal
+    await expect(page.locator('footer').getByText(/không liên kết chính thức/i)).toBeVisible();
+    await page.locator('footer').getByRole('button', { name: /Chính sách hoàn tiền/i }).click();
+    await expect(page.getByRole('dialog', { name: /Chính sách hoàn tiền/i })).toBeVisible();
+    await page.getByRole('button', { name: /Đã hiểu/i }).click();
+
+    // Mobile horizontal overflow check
+    await page.setViewportSize({ width: 390, height: 844 });
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth
+    );
+    expect(overflow).toBeLessThanOrEqual(2);
+    expect(errors).toEqual([]);
+  });
 });

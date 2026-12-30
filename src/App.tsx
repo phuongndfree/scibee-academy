@@ -15,6 +15,8 @@ import { ParentCornerView } from './features/parent/ParentCornerView';
 import { GlossaryModal } from './components/GlossaryModal';
 import { VietQrModal } from './components/VietQrModal';
 import { PrivacyModal } from './components/PrivacyModal';
+import { PolicyModal } from './components/PolicyModal';
+import { SiteFooter } from './components/SiteFooter';
 
 const ExamHubsView = lazy(() =>
   import('./features/exams/ExamHubsView').then((m) => ({ default: m.ExamHubsView }))
@@ -24,6 +26,12 @@ const CoursesView = lazy(() =>
 );
 const LabsView = lazy(() =>
   import('./features/labs/LabsView').then((m) => ({ default: m.LabsView }))
+);
+const QuickDiagnosticView = lazy(() =>
+  import('./features/diagnostic/QuickDiagnosticView').then((m) => ({ default: m.QuickDiagnosticView }))
+);
+const GlossaryNotebookView = lazy(() =>
+  import('./features/glossary/GlossaryNotebookView').then((m) => ({ default: m.GlossaryNotebookView }))
 );
 const AdminPortal = lazy(() =>
   import('./features/admin/AdminPortal').then((m) => ({ default: m.AdminPortal }))
@@ -44,7 +52,13 @@ export function App() {
     for (const q of purchasedQuestions) map.set(q.id, q);
     return Array.from(map.values());
   }, [questionsCatalog, purchasedQuestions]);
-  const [tab, setTab] = useState<AppTab>(() => (isExamsDirectoryHash(window.location.hash) ? 'exams' : 'home'));
+  const [tab, setTab] = useState<AppTab>(() => {
+    const h = window.location.hash;
+    if (isExamsDirectoryHash(h)) return 'exams';
+    if (h === '#diagnostic') return 'diagnostic';
+    if (h === '#glossary') return 'glossary';
+    return 'home';
+  });
   const [selectedExamSlug, setSelectedExamSlug] = useState<ExamSlug | null>(() => parseExamHash(window.location.hash));
   const [preferredScoringMode, setPreferredScoringMode] = useState<ScoringMode | undefined>(undefined);
   const [isAdminRoute, setIsAdminRoute] = useState(() => window.location.hash === '#admin');
@@ -55,6 +69,7 @@ export function App() {
   const [glossaryKey, setGlossaryKey] = useState<string | null>(null);
   const [qrOpen, setQrOpen] = useState(false);
   const [privacyOpen, setPrivacyOpen] = useState(false);
+  const [policyOpen, setPolicyOpen] = useState(false);
   const [refreshTick, setRefreshTick] = useState(0);
 
   useEffect(() => {
@@ -82,6 +97,10 @@ export function App() {
       if (isExamsDirectoryHash(h)) {
         setTab('exams');
         setSelectedExamSlug(parseExamHash(h));
+      } else if (h === '#diagnostic') {
+        setTab('diagnostic');
+      } else if (h === '#glossary') {
+        setTab('glossary');
       }
     };
     window.addEventListener('hashchange', onHash);
@@ -94,6 +113,7 @@ export function App() {
         setGlossaryKey(null);
         setQrOpen(false);
         setPrivacyOpen(false);
+        setPolicyOpen(false);
       }
     };
     window.addEventListener('keydown', onKey);
@@ -126,7 +146,16 @@ export function App() {
 
   function navigate(next: AppTab) {
     setTab(next);
-    if (next !== 'exams' && isExamsDirectoryHash(window.location.hash)) {
+    if (next === 'diagnostic') {
+      window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}#diagnostic`);
+    } else if (next === 'glossary') {
+      window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}#glossary`);
+    } else if (
+      next !== 'exams' &&
+      (isExamsDirectoryHash(window.location.hash) ||
+        window.location.hash === '#diagnostic' ||
+        window.location.hash === '#glossary')
+    ) {
       window.history.replaceState(null, '', window.location.pathname + window.location.search);
     }
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -207,8 +236,27 @@ export function App() {
             onOpenReview={() => navigate('parent')}
             onOpenParent={() => navigate('parent')}
             onOpenQr={() => setQrOpen(true)}
+            onOpenDiagnostic={() => navigate('diagnostic')}
             onAttemptSaved={() => setRefreshTick((n) => n + 1)}
           />
+        )}
+        {tab === 'diagnostic' && (
+          <Suspense fallback={<LazyFallback label="Đang tải Test nhanh 5 phút..." />}>
+            <QuickDiagnosticView
+              questionsCatalog={questionsCatalog}
+              glossaryKeys={glossaryKeys}
+              highlightKeywords={highlightKeywords}
+              onOpenGlossary={setGlossaryKey}
+              onOpenExamHub={openExamHub}
+              onNavigate={navigate}
+              onOpenQr={() => setQrOpen(true)}
+            />
+          </Suspense>
+        )}
+        {tab === 'glossary' && (
+          <Suspense fallback={<LazyFallback label="Đang tải Sổ từ vựng Khoa học..." />}>
+            <GlossaryNotebookView glossaryCatalog={glossaryCatalog} />
+          </Suspense>
         )}
         {tab === 'labs' && (
           <Suspense fallback={<LazyFallback label="Đang tải 6 Lab tương tác..." />}>
@@ -231,25 +279,17 @@ export function App() {
         )}
       </main>
 
-      <footer className="no-print border-t border-[var(--border)] bg-[var(--card)] py-5 text-xs text-[var(--muted)]">
-        <div className="mx-auto max-w-6xl px-4 flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <strong>{config.brandName}</strong> · Đơn vị thụ hưởng: <strong>{config.bank.accountNameDisplay}</strong> ({config.bank.name} · {config.bank.accountNumber})
-          </div>
-          <div className="flex flex-wrap items-center gap-3">
-            <button type="button" onClick={() => setPrivacyOpen(true)} className="font-bold text-[var(--muted)] hover:text-[var(--primary)] underline decoration-dotted cursor-pointer">
-              Chính sách dữ liệu cá nhân
-            </button>
-            <a href="#admin" className="font-bold text-[var(--muted)] hover:text-[var(--primary)] underline decoration-dotted">
-              ⚙ Quản trị
-            </a>
-          </div>
-        </div>
-      </footer>
+      <SiteFooter
+        config={config}
+        onNavigate={navigate}
+        onOpenPrivacy={() => setPrivacyOpen(true)}
+        onOpenPolicy={() => setPolicyOpen(true)}
+      />
 
       <GlossaryModal termKey={glossaryKey} glossary={glossaryCatalog} onClose={() => setGlossaryKey(null)} />
       <VietQrModal open={qrOpen} config={config} onClose={() => setQrOpen(false)} onOpenPrivacy={() => setPrivacyOpen(true)} />
       <PrivacyModal open={privacyOpen} config={config} onClose={() => setPrivacyOpen(false)} />
+      <PolicyModal open={policyOpen} config={config} onClose={() => setPolicyOpen(false)} />
     </div>
   );
 }

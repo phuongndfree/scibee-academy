@@ -32,6 +32,7 @@ export function Header({
     { id: 'exams', label: 'Các Kỳ Thi' },
     { id: 'courses', label: 'Khóa học' },
     { id: 'exam', label: 'Thi thử & Luyện đề' },
+    { id: 'glossary', label: 'Sổ từ vựng' },
     { id: 'labs', label: '6 Lab tương tác' },
     { id: 'calendar', label: 'Lịch thi 2027' },
     { id: 'parent', label: 'Góc Ba Mẹ & In A4', badge: wrongCount },
