@@ -214,8 +214,20 @@ export async function updateBugReportCloud(
 
 export async function fetchAdminQuestionsResult(): Promise<{ data: QuestionRow[]; error?: string }> {
   if (!supabase) return { data: [], error: 'Supabase chưa được cấu hình.' };
-  const { data, error } = await supabase.from('questions').select('*').order('id', { ascending: true });
-  return { data: data ?? [], error: error?.message };
+  const PAGE_SIZE = 1000;
+  const all: QuestionRow[] = [];
+  for (let from = 0; ; from += PAGE_SIZE) {
+    const { data, error } = await supabase
+      .from('questions')
+      .select('*')
+      .order('id', { ascending: true })
+      .range(from, from + PAGE_SIZE - 1);
+    if (error) return { data: [], error: error.message };
+    if (!data || data.length === 0) break;
+    all.push(...data);
+    if (data.length < PAGE_SIZE) break;
+  }
+  return { data: all };
 }
 
 export async function fetchAdminQuestions(): Promise<QuestionRow[]> {
