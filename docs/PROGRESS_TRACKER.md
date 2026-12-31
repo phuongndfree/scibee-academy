@@ -77,6 +77,7 @@
 | [x] | `F-28` | Tách bộ lọc **từng khối riêng (`Khối 1`..`Khối 7`)** ở `ExamSetup` & `PurchasedExamSetsPanel` + lọc kỳ thi + sắp xếp theo Kỳ thi→Khối→Năm + sửa chữ đè dây dẫn `CircuitLab` + `0/0` `ExamResultSummary` + cập nhật số `VietQrModal` | PR `#23` merged (`2f32288f`), CI `verify` `2/2` PASS |
 | [x] | `F-29` | Polish `#admin` theo Round 7 audit của Hermes (nút tắt trên Dashboard, reset sticky `cmsExamSetId`, đổi nhãn lọc trùng, sticky header/footer modal sửa câu) | PR `#24` merged (`8cdfd901`), live Playwright check PASS |
 | [x] | `F-30` | Kiểm định DeepSeek 100% kho câu (`760/760` câu, **`0` `P0_WRONG_KEY`**, vá hết `13` lỗi P0/P1 Phase-1 + các lỗi Round 7/batch trước đó) + Phục dựng & kiểm tra chéo **F-26 Wave 3–6 (`+186` câu)** → **`31/31` bộ đề mở live (`946/946` `approved`, `0` `draft`, `0` trùng/khuyết slot)** | SQL verify `gnknstycuylfxrxvuowj`: `total=946, approved=946, draft=0, open_sets=31, closed_sets=0, dup_slots=0` |
+| [x] | `F-31` | **Tri-Source Mining Round 17 (`#12 ASMO 2014` + `#9 IMSO 19–22` + `#2 HKISO 2–3 QT`)**: Hermes DeepSeek rút & làm giàu + Antigravity kiểm tra chéo 100%; nạp Wave 1 (`90` câu: `66 past_paper approved` + `24 reconstructed draft`, mở live `IMSO-2425`) + Wave 2 (`77/77 past_paper approved`, 0 trùng Cloud, mở live `HKISO Primary 2–3 Practice Set 1–3` & `Sprint 4`) | SQL verify `gnknstycuylfxrxvuowj`: `total_questions=1163, approved=1138, draft=25, total_sets=41, open_sets=37, closed_sets=4`, `0 missing_vocab` |
 
 ---
 
