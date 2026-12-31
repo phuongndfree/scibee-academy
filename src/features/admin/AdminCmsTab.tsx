@@ -402,8 +402,8 @@ export function AdminCmsTab({ role, userId, initialSearch = '', initialExamSetId
                   ))}
                 </select>
                 <select value={fileFilter} onChange={(e) => setFileFilter(e.target.value)} className="max-w-xs rounded-lg border border-[var(--border)] bg-[var(--bg)] px-2 py-1 font-mono text-[11px]"><option value="all">Mọi file nguồn ({fileOptions.length})</option>{fileOptions.map((f) => <option key={f} value={f}>{f}</option>)}</select>
-                <select value={usageFilter} onChange={(e) => setUsageFilter(e.target.value as 'all' | QuestionUsageType)} className="rounded-lg border border-[var(--border)] bg-[var(--bg)] px-2 py-1 text-[11px] font-bold" aria-label="Lọc theo bộ đề">
-                  <option value="all">Mọi bộ đề</option>
+                <select value={usageFilter} onChange={(e) => setUsageFilter(e.target.value as 'all' | QuestionUsageType)} className="rounded-lg border border-[var(--border)] bg-[var(--bg)] px-2 py-1 text-[11px] font-bold" aria-label="Lọc theo mục đích sử dụng">
+                  <option value="all">Mọi mục đích</option>
                   <option value="exam">{USAGE_LABELS.exam} (exam)</option>
                   <option value="practice">{USAGE_LABELS.practice} (practice)</option>
                   <option value="both">{USAGE_LABELS.both} (both)</option>

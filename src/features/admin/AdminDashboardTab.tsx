@@ -5,9 +5,11 @@ import type { AdminDashboardData } from '../../lib/adminService';
 interface AdminDashboardTabProps {
   data: AdminDashboardData;
   isAdmin: boolean;
+  onOpenCms?: () => void;
+  onOpenPackages?: () => void;
 }
 
-export function AdminDashboardTab({ data, isAdmin }: AdminDashboardTabProps) {
+export function AdminDashboardTab({ data, isAdmin, onOpenCms, onOpenPackages }: AdminDashboardTabProps) {
   const openBugsCount = data.bugs.filter((b) => b.status === 'open').length;
   const metrics = computeAdminMetrics({
     attemptsCount: data.attemptsCount,
@@ -56,6 +58,35 @@ export function AdminDashboardTab({ data, isAdmin }: AdminDashboardTabProps) {
       ) : (
         <div className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4 text-xs text-[var(--muted)]">
           Bạn đang đăng nhập với quyền <strong>Giáo viên QA (teacher_qa)</strong>. Số liệu doanh thu và đơn hàng chỉ hiển thị cho Admin.
+        </div>
+      )}
+
+      {(onOpenCms || (isAdmin && onOpenPackages)) && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--primary)]/30 bg-[var(--primary-soft)]/50 p-4 text-xs">
+          <div className="space-y-0.5">
+            <div className="font-extrabold text-[var(--ink)]">Lối tắt quản trị nhanh</div>
+            <p className="text-[var(--muted)]">Đi thẳng tới trạm duyệt câu hỏi hoặc kiểm kê bộ đề thi.</p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {onOpenCms && (
+              <button
+                type="button"
+                onClick={onOpenCms}
+                className="rounded-xl bg-[var(--primary)] px-3.5 py-2 font-extrabold text-white cursor-pointer hover:opacity-95"
+              >
+                📚 Mở Trạm duyệt câu hỏi →
+              </button>
+            )}
+            {isAdmin && onOpenPackages && (
+              <button
+                type="button"
+                onClick={onOpenPackages}
+                className="rounded-xl border border-[var(--border-strong)] bg-[var(--card)] px-3.5 py-2 font-bold text-[var(--ink)] cursor-pointer hover:border-[var(--primary)]"
+              >
+                🎓 Quản lý Bộ đề &amp; Gói học →
+              </button>
+            )}
+          </div>
         </div>
       )}
 

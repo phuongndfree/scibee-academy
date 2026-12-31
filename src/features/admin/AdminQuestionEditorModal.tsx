@@ -126,16 +126,16 @@ export function AdminQuestionEditorModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-slate-950/60 p-4 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-3 sm:p-4 backdrop-blur-xs"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
       <form
         onSubmit={(e) => void handleSubmit(e)}
-        className="my-6 w-full max-w-3xl rounded-2xl border border-[var(--border)] bg-[var(--card)] p-5 shadow-2xl space-y-4 text-xs"
+        className="flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--card)] shadow-2xl text-xs"
       >
-        <div className="flex items-center justify-between gap-2 border-b border-[var(--border)] pb-3">
+        <div className="flex shrink-0 items-center justify-between gap-2 border-b border-[var(--border)] px-5 py-3.5">
           <div>
             <h3 className="text-base font-black text-[var(--ink)]">Sửa nhanh câu hỏi: <span className="font-mono">{q.id}</span></h3>
             <p className="text-[11px] text-[var(--muted)]">Sửa trực tiếp lỗi OCR, đáp án đúng, từ chuyên ngành hoặc ghi chú GV.</p>
@@ -144,6 +144,8 @@ export function AdminQuestionEditorModal({
             <X size={16} />
           </button>
         </div>
+
+        <div className="flex-1 overflow-y-auto px-5 py-4 space-y-4">
 
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
           <label className="space-y-1 font-bold">
@@ -289,8 +291,9 @@ export function AdminQuestionEditorModal({
           Bản dịch tiếng Việt tham khảo (tùy chọn)
           <input value={stemVi} onChange={(e) => setStemVi(e.target.value)} className="w-full rounded-lg border border-[var(--border)] bg-[var(--bg)] px-2.5 py-1.5 font-normal" />
         </label>
+        </div>
 
-        <div className="flex justify-end gap-2 pt-2 border-t border-[var(--border)]">
+        <div className="flex shrink-0 justify-end gap-2 border-t border-[var(--border)] bg-[var(--card)] px-5 py-3">
           <button type="button" onClick={onClose} className="rounded-xl border border-[var(--border)] px-4 py-2 font-bold cursor-pointer">Hủy</button>
           <button type="submit" disabled={saving} className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--primary)] px-5 py-2 font-extrabold text-white cursor-pointer disabled:opacity-50">
             <Save size={14} /> {saving ? 'Đang lưu...' : 'Lưu thay đổi'}
