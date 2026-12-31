@@ -1,9 +1,9 @@
 # HANDOFF — SciBee Academy (Single Source of Truth)
 
-- **Updated:** `2026-12-31` · **Round:** `14` · **Status:** `OK`
+- **Updated:** `2026-12-31` · **Round:** `15` · **Status:** `OK`
 - **Repo:** `https://github.com/phuongndfree/scibee-academy` (`main`) · **Live:** `https://phuongndfree.github.io/scibee-academy/`
 - **Supabase Project ID:** `gnknstycuylfxrxvuowj` (`ap-southeast-1`, Security Advisor: `0` SQL/RLS lints)
-- **Last Completed:** Nạp 1-click SQL Hermes (`280` câu + `240` từ), approve toàn bộ **`760` câu**, phục dựng **`49` câu `F-26`** hoàn thiện **`15` bộ đề mở live (`is_open = true`)**, merge PR `#22` (sửa `#admin` phân trang `20`/trang + cache/dedup `highlightTerms`), và PR **`F-28`** (tách bộ lọc **Khối 1..Khối 7** + lọc kỳ thi + sắp xếp bộ đề + sửa `CircuitLab` SVG + `ExamResultSummary` + `VietQrModal`).
+- **Last Completed:** Hoàn tất kiểm định **100% kho câu hỏi cũ (`760/760` câu qua Hermes DeepSeek, `P0_WRONG_KEY = 0`, vá hết `13` lỗi P0/P1)** + phục dựng & kiểm tra chéo **F-26 Wave 3–6 (`+186` câu)**, đạt **`946/946` câu `approved`, `0` `draft`, `31/31` bộ đề mở live (`is_open = true`, `0` lỗ hổng/trùng slot)**; PR `#22–#24` đã merge.
 - **ĐỌC TRƯỚC (tiết kiệm token, KHÔNG scan toàn repo):** `docs/HANDOFF.md` → `docs/PROGRESS_TRACKER.md` → `docs/KNOWLEDGE_MINING_LEDGER.md`.
 
 ---
@@ -12,14 +12,14 @@
 
 | Hạng mục | Số lượng trên Cloud |
 | :--- | :---: |
-| `public.questions` | **`760`** (**`760` `approved`, `0` `draft`**) — `G2=109, G3=104, G4=198, G5=158, G6=108, G7=83` |
-| `public.exam_sets` | **`31` bộ** (`31/31` đã có câu · **`15` bộ tròn 100% & `is_open = true`** phủ Lớp 2–6) |
+| `public.questions` | **`946`** (**`946` `approved`, `0` `draft`**) — `G2=127, G3=112, G4=209, G5=198, G6=156, G7=144` · `past_paper=501, reconstructed=235, original=210` · `biology=265, physics=231, chemistry=199, space=131, earth=120` |
+| `public.exam_sets` | **`31` bộ** (**`31/31` tròn 100% & `is_open = true`, `0` đóng, `0` trùng/khuyết slot**) |
 | `public.glossary_terms` | **`594`** (`+240` từ ròng mới từ Hermes) |
 | `public.courses` | `6` published (đủ 5 trụ cột) |
 
-- **15 bộ đề đang mở live miễn phí (0 lỗ hổng slot):**
-  - HKISO: `G2` (Prelim 20–21, Prelim 21–22, Heat 21–22), `G2–3` ghép (Heat 19–20, Heat 20–21), `G3` (Prelim 20–21, Prelim 21–22), `G4` (Prelim 20–21, Prelim 21–22, Heat 21–22), `G5` (Prelim 20–21), `G6` (Prelim 20–21).
-  - IKSC: `Ecolier` 2019 (`24/24`), `Benjamin` Sample (`10/10`), `Benjamin` 2019 (`30/30`).
+- **31/31 bộ đề đang mở live miễn phí (0 lỗ hổng slot):**
+  - HKISO (`27` bộ): `G2` (`3`), `G2–3` ghép (`2`), `G3` (`3`), `G4` (`4`), `G4–5` ghép (`1`), `G5` (`4`), `G6` (`5`), `G7` (`5`).
+  - IKSC (`4` bộ): `PreEcolier` 2019 (`24/24`), `Ecolier` 2019 (`24/24`), `Benjamin` Sample (`10/10`), `Benjamin` 2019 (`30/30`).
 
 ---
 
@@ -38,10 +38,10 @@
 
 ## 3. Lộ trình Tiếp Theo
 
-1. **Học tập & Phản hồi thật (`M1-9`):** Chạy chiến dịch thử nghiệm phụ huynh/học sinh thật trên `15` bộ đề mở live, rà soát câu sai qua nút *"Thám tử báo lỗi"* + `#admin`.
-2. **Mở rộng `F-26` (nếu cần):** Phục dựng thêm cho các bộ HKISO G5 (`Prelim 21–22`, thiếu 6; `Heat 21–22`, thiếu 7) hoặc `G3` (`Heat 21–22`, thiếu 8).
-3. **Khai phá nguồn mới:** `#12 ASMO` Science hoặc `#2 HKISO 2–3 QT` hoặc `#8–#11 IMSO Science`. *(Bỏ `#14 Cambridge`.)*
-4. **Quy ước ngôn ngữ mới của Founder:** Đề thi `past_paper` / `reconstructed` ưu tiên **English-only** cho đề bài & 4 đáp án (bớt sai sót dịch thuật), giữ giải thích đáp án nhiễu/Socratic & từ điển ngắn bằng tiếng Việt.
+1. **Học tập & Phản hồi thật (`M1-9`):** Chạy chiến dịch thử nghiệm phụ huynh/học sinh thật trên `31/31` bộ đề mở live, rà soát câu sai qua nút *"Thám tử báo lỗi"* + `#admin` (đặc biệt lưu ý theo dõi phản hồi ở các bộ có tỉ lệ `reconstructed` cao 65–75% như HKISO G5–7 Heat 19–20, IKSC PreEcolier 2019).
+2. **Thanh toán thật (`M1-8`):** Cài `VIETQR_WEBHOOK_SECRET` trên Supabase Dashboard trước khi mở nhận thanh toán SePay 249K thật.
+3. **Khai phá nguồn mới (khi cần mở rộng sau):** `#12 ASMO` Science hoặc `#2 HKISO 2–3 QT` hoặc `#8–#11 IMSO Science`. *(Bỏ `#14 Cambridge`.)*
+4. **Quy ước ngôn ngữ mới của Founder:** Đề thi `past_paper` / `reconstructed` dùng **English-only** cho đề bài & 4 đáp án (`stem_vi=''`, `options[].vi=''`), giữ giải thích đáp án nhiễu/Socratic & từ điển ngắn bằng tiếng Việt.
 
 ---
 
