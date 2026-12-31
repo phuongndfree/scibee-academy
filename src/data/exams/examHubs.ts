@@ -40,8 +40,8 @@ export const EXAM_HUBS: ExamHub[] = [
       ],
     },
     freeMock: {
-      title: 'Đề thi thử Khoa học nền tảng định hướng HKISO (Miễn phí · Không OTP)',
-      description: 'Bộ câu hỏi Clean-room biên soạn mới 100% theo cấu trúc 5 trụ cột, hỗ trợ chạm-dịch thuật ngữ khoa học tiếng Anh, chấm điểm tức thì và xuất Phiếu câu làm sai A4.',
+      title: 'Đề thi thử Khoa học nền tảng định hướng HKISO (Miễn phí · Làm ngay)',
+      description: 'Bộ câu hỏi biên soạn độc lập theo cấu trúc 5 trụ cột, hỗ trợ chạm-dịch thuật ngữ khoa học tiếng Anh, chấm điểm tức thì và xuất Phiếu câu làm sai A4.',
       questionCount: 10,
       durationMin: 15,
       scoringMode: 'hkiso',
@@ -128,7 +128,7 @@ export const EXAM_HUBS: ExamHub[] = [
       ],
     },
     freeMock: {
-      title: 'Thi thử miễn phí đúng luật trừ điểm IKSC (Không OTP)',
+      title: 'Thi thử miễn phí đúng luật trừ điểm IKSC (Làm ngay)',
       description: 'Chọn nhanh 10 câu (15 phút) hoặc trọn bộ 30 câu (60 phút) áp dụng đúng luật trừ điểm Kangaroo để con tập thói quen cân nhắc trước khi khoanh.',
       questionCount: 30,
       durationMin: 60,
@@ -155,7 +155,7 @@ export const EXAM_HUBS: ExamHub[] = [
         priceVnd: 699000,
         listPriceVnd: 798000,
         statusLabel: 'Mở bán chính thức từ 15/02/2027',
-        highlights: ['Tiết kiệm 99.000đ so với mua lẻ 2 gói 399.000đ', 'Mở khóa toàn bộ bộ lọc theo chuyên đề yếu', 'Hỗ trợ cập nhật lịch thi & bộ đề tự luyện Clean-room'],
+        highlights: ['Tiết kiệm 99.000đ so với mua lẻ 2 gói 399.000đ', 'Mở khóa toàn bộ bộ lọc theo chuyên đề yếu', 'Hỗ trợ cập nhật lịch thi & bộ đề tự luyện biên soạn độc quyền'],
         ctaMode: 'waitlist',
       },
     ],
@@ -219,7 +219,7 @@ export const EXAM_HUBS: ExamHub[] = [
     },
     freeMock: {
       title: 'Thi thử định hướng VANDA (Tiếng Anh HOTS · Chạm-dịch tức thì)',
-      description: 'Trải nghiệm đề mẫu Clean-room theo tinh thần suy luận Singapore, bật chế độ tiếng Anh thuần hoặc song ngữ kèm nút chạm-dịch thuật ngữ khoa học.',
+      description: 'Trải nghiệm đề mẫu biên soạn độc lập theo tinh thần suy luận Singapore, bật chế độ tiếng Anh thuần hoặc song ngữ kèm nút chạm-dịch thuật ngữ khoa học.',
       questionCount: 10,
       durationMin: 15,
       scoringMode: 'vanda',
@@ -299,7 +299,7 @@ export const EXAM_HUBS: ExamHub[] = [
       registrationPolicyNote:
         'IMSO thường tổ chức tuyển chọn đội tuyển theo mùa hằng năm. Theo dõi cổng thông tin chính thức của kỳ thi và Sở/đơn vị khảo thí.',
       rounds: [
-        { round: 'Mùa giải IMSO tiếp theo (dự kiến)', dateLabel: 'Q3–Q4/2027 (luyện nền từ Q2/2027)', targetIso: '2027-09-20T08:00:00+07:00', status: 'Đang biên soạn kho L3 Clean-room' },
+        { round: 'Mùa giải IMSO tiếp theo (dự kiến)', dateLabel: 'Q3–Q4/2027 (luyện nền từ Q2/2027)', targetIso: '2027-09-20T08:00:00+07:00', status: 'Đang biên soạn kho L3 độc quyền' },
       ],
     },
     freeMock: {
@@ -434,7 +434,7 @@ export const EXAM_HUBS: ExamHub[] = [
     },
     freeMock: {
       title: 'Đề luyện đủ 5 trụ cột (Có Thiên văn · Định hướng PIMSO)',
-      description: '30 câu chuẩn hóa Clean-room có đầy đủ cả phần Earth & Space Sciences giống cấu trúc PIMSO, giúp con tự kiểm tra độ phủ kiến thức.',
+      description: '30 câu chuẩn hóa biên soạn độc lập có đầy đủ cả phần Earth & Space Sciences giống cấu trúc PIMSO, giúp con tự kiểm tra độ phủ kiến thức.',
       questionCount: 30,
       durationMin: 60,
       scoringMode: 'pimso',
@@ -462,6 +462,82 @@ export const EXAM_HUBS: ExamHub[] = [
         whyRecommended: 'Pha Mặt Trăng và Nhật thực/Nguyệt thực là câu hỏi kinh điển của PIMSO nhưng cực khó tưởng tượng qua sách giấy.',
         vendorNote: 'Dùng miễn phí trực tiếp trên SciBee Academy.',
         actionLabel: 'Mở Lab Nhật thực',
+        internalTab: 'labs',
+      },
+    ],
+  },
+  {
+    slug: 'simso',
+    shortName: 'SIMSO',
+    fullName: 'SIMSO — Siam International Math and Science Olympics',
+    organizerVn: 'Đơn vị điều phối tại Việt Nam (theo thông báo mùa 2027)',
+    availability: 'upcoming',
+    waveLabel: 'Mùa mới Q3/2027 · Nhóm chủ lực',
+    gradesSummary: 'Lớp 1–12 (Primary 1–6, Secondary 1–4)',
+    gradeBands: ['g1-3', 'g4-5', 'g6-8', 'g9-12'],
+    languages: 'Tiếng Anh học thuật',
+    heroSummary:
+      'Kỳ thi Olympic Toán và Khoa học Quốc tế Siam (SIMSO) kiểm tra tư duy khoa học thực nghiệm xuyên suốt 5 trụ cột bằng tiếng Anh. Phù hợp làm mục tiêu mở rộng sau mùa thi VANDA/HKISO.',
+    mockScoringMode: 'vanda',
+    mockTagHint: 'SIMSO',
+    overview: {
+      formatSummary: 'Bài thi trắc nghiệm kết hợp suy luận khoa học bằng tiếng Anh, chia cấp độ theo khối lớp từ Tiểu học đến THPT.',
+      scoringRule: 'Áp dụng thang điểm theo từng cấp độ và vòng thi (Vòng Quốc gia, Vòng Quốc tế); khuyến khích đọc kỹ câu hỏi tình huống thí nghiệm.',
+      strands: ['Vật lý (Physics)', 'Sinh học (Biology)', 'Hóa học (Chemistry)', 'Trái Đất & Môi trường', 'Thiên văn học'],
+      levels: [
+        { code: 'P1–P3', name: 'Primary 1–3', grades: 'Lớp 1–3', gradeBands: ['g1-3'], questionCount: 'Theo thể lệ năm thi', durationMin: 60, notes: 'Nhận biết hiện tượng tự nhiên & từ vựng nền tảng' },
+        { code: 'P4–P6', name: 'Primary 4–6', grades: 'Lớp 4–6', gradeBands: ['g4-5', 'g6-8'], questionCount: 'Theo thể lệ năm thi', durationMin: 75, notes: 'Trọng tâm 5 trụ cột & tư duy quan sát thí nghiệm' },
+        { code: 'S1–S4', name: 'Secondary 1–4', grades: 'Lớp 7–12', gradeBands: ['g6-8', 'g9-12'], questionCount: 'Theo thể lệ năm thi', durationMin: 90, notes: 'Vận dụng tổng hợp Lý–Hóa–Sinh & Khoa học Trái Đất' },
+      ],
+    },
+    schedule: {
+      registrationPolicyNote:
+        'SciBee theo dõi lịch thi SIMSO hằng năm và nhắc lịch miễn phí. Chúng tôi không liên kết chính thức với Ban Tổ chức và không thu hộ lệ phí dự thi.',
+      rounds: [
+        { round: 'Mùa giải SIMSO 2027 (dự kiến)', dateLabel: 'Dự kiến Quý 3/2027', targetIso: '2027-08-22T09:00:00+07:00', status: 'Lộ trình mở gói Q3/2027' },
+      ],
+    },
+    freeMock: {
+      title: 'Thi thử định hướng SIMSO (5 trụ cột · Chạm-dịch Anh–Việt)',
+      description: 'Dùng bộ câu hỏi biên soạn độc lập đủ 5 trụ cột để đánh giá vốn từ vựng khoa học và khả năng suy luận thí nghiệm của con trước mùa thi.',
+      questionCount: 10,
+      durationMin: 15,
+      scoringMode: 'vanda',
+      features: ['Chạm-dịch thuật ngữ khoa học & nghe phát âm', 'Báo cáo năng lực 5 trụ cột', 'Xuất Phiếu lỗi sai in A4'],
+    },
+    packages: [
+      {
+        id: 'simso-q3-wait',
+        title: 'Gói Luyện thi SIMSO Science (Dự kiến mở Q3/2027)',
+        kind: 'waitlist',
+        grades: 'Lớp 3–6',
+        priceVnd: null,
+        statusLabel: 'Dự kiến mở tháng 7/2027',
+        highlights: ['Dùng chung lõi 5 trụ cột đã kiểm duyệt QA', 'Tập trung đọc hiểu đề tiếng Anh & bẫy thí nghiệm', 'Kèm từ điển thuật ngữ & Phiếu câu sai A4'],
+        ctaMode: 'waitlist',
+      },
+    ],
+    resources: [
+      {
+        id: 'simso-book-1',
+        kind: 'book',
+        title: 'Bộ sách The Young Scientists (Level 1–4) · Tư vấn bởi APP ANBEE',
+        publisherOrSource: 'Ấn phẩm bản quyền · Hộ kinh doanh sách APP ANBEE',
+        suitability: 'Lớp 2–6 · Đọc truyện tranh khoa học tiếng Anh tự nhiên',
+        whyRecommended: 'Tăng vốn từ vựng và cảm giác hiện tượng khoa học đời sống trước khi luyện đề thi SIMSO.',
+        vendorNote: 'Liên hệ Hộ kinh doanh sách APP ANBEE để được tư vấn bản sách phù hợp độ tuổi.',
+        actionLabel: 'Nhận tư vấn chọn sách tại Trang chủ',
+        internalTab: 'home',
+      },
+      {
+        id: 'simso-app-1',
+        kind: 'app',
+        title: 'Phòng Lab tương tác SciBee (Đủ 5 trụ cột)',
+        publisherOrSource: 'SciBee Academy',
+        suitability: 'Lớp 3–7 · Trực quan hóa thí nghiệm',
+        whyRecommended: 'Kéo thả biến số để hiểu bản chất thay vì học thuộc đáp án.',
+        vendorNote: 'Miễn phí ngay trên trình duyệt.',
+        actionLabel: 'Mở phòng Lab tương tác',
         internalTab: 'labs',
       },
     ],

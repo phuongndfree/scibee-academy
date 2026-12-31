@@ -1,6 +1,7 @@
 import type { User } from '@supabase/supabase-js';
 import type { SiteConfig } from '../types';
 import type { BugStatus, OrderStatus, QaStatus, StaffRole } from '../domain/admin';
+import type { ExamSetInventoryRow } from '../domain/examSetInventory';
 import type { Database, Json } from './database.generated';
 import { DEFAULT_SITE_CONFIG } from '../config/site';
 import { supabase } from './supabase';
@@ -245,6 +246,63 @@ export async function updateQuestionQaStatus(
     })
     .eq('id', id);
   return { error: error?.message };
+}
+
+export async function bulkUpdateQuestionQaStatus(
+  ids: string[],
+  qaStatus: QaStatus,
+  approverId?: string
+): Promise<{ error?: string }> {
+  if (!supabase) return { error: 'Supabase chưa được cấu hình.' };
+  if (ids.length === 0) return {};
+  const { error } = await supabase
+    .from('questions')
+    .update({
+      qa_status: qaStatus,
+      approved_by: qaStatus === 'approved' ? (approverId ?? null) : null,
+    })
+    .in('id', ids);
+  return { error: error?.message };
+}
+
+export async function fetchAdminExamSets(): Promise<{ id: string; name: string; access_tier: string }[]> {
+  if (!supabase) return [];
+  const { data } = await supabase
+    .from('exam_sets')
+    .select('id, name, access_tier')
+    .order('name', { ascending: true });
+  return data ?? [];
+}
+
+export async function fetchExamSetInventory(): Promise<ExamSetInventoryRow[]> {
+  if (!supabase) return [];
+  const { data, error } = await supabase.rpc('list_exam_set_inventory');
+  if (error || !Array.isArray(data)) return [];
+  return data.map((row) => ({
+    id: row.id,
+    name: row.name,
+    certification_id: row.certification_id,
+    certification: row.certification,
+    grade_from: Number(row.grade_from),
+    grade_to: Number(row.grade_to),
+    exam_year: row.exam_year === null ? null : Number(row.exam_year),
+    round_label: row.round_label || '',
+    expected_question_count: row.expected_question_count === null ? null : Number(row.expected_question_count),
+    access_tier: row.access_tier,
+    is_open: Boolean(row.is_open),
+    editorial_note: row.editorial_note || '',
+    total_questions: Number(row.total_questions ?? 0),
+    past_paper_count: Number(row.past_paper_count ?? 0),
+    reconstructed_count: Number(row.reconstructed_count ?? 0),
+    other_origin_count: Number(row.other_origin_count ?? 0),
+    approved_count: Number(row.approved_count ?? 0),
+    draft_count: Number(row.draft_count ?? 0),
+    missing_slots_count: Number(row.missing_slots_count ?? 0),
+    reason_breakdown:
+      row.reason_breakdown && typeof row.reason_breakdown === 'object' && !Array.isArray(row.reason_breakdown)
+        ? (row.reason_breakdown as Record<string, number>)
+        : {},
+  }));
 }
 
 export async function deleteAdminQuestion(id: string): Promise<{ error?: string }> {

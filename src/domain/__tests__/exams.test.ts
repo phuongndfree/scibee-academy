@@ -10,9 +10,9 @@ import {
 } from '../exams/catalog';
 
 describe('Exam Hubs domain & clean-room integrity', () => {
-  it('contains all 8 required Exam Hubs from Trang tinh 2', () => {
+  it('contains all 9 required Exam Hubs including SIMSO', () => {
     const slugs = EXAM_HUBS.map((h) => h.slug);
-    expect(slugs).toEqual(['hkiso', 'iksc', 'vanda', 'imso', 'asmo', 'pimso', 'stemco', 'ibo-bbo']);
+    expect(slugs).toEqual(['hkiso', 'iksc', 'vanda', 'imso', 'asmo', 'pimso', 'simso', 'stemco', 'ibo-bbo']);
   });
 
   it('validates every hub against ExamHubSchema (all 5 required blocks)', () => {
@@ -46,6 +46,7 @@ describe('Exam Hubs domain & clean-room integrity', () => {
 
   it('parses #exams hashes without colliding with #admin', () => {
     expect(parseExamHash('#exams/hkiso')).toBe('hkiso');
+    expect(parseExamHash('#exams/simso')).toBe('simso');
     expect(parseExamHash('#exams/ibo-bbo')).toBe('ibo-bbo');
     expect(parseExamHash('#exams/unknown')).toBeNull();
     expect(parseExamHash('#admin')).toBeNull();

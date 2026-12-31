@@ -1,14 +1,14 @@
-import type { AppTab, LangMode, SiteConfig, ThemeMode } from '../types';
-import { Moon, Sun, Sparkles } from 'lucide-react';
+import type { AppTab, SiteConfig, ThemeMode } from '../types';
+import { BookOpen, Moon, Sun, Sparkles } from 'lucide-react';
 
 interface HeaderProps {
   config: SiteConfig;
   activeTab: AppTab;
-  lang: LangMode;
+  highlightKeywords: boolean;
   theme: ThemeMode;
   wrongCount: number;
   onTab: (tab: AppTab) => void;
-  onLang: (lang: LangMode) => void;
+  onToggleKeywords: () => void;
   onTheme: () => void;
   onOpenQr: () => void;
 }
@@ -16,11 +16,11 @@ interface HeaderProps {
 export function Header({
   config,
   activeTab,
-  lang,
+  highlightKeywords,
   theme,
   wrongCount,
   onTab,
-  onLang,
+  onToggleKeywords,
   onTheme,
   onOpenQr,
 }: HeaderProps) {
@@ -32,14 +32,15 @@ export function Header({
     { id: 'exams', label: 'Các Kỳ Thi' },
     { id: 'courses', label: 'Khóa học' },
     { id: 'exam', label: 'Thi thử & Luyện đề' },
+    { id: 'glossary', label: 'Sổ từ vựng' },
     { id: 'labs', label: '6 Lab tương tác' },
     { id: 'calendar', label: 'Lịch thi 2027' },
-    { id: 'parent', label: 'Góc Ba Mẹ & In A4', badge: wrongCount },
+    { id: 'parent', label: 'Góc Ba Mẹ · A4', badge: wrongCount },
   ];
 
   return (
-    <header className="no-print sticky top-0 z-40 border-b border-[var(--border)] bg-[var(--card)]/90 backdrop-blur-md">
-      <div className="mx-auto max-w-6xl px-4 py-2.5 space-y-2.5">
+    <header className="no-print sticky top-0 z-40 border-b border-[var(--border)] bg-[var(--card)]/95 backdrop-blur-md">
+      <div className="mx-auto max-w-6xl px-4 py-1.5 sm:py-2.5 space-y-1.5 sm:space-y-2">
         <div className="flex flex-wrap items-center justify-between gap-2.5">
           {/* Brand Logo: Bee + Atom Hybrid */}
           <button
@@ -57,32 +58,29 @@ export function Header({
             </div>
             <div className="leading-tight">
               <div className="text-base font-extrabold tracking-tight text-[var(--ink)]">{config.brandName}</div>
-              <div className="text-[11px] font-semibold text-[var(--muted)]">{config.tagline}</div>
+              <div className="hidden sm:block text-[11px] font-semibold text-[var(--muted)]">{config.tagline}</div>
             </div>
           </button>
 
           {/* Right controls */}
           <div className="flex flex-wrap items-center gap-2">
             <span className="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-[var(--amber)] bg-[var(--amber-soft)] px-2.5 py-1 text-xs font-bold text-[var(--amber)]">
-              ⏳ VANDA VN còn {daysLeft} ngày
+              ⏳ Thi VANDA VN còn {daysLeft} ngày
             </span>
 
-            <div className="inline-flex rounded-lg border border-[var(--border)] bg-[var(--bg-soft)] p-0.5">
-              {(['en', 'both', 'vi'] as LangMode[]).map((m) => (
-                <button
-                  key={m}
-                  type="button"
-                  onClick={() => onLang(m)}
-                  className={`rounded-md px-2.5 py-1 text-xs font-bold cursor-pointer transition ${
-                    lang === m
-                      ? 'bg-[var(--card)] text-[var(--primary)] shadow-xs'
-                      : 'text-[var(--muted)] hover:text-[var(--ink)]'
-                  }`}
-                >
-                  {m === 'en' ? 'EN' : m === 'both' ? 'EN+VI' : 'VI'}
-                </button>
-              ))}
-            </div>
+            <button
+              type="button"
+              onClick={onToggleKeywords}
+              className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-bold cursor-pointer transition ${
+                highlightKeywords
+                  ? 'border-[var(--amber)] bg-[var(--amber-soft)] text-[var(--amber)]'
+                  : 'border-[var(--border)] bg-[var(--bg-soft)] text-[var(--muted)] hover:text-[var(--ink)]'
+              }`}
+              title="Bật hoặc tắt tô sáng từ chuyên ngành tiếng Anh (đề giữ nguyên gốc tiếng Anh)"
+            >
+              <BookOpen size={13} />
+              <span>Từ chuyên ngành: {highlightKeywords ? 'BẬT' : 'TẮT'}</span>
+            </button>
 
             <button
               type="button"
@@ -106,7 +104,7 @@ export function Header({
         </div>
 
         {/* Navigation Tabs */}
-        <nav className="flex gap-1.5 overflow-x-auto pb-0.5" role="tablist" aria-label="Menu chính">
+        <nav className="no-scrollbar flex gap-1 overflow-x-auto pb-0.5" role="tablist" aria-label="Menu chính">
           {tabs.map((t) => {
             const active = activeTab === t.id;
             return (
@@ -116,7 +114,7 @@ export function Header({
                 role="tab"
                 aria-selected={active}
                 onClick={() => onTab(t.id)}
-                className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition cursor-pointer ${
+                className={`inline-flex shrink-0 items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-bold transition cursor-pointer ${
                   active
                     ? 'bg-[var(--primary)] text-white shadow-xs'
                     : 'text-[var(--muted)] hover:bg-[var(--bg-soft)] hover:text-[var(--ink)]'

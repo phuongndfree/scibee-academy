@@ -8,6 +8,7 @@ export const EXAM_SLUGS: readonly ExamSlug[] = [
   'imso',
   'asmo',
   'pimso',
+  'simso',
   'stemco',
   'ibo-bbo',
 ] as const;
@@ -38,6 +39,7 @@ const ExamSlugSchema = z.enum([
   'imso',
   'asmo',
   'pimso',
+  'simso',
   'stemco',
   'ibo-bbo',
 ]);
@@ -80,7 +82,7 @@ export const ExamResourceSuggestionSchema = z.object({
   whyRecommended: z.string().min(1),
   vendorNote: z.string().min(1),
   actionLabel: z.string().min(1),
-  internalTab: z.enum(['labs', 'courses', 'exam']).optional(),
+  internalTab: z.enum(['labs', 'courses', 'exam', 'home']).optional(),
 });
 
 export const ExamHubSchema = z.object({

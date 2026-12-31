@@ -85,9 +85,9 @@ export const CHEMISTRY_QUESTIONS: Question[] = [
       <text x="122" y="34" text-anchor="middle" fill="var(--ink)" font-size="11" font-weight="bold">−10 °C</text>
       <text x="188" y="32" text-anchor="middle" fill="var(--amber)" font-size="12" font-weight="bold">25 °C (?)</text>
       <text x="262" y="34" text-anchor="middle" fill="var(--ink)" font-size="11" font-weight="bold">65 °C</text>
-      <text x="76" y="80" text-anchor="middle" fill="var(--c-earth)" font-size="12" font-weight="bold">Rắn</text>
-      <text x="192" y="80" text-anchor="middle" fill="var(--primary)" font-size="12" font-weight="bold">Lỏng</text>
-      <text x="304" y="80" text-anchor="middle" fill="var(--bad)" font-size="12" font-weight="bold">Khí</text>
+      <text x="76" y="80" text-anchor="middle" fill="var(--c-earth)" font-size="11" font-weight="bold">&lt; −10 °C</text>
+      <text x="192" y="80" text-anchor="middle" fill="var(--primary)" font-size="11" font-weight="bold">−10 … 65 °C</text>
+      <text x="304" y="80" text-anchor="middle" fill="var(--bad)" font-size="11" font-weight="bold">&gt; 65 °C</text>
     </svg>`,
   },
   {

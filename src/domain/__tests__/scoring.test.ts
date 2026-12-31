@@ -1,7 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { evaluateTrafficLight, gradeExam, selectQuestionsForMode } from '../scoring';
+import {
+  countQuestionsByGradeBand,
+  evaluateTrafficLight,
+  formatAttemptModeLabel,
+  gradeExam,
+  scoringModeForCertification,
+  selectQuestionsForMode,
+} from '../scoring';
 import { canSubmitBugReport } from '../../lib/storage';
-import type { BugReport, StrandKey } from '../../types';
+import type { BugReport, Question, StrandKey } from '../../types';
 
 function makeSampleQuestions(count = 10) {
   const strands: StrandKey[] = ['physics', 'biology', 'chemistry', 'earth', 'space'];
@@ -95,6 +102,129 @@ describe('gradeExam — VANDA & IKSC scoring rules', () => {
     const bioOnly = selectQuestionsForMode(qs, 'strand_practice', 'biology');
     expect(bioOnly.length).toBe(2);
     expect(bioOnly.every((q) => q.strandKey === 'biology')).toBe(true);
+  });
+
+  it('caps full30 at 30 balanced questions, quick10 at 10, strand_practice at 10, and isolates grade bands (210Q stress test)', () => {
+    const strands: StrandKey[] = ['physics', 'biology', 'chemistry', 'earth', 'space'];
+    const makeBank = (prefix: string, grade: number, count: number): Question[] =>
+      Array.from({ length: count }, (_, i) => ({
+        id: `${prefix}-${i + 1}`,
+        skillNode: `${prefix}-SK-${i + 1}`,
+        grade,
+        strandKey: strands[i % strands.length],
+        strandLabel: strands[i % strands.length],
+        level: 'L1',
+        tags: ['HKISO', 'IKSC'],
+        enHtml: `Question ${prefix} ${i + 1}`,
+        viText: `Câu ${prefix} ${i + 1}`,
+        options: [],
+        correct: 'A',
+        distractors: { A: '', B: '', C: '', D: '' },
+        vocabKeys: [],
+        socratic: [],
+        audit: '',
+        svg: '',
+      }));
+
+    const bank210 = [
+      ...makeBank('G23', 2, 20),
+      ...makeBank('G45', 4, 170),
+      ...makeBank('G67', 6, 20),
+    ];
+
+    expect(countQuestionsByGradeBand(bank210)).toEqual({
+      all: 210,
+      'g2-3': 20,
+      'g4-5': 170,
+      'g6-7': 20,
+    });
+
+    const full = selectQuestionsForMode(bank210, 'full30', undefined, 'g4-5');
+    expect(full).toHaveLength(30);
+    expect(full.every((q) => q.grade === 4)).toBe(true);
+    for (const s of strands) {
+      expect(full.filter((q) => q.strandKey === s)).toHaveLength(6);
+    }
+
+    const quick = selectQuestionsForMode(bank210, 'quick10', undefined, 'g4-5');
+    expect(quick).toHaveLength(10);
+    for (const s of strands) {
+      expect(quick.filter((q) => q.strandKey === s)).toHaveLength(2);
+    }
+
+    const topic = selectQuestionsForMode(bank210, 'strand_practice', 'biology', 'g4-5');
+    expect(topic).toHaveLength(10);
+    expect(topic.every((q) => q.strandKey === 'biology' && q.grade === 4)).toBe(true);
+
+    const g23 = selectQuestionsForMode(bank210, 'full30', undefined, 'g2-3');
+    expect(g23).toHaveLength(20);
+    expect(g23.every((q) => q.grade === 2)).toBe(true);
+
+    const g67 = selectQuestionsForMode(bank210, 'quick10', undefined, 'g6-7');
+    expect(g67).toHaveLength(10);
+    expect(g67.every((q) => q.grade === 6)).toBe(true);
+
+    // Fallback safety when requested grade band has zero questions
+    const onlyG4 = makeBank('ONLY4', 4, 5);
+    const fallback = selectQuestionsForMode(onlyG4, 'quick10', undefined, 'g2-3');
+    expect(fallback).toHaveLength(5);
+  });
+
+  it('maps certification IDs to exact Olympiad scoring rules (F15-Error B1)', () => {
+    expect(scoringModeForCertification('vanda')).toBe('vanda');
+    expect(scoringModeForCertification('hkiso')).toBe('hkiso');
+    expect(scoringModeForCertification('HKISO')).toBe('hkiso');
+    expect(scoringModeForCertification('pimso')).toBe('pimso');
+    expect(scoringModeForCertification('iksc')).toBe('iksc');
+    expect(scoringModeForCertification('imso')).toBe('iksc');
+  });
+
+  it('prioritizes exam questions for mock exams and practice questions for strand_practice with graceful fallback', () => {
+    const base = {
+      skillNode: 'SK-1',
+      grade: 4,
+      strandLabel: 'Vật lý',
+      level: 'L1' as const,
+      tags: ['HKISO'],
+      enHtml: 'q',
+      viText: 'q',
+      options: [],
+      correct: 'A' as const,
+      distractors: { A: '', B: '', C: '', D: '' },
+      vocabKeys: [],
+      socratic: [],
+      audit: '',
+      svg: '',
+    };
+    const mixed: Question[] = [
+      { ...base, id: 'PR-1', strandKey: 'physics', usageType: 'practice' },
+      { ...base, id: 'PR-2', strandKey: 'physics', usageType: 'practice' },
+      { ...base, id: 'PR-3', strandKey: 'biology', usageType: 'practice' },
+      { ...base, id: 'EX-1', strandKey: 'physics', usageType: 'exam' },
+      { ...base, id: 'EX-2', strandKey: 'physics', usageType: 'exam' },
+      { ...base, id: 'EX-3', strandKey: 'biology', usageType: 'exam' },
+      { ...base, id: 'BO-1', strandKey: 'physics', usageType: 'both' },
+    ];
+
+    const mockPicked = selectQuestionsForMode(mixed, 'quick10', undefined, 'g4-5');
+    const mockPhy = mockPicked.filter((q) => q.strandKey === 'physics').map((q) => q.id);
+    // Picks EX-1, EX-2 first; pads with BO-1 then PR-1, PR-2 so mock exam is not starved
+    expect(mockPhy).toEqual(['EX-1', 'EX-2', 'BO-1', 'PR-1', 'PR-2']);
+    expect(mockPicked.some((q) => q.id === 'EX-3')).toBe(true);
+    expect(mockPicked.length).toBe(7);
+
+    const practicePicked = selectQuestionsForMode(mixed, 'strand_practice', 'physics', 'g4-5');
+    expect(practicePicked.slice(0, 3).map((q) => q.id)).toEqual(['PR-1', 'PR-2', 'BO-1']);
+    expect(practicePicked.map((q) => q.id)).toEqual(['PR-1', 'PR-2', 'BO-1', 'EX-1', 'EX-2']);
+  });
+
+  it('formats attempt mode labels accurately without hardcoded 30 câu (F15-Error B4)', () => {
+    expect(formatAttemptModeLabel('set:HKISO Đề 1', 2)).toBe('HKISO Đề 1 (2 câu)');
+    expect(formatAttemptModeLabel('set:VANDA Trial')).toBe('VANDA Trial');
+    expect(formatAttemptModeLabel('quick10', 10)).toBe('10 câu');
+    expect(formatAttemptModeLabel('strand_practice', 8)).toBe('Chuyên đề (8 câu)');
+    expect(formatAttemptModeLabel('full30', 28)).toBe('28 câu');
+    expect(formatAttemptModeLabel('full30')).toBe('30 câu');
   });
 });
 

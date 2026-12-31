@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Atom, BookOpenCheck, CheckCircle2, FileDown, ShieldCheck, Sparkles, Volume2 } from 'lucide-react';
+import { Atom, BookOpenCheck, CheckCircle2, FileDown, ShieldCheck, Sparkles, Volume2, Zap } from 'lucide-react';
 import type { AppTab, SiteConfig } from '../types';
 import { DELIVERY_WAVES, formatVnd } from '../config/site';
 import { getRefCodeFromUrl, saveLead } from '../lib/storage';
@@ -69,10 +69,17 @@ export function HomeView({ config, onNavigate, onOpenQr, onOpenPrivacy }: HomeVi
           <div className="flex flex-wrap gap-3 pt-1">
             <button
               type="button"
+              onClick={() => onNavigate('diagnostic')}
+              className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 px-5 py-3 text-sm font-extrabold text-white shadow-md hover:opacity-95 cursor-pointer"
+            >
+              <Zap size={17} /> Test nhanh 5 phút (6 câu)
+            </button>
+            <button
+              type="button"
               onClick={() => onNavigate('exam')}
               className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 px-5 py-3 text-sm font-extrabold text-white shadow-md hover:opacity-95 cursor-pointer"
             >
-              <BookOpenCheck size={17} /> Làm đề thi thử miễn phí (Không OTP)
+              <BookOpenCheck size={17} /> Làm đề thi thử miễn phí
             </button>
             <button
               type="button"
@@ -84,7 +91,7 @@ export function HomeView({ config, onNavigate, onOpenQr, onOpenPrivacy }: HomeVi
           </div>
 
           <p className="text-xs text-[var(--muted)]">
-            ✓ 6 khóa học 4 bước miễn phí &nbsp;·&nbsp; ✓ 4 luật chấm Olympic (IKSC, VANDA, HKISO, PIMSO) &nbsp;·&nbsp; ✓ 170+ thuật ngữ song ngữ chạm-dịch
+            ✓ 6 khóa học 4 bước miễn phí &nbsp;·&nbsp; ✓ 4 luật chấm Olympic (IKSC, VANDA, HKISO, PIMSO) &nbsp;·&nbsp; ✓ 230+ thuật ngữ song ngữ chạm-dịch
           </p>
         </div>
       </section>
@@ -95,12 +102,12 @@ export function HomeView({ config, onNavigate, onOpenQr, onOpenPrivacy }: HomeVi
           {
             icon: <Volume2 size={20} className="text-blue-600" />,
             title: 'Chạm-dịch & phát âm',
-            desc: '170+ thuật ngữ Lý–Hóa–Sinh–Trái đất–Thiên văn tích hợp ngay trong đề thi và 6 khóa học 4 bước.',
+            desc: '230+ thuật ngữ Lý–Hóa–Sinh–Trái đất–Thiên văn tích hợp ngay trong đề thi và 6 khóa học 4 bước.',
           },
           {
             icon: <Atom size={20} className="text-cyan-600" />,
             title: '6 Lab đủ 5 trụ cột',
-            desc: 'Mạch điện Ohm, Đòn bẩy Archimedes, Nhật thực 2 góc nhìn, Quang hợp, Tách hỗn hợp Hóa học & Vòng tuần hoàn Nước.',
+            desc: 'Mạch điện, Đòn bẩy, Nhật thực, Quang hợp, Tách hỗn hợp & Vòng tuần hoàn Nước.',
           },
           {
             icon: <FileDown size={20} className="text-emerald-600" />,
@@ -160,7 +167,7 @@ export function HomeView({ config, onNavigate, onOpenQr, onOpenPrivacy }: HomeVi
               Gói Luyện Thi Khoa Học Quốc Tế · Khối 4–5 (VANDA &amp; IKSC)
             </h2>
             <p className="text-xs sm:text-sm text-[var(--muted)]">
-              1 lõi kiến thức chuẩn hóa <strong>~550 câu (10–12 đề sâu + 10 chuyên đề)</strong> · 5 trụ cột · 5 Lab tương tác · Phiếu câu sai in A4 không giới hạn · Dùng trọn <strong>365 ngày</strong>.
+              1 lõi kiến thức chuẩn hóa <strong>~550 câu (10–12 đề sâu + 10 chuyên đề)</strong> · 5 trụ cột · 6 Lab tương tác · Phiếu câu sai in A4 không giới hạn · Dùng trọn <strong>365 ngày</strong>.
             </p>
           </div>
           <div className="text-left sm:text-right shrink-0">
@@ -205,6 +212,13 @@ export function HomeView({ config, onNavigate, onOpenQr, onOpenPrivacy }: HomeVi
           <p className="text-xs leading-relaxed text-[var(--muted)]">
             Để lại số Zalo để nhận PDF từ vựng cốt lõi 5 mảng và thông báo ngay khi các kỳ thi Khoa học 2027 mở cổng đăng ký.
           </p>
+          <button
+            type="button"
+            onClick={() => onNavigate('glossary')}
+            className="inline-flex items-center gap-1.5 text-xs font-bold text-[var(--primary)] underline cursor-pointer mr-4"
+          >
+            Mở Sổ từ vựng Khoa học online →
+          </button>
           {config.contact.zaloGroupUrl && (
             <a
               href={config.contact.zaloGroupUrl}

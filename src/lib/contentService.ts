@@ -1,6 +1,22 @@
-import type { GlossaryEntry, LabId, Question, QuestionOption, StrandKey } from '../types';
+import type { GlossaryEntry, LabId, Question, StrandKey } from '../types';
+import {
+  mapApprovedFreeQuestions,
+  mapSingleQuestionRow,
+  type RawQuestionRow,
+} from '../domain/catalogMapper';
 import { ALL_QUESTIONS, GLOSSARY, STRANDS } from '../data';
 import { supabase } from './supabase';
+
+export type DbQuestionRow = RawQuestionRow;
+
+export interface DbGlossaryRow {
+  term: string;
+  vi: string;
+  ipa: string;
+  strand: string;
+  explain_vi: string;
+  example_vi: string;
+}
 
 export interface PublishedCatalog {
   questions: Question[];
@@ -25,9 +41,27 @@ const LAB_BTN_LABELS: Record<LabId, string> = {
   water_cycle: '💧 Thử ngay Lab Vòng tuần hoàn Nước',
 };
 
+export function mapDbQuestionRow(row: DbQuestionRow): Question | null {
+  return mapSingleQuestionRow(row, STRAND_LABEL_MAP, LAB_BTN_LABELS);
+}
+
+export function mapDbGlossaryRow(row: DbGlossaryRow): [string, GlossaryEntry] {
+  return [
+    row.term,
+    {
+      vi: row.vi,
+      ipa: row.ipa,
+      strand: row.strand,
+      explain: row.explain_vi,
+      example: row.example_vi,
+    },
+  ];
+}
+
 /**
- * Fetches live QA-approved questions and glossary terms from Supabase Postgres.
- * Gracefully falls back to bundled static catalog if offline, empty, or erroring.
+ * Fetches live QA-approved FREE questions and glossary terms from Supabase Postgres.
+ * Explicitly filters `access_tier = 'free'` so logged-in staff switching to B2C never
+ * accidentally leak paid exam-set questions into the public free pool.
  */
 export async function fetchPublishedCatalog(): Promise<PublishedCatalog> {
   if (!supabase) {
@@ -40,61 +74,25 @@ export async function fetchPublishedCatalog(): Promise<PublishedCatalog> {
         .from('questions')
         .select('*')
         .eq('qa_status', 'approved')
+        .eq('access_tier', 'free')
         .order('id', { ascending: true }),
       supabase.from('glossary_terms').select('*').order('term', { ascending: true }),
     ]);
 
-    const mappedQuestions: Question[] =
+    const mappedFromDb =
       !qRes.error && qRes.data && qRes.data.length > 0
-        ? qRes.data.map((row) => {
-            const strandKey = row.strand as StrandKey;
-            const labTarget = (row.lab_id as LabId | null) || undefined;
-            return {
-              id: row.id,
-              skillNode: row.skill_node_id,
-              strandKey,
-              strandLabel: STRAND_LABEL_MAP[strandKey] ?? row.strand,
-              level: row.level as 'L1' | 'L2' | 'L3',
-              tags: row.curriculum_tags || [],
-              labTarget,
-              labBtnLabel: labTarget ? LAB_BTN_LABELS[labTarget] : undefined,
-              enHtml: row.stem_en,
-              viText: row.stem_vi,
-              options: (row.options_json as unknown as QuestionOption[]) || [],
-              correct: row.correct_key as 'A' | 'B' | 'C' | 'D',
-              distractors: (row.distractors_json as unknown as Record<'A' | 'B' | 'C' | 'D', string>) || {
-                A: '',
-                B: '',
-                C: '',
-                D: '',
-              },
-              vocabKeys: row.vocab_keys || [],
-              socratic: (row.socratic_json as unknown as string[]) || [],
-              audit: row.audit_source || '',
-              svg: row.svg_markup || '',
-            };
-          })
-        : ALL_QUESTIONS;
+        ? mapApprovedFreeQuestions(qRes.data, STRAND_LABEL_MAP, LAB_BTN_LABELS)
+        : [];
+
+    const mappedQuestions: Question[] = mappedFromDb.length > 0 ? mappedFromDb : ALL_QUESTIONS;
 
     const mappedGlossary: Record<string, GlossaryEntry> =
       !gRes.error && gRes.data && gRes.data.length > 0
-        ? Object.fromEntries(
-            gRes.data.map((row) => [
-              row.term,
-              {
-                vi: row.vi,
-                ipa: row.ipa,
-                strand: row.strand,
-                explain: row.explain_vi,
-                example: row.example_vi,
-              },
-            ])
-          )
+        ? Object.fromEntries(gRes.data.map(mapDbGlossaryRow))
         : GLOSSARY;
 
     const usedSupabase =
-      (!qRes.error && Boolean(qRes.data && qRes.data.length > 0)) ||
-      (!gRes.error && Boolean(gRes.data && gRes.data.length > 0));
+      mappedFromDb.length > 0 || (!gRes.error && Boolean(gRes.data && gRes.data.length > 0));
 
     return {
       questions: mappedQuestions,

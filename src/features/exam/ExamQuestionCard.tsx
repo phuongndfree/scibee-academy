@@ -1,12 +1,15 @@
 import { AlertTriangle, Bookmark, CheckCircle2, Flag } from 'lucide-react';
-import type { LabId, LangMode, Question } from '../../types';
+import { ORIGIN_META } from '../../domain/qaAudit';
+import { stripGlossaryBrackets, tokenizeScienceTerms } from '../../domain/highlightTerms';
+import type { LabId, Question } from '../../types';
 
 interface ExamQuestionCardProps {
   question: Question;
   index: number;
   total: number;
-  lang: LangMode;
   ruleBadge: string;
+  glossaryKeys?: string[];
+  highlightKeywords?: boolean;
   selected?: 'A' | 'B' | 'C' | 'D';
   isFlagged: boolean;
   isResult: boolean;
@@ -18,32 +21,53 @@ interface ExamQuestionCardProps {
   onOpenBug: () => void;
 }
 
-function renderStemWithGlossary(raw: string, onOpen: (t: string) => void) {
-  const parts = raw.split(/(\[\[[^\]]+\]\])/g);
-  return parts.map((part, i) => {
-    const match = part.match(/^\[\[([^\]]+)\]\]$/);
-    if (!match) return <span key={i}>{part}</span>;
-    const term = match[1];
+function renderStemText(
+  raw: string,
+  vocabKeys: string[],
+  glossaryKeys: string[],
+  highlightKeywords: boolean,
+  onOpen: (t: string) => void
+) {
+  if (!highlightKeywords) return stripGlossaryBrackets(raw);
+  return tokenizeScienceTerms(raw, vocabKeys, glossaryKeys).map((seg, i) => {
+    if (!seg.termKey) return <span key={i}>{seg.text}</span>;
     return (
       <button
         key={i}
         type="button"
-        onClick={() => onOpen(term)}
+        onClick={() => onOpen(seg.termKey!)}
         className="gloss-term"
-        title="Chạm để xem nghĩa, giải thích & nghe phát âm"
+        title="Chạm để xem nghĩa chuyên ngành & nghe phát âm"
       >
-        {term}
+        {seg.text}
       </button>
     );
   });
+}
+
+function extractOptionTerms(
+  raw: string,
+  vocabKeys: string[],
+  glossaryKeys: string[]
+): Array<{ text: string; termKey: string }> {
+  const seen = new Set<string>();
+  const out: Array<{ text: string; termKey: string }> = [];
+  for (const seg of tokenizeScienceTerms(raw, vocabKeys, glossaryKeys)) {
+    if (seg.termKey && !seen.has(seg.termKey)) {
+      seen.add(seg.termKey);
+      out.push({ text: seg.text, termKey: seg.termKey });
+    }
+  }
+  return out;
 }
 
 export function ExamQuestionCard({
   question: q,
   index,
   total,
-  lang,
   ruleBadge,
+  glossaryKeys = [],
+  highlightKeywords = true,
   selected: pick,
   isFlagged,
   isResult,
@@ -65,6 +89,8 @@ export function ExamQuestionCard({
       ? 'border-[var(--amber)]'
       : 'border-[var(--border)]';
 
+  const originMeta = q.questionOrigin ? ORIGIN_META[q.questionOrigin] : null;
+
   return (
     <article
       id={`q-${q.id}`}
@@ -79,6 +105,11 @@ export function ExamQuestionCard({
           <span className="rounded bg-[var(--bg-soft)] px-1.5 py-0.5 text-[10px] font-bold text-[var(--muted)]">
             {ruleBadge}
           </span>
+          {originMeta && (
+            <span className={`rounded-full border px-2 py-0.5 text-[10px] font-bold ${originMeta.badgeClass}`}>
+              {originMeta.shortLabel}
+            </span>
+          )}
         </div>
 
         <div className="flex flex-wrap items-center gap-1.5">
@@ -119,24 +150,17 @@ export function ExamQuestionCard({
         </div>
       </div>
 
-      <div className="space-y-2">
-        {lang !== 'vi' && (
-          <p className="text-[15px] font-semibold leading-relaxed text-[var(--ink)]">
-            {renderStemWithGlossary(q.enHtml, onOpenGlossary)}
-          </p>
-        )}
-        {lang === 'vi' && <p className="text-[15px] font-semibold leading-relaxed text-[var(--ink)]">{q.viText}</p>}
-        {lang === 'both' && (
-          <div className="rounded-lg border-l-4 border-[var(--primary)] bg-[var(--bg-soft)] px-3 py-2 text-xs text-[var(--ink-soft)]">
-            <strong>Tiếng Việt:</strong> {q.viText}
-          </div>
-        )}
-      </div>
+      {/* Original English stem preserved intact; only specialist science terms are highlighted */}
+      <p className="text-[15px] font-semibold leading-relaxed text-[var(--ink)]">
+        {renderStemText(q.enHtml, q.vocabKeys, glossaryKeys, highlightKeywords, onOpenGlossary)}
+      </p>
 
-      <div
-        className="flex justify-center rounded-xl border border-[var(--border)] bg-[var(--bg)] p-2.5 [&>svg]:w-full [&>svg]:max-w-md [&>svg]:h-auto"
-        dangerouslySetInnerHTML={{ __html: q.svg }}
-      />
+      {q.svg && (
+        <div
+          className="flex justify-center rounded-xl border border-[var(--border)] bg-[var(--bg)] p-2.5 [&>svg]:w-full [&>svg]:max-w-md [&>svg]:h-auto"
+          dangerouslySetInnerHTML={{ __html: q.svg }}
+        />
+      )}
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
         {q.options.map((opt) => {
@@ -155,6 +179,9 @@ export function ExamQuestionCard({
               keyCls = 'border-[var(--bad)] bg-[var(--bad)] text-white';
             }
           }
+          const optionTerms = highlightKeywords
+            ? extractOptionTerms(opt.en, q.vocabKeys, glossaryKeys)
+            : [];
           return (
             <button
               key={opt.key}
@@ -165,9 +192,36 @@ export function ExamQuestionCard({
               <span className={`inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full border text-xs font-extrabold ${keyCls}`}>
                 {isResult && opt.key === q.correct ? '✓' : opt.key}
               </span>
-              <span className="text-xs leading-relaxed">
-                <span className="block font-semibold text-[var(--ink)]">{lang === 'vi' ? opt.vi : opt.en}</span>
-                {lang === 'both' && <span className="block text-[var(--muted)] mt-0.5">{opt.vi}</span>}
+              <span className="min-w-0 flex-1 space-y-1.5">
+                <span className="block text-xs font-semibold leading-relaxed text-[var(--ink)]">
+                  {stripGlossaryBrackets(opt.en)}
+                </span>
+                {optionTerms.length > 0 && (
+                  <span className="flex flex-wrap items-center gap-1">
+                    {optionTerms.map((t) => (
+                      <span
+                        key={t.termKey}
+                        role="button"
+                        tabIndex={0}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onOpenGlossary(t.termKey);
+                        }}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            onOpenGlossary(t.termKey);
+                          }
+                        }}
+                        className="gloss-term text-[11px]"
+                        title="Tra nghĩa từ chuyên ngành"
+                      >
+                        {t.text}
+                      </span>
+                    ))}
+                  </span>
+                )}
               </span>
             </button>
           );
@@ -175,7 +229,7 @@ export function ExamQuestionCard({
       </div>
 
       {isResult && (
-        <div className="rounded-xl border border-[var(--border)] bg-[var(--bg)] p-3.5 text-xs space-y-2">
+        <div className="rounded-xl border border-[var(--border)] bg-[var(--bg)] p-3.5 text-xs space-y-2.5">
           <div className={`font-extrabold flex items-center gap-1.5 ${isCorrect ? 'text-[var(--ok)]' : 'text-[var(--bad)]'}`}>
             {isCorrect ? <CheckCircle2 size={14} /> : <AlertTriangle size={14} />}
             {isCorrect ? 'Chính xác!' : pick ? `Bạn chọn ${pick} — Đáp án đúng: ${q.correct}` : `Bỏ trống — Đáp án đúng: ${q.correct}`}
@@ -187,8 +241,26 @@ export function ExamQuestionCard({
               </div>
             ))}
           </div>
+          {q.socratic.length > 0 && (
+            <div className="rounded-lg border border-dashed border-[var(--primary)]/40 bg-[var(--primary-soft)]/50 px-3 py-2 space-y-1">
+              <div className="font-bold text-[var(--primary)]">Gợi ý tư duy (Socratic):</div>
+              <ul className="list-disc pl-4 space-y-0.5 text-[var(--ink-soft)]">
+                {q.socratic.map((hint, idx) => (
+                  <li key={idx}>{hint}</li>
+                ))}
+              </ul>
+            </div>
+          )}
+          {q.viText && (
+            <details className="rounded-lg border border-[var(--border)] bg-[var(--card)] px-3 py-2">
+              <summary className="cursor-pointer font-bold text-[var(--muted)] hover:text-[var(--ink)]">
+                Bản dịch tiếng Việt tham khảo (cho phụ huynh)
+              </summary>
+              <p className="mt-1.5 text-[var(--ink-soft)] leading-relaxed">{q.viText}</p>
+            </details>
+          )}
           <div className="flex flex-wrap items-center justify-between gap-2 border-t border-dashed border-[var(--border-strong)] pt-2 text-[var(--muted)]">
-            <span>📌 {q.audit} · Skill: {q.skillNode}</span>
+            <span>📌 {q.audit}</span>
             <button
               type="button"
               onClick={onOpenBug}

@@ -2,7 +2,7 @@
 
 > **Rule (Mandatory):** Every time a task is completed, update its checkbox `[x]`, record the exact **Verification Proof** (test suite / SQL count / HTTP status / screenshot), and link the commit or PR. Never mark a task `[x]` without running `npm run verify` (or the relevant cloud check).
 
-**Last Updated:** 2026-12-30 · **Live URL:** https://phuongndfree.github.io/scibee-academy/
+**Last Updated:** 2026-12-31 · **Live URL:** https://phuongndfree.github.io/scibee-academy/
 
 ---
 
@@ -67,7 +67,11 @@
 | [x] | `F-11-B2` | Phương: Lô Sinh học GSA Khối 4–5 Đợt 2 (`40` Qs + `30` terms, SVG tế bào/chuỗi thức ăn) | Seeded Cloud `draft`; `content-staging*.test.ts` green |
 | [x] | `F-11-B3` | Phương: Lô Trái đất & Thiên văn Khối 4–5 Đợt 3 (`40` Qs + `30` terms, SVG chu trình đá/trục nghiêng 23,5°) | Seeded Cloud `draft`; Cloud **`29 approved`, `181 draft`, `230` terms, `209` skill_nodes** |
 | [x] | `F-16` | Sponsor Blitz: **6 Khóa học 4 bước**, **6 Lab đủ 5 trụ cột**, **4 luật chấm Olympic** (`IKSC`/`VANDA`/`HKISO`/`PIMSO`), & **Luyện tập theo chuyên đề (`strand_practice`)** | `CourseSeparationLab`, `CourseWaterCycleLab`, `LabsView`, `ExamSetup`, `courses.test.ts`, `scoring.test.ts` |
-| [x] | `F-11-Chau-B2` | Châu: Mở rộng Clean-room Khối 2–3 (`+40` câu `L1–L2` + `36` từ) & Khối 6–7 (`+40` câu `L1–L3` + `32` từ) | Synced `82251ef`; `npm run verify` xanh (`84/84`), `content-staging-g23-g67.test.ts` `9/9`; chờ seed Cloud `draft` |
+| [x] | `F-17` | Trạm Duyệt Câu Hỏi 2 Luồng (`Past Papers` Fast-Track vs `Practice` AI Verifier) + Highlight từ chuyên ngành tự động + `catalogMapper` (`approved`+`free`, chặn tràn 30/10 câu, lọc Khối lớp, auto-refresh thoát `#admin`) + Migration `006` (`210/210` `source_file`) | PR #4 (`479765e`) merged & LIVE; Cloud `006` (`0` SQL/RLS lints); Vitest `14/14` (`96/96`) |
+| [x] | `F-15` | Hoàn thiện luồng Mua–Học (giải quyết hết `F15-Error.md` A1–A3 & B1–B4): `generateOrderCode()` 8 số + retry `23505`, `PurchasedExamSetsPanel` đúng 4 luật chấm, draft auto-save/reload cả bộ đề đã mua, Phiếu câu sai A4 & Lịch sử chuẩn cho câu trả phí, `course_results` đồng bộ trung thực, migration **`005`** đủ 6 lab + **seed 6 khóa học JSON lên Cloud**, sửa `e2e/family.local.spec.ts` | Cloud `005` (`6/6` courses published, `0` SQL/RLS lints); Vitest `14/14` (`99/99`); E2E Test 14 PASS |
+| [x] | `F-24` | Hoàn thành phần digital text **Lane `#7 IKSC`** (`2019 PreEcolier/Ecolier/Benjamin + Sample`): unmask 29 PDF đảo tên, rút **`61` câu `past_paper`/`exam` (`draft`)** (`G2=6`, `G3=10`, `G4=11`, `G5=17`, `G6=17`) + **`+33` từ mới Cloud** (`58` unique CSV), phát hiện 2016–2018/2020 là ảnh scan (`ch=0`) | Cloud `431` câu (`221` past_paper draft, `210` approved practice), `354` từ, `0` SQL/RLS lints; `validate-mined-batch.mjs` PASS `3/3` |
+| [x] | `F-25` | Kiểm kê Bộ Đề & Phục dựng có truy vết (`008_exam_sets_inventory_and_reconstructed.sql`): thêm `reconstructed`, `exam_slot`, `missing_reason`, `replaces_ref`, `expected_question_count`, RPC staff-only `list_exam_set_inventory()`, backfill **`221/221` câu `past_paper` vào `16` bộ đề**, bảng kiểm kê `#admin` + lọc bộ đề + validator tương thích ngược | Cloud `008` applied (`16` sets, `221/221` linked, `0` SQL/RLS lints); `npm run verify` + validator PASS |
+| [x] | `F-25-Hermes-HKISO` | Kiểm định chéo & merge **8 PR Hermes (`#11, #13–#19`)**: sửa 6 lỗi audit (3 câu `None of the above`, loại 1 câu bản đồ Mỹ thiếu hình, sửa typo, gọn 5 stem thừa chữ hình, bổ sung 8 từ mồ côi PR #11), tạo sẵn **`15` bộ `exam_sets` mới trên Cloud** (`31` tổng), xuất 1-click SQL chuẩn `F-25` (`280` câu: `124` `exam` + `156` `practice`, `+240` từ ròng → `594` từ) | PR `#11, #13–#19` merged + audit PR merged; validator `8/8 PASS`; Cloud `31` `exam_sets` (`0` SQL/RLS lints); `APPLY_HERMES_HKISO_F25_DRAFT.sql` ready for 0-token load |
 
 ---
 
