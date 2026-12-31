@@ -4,6 +4,37 @@ export type StaffRole = 'admin' | 'teacher_qa';
 export type OrderStatus = 'pending_transfer' | 'paid' | 'activated' | 'refunded';
 export type QaStatus = 'draft' | 'teacher_reviewed' | 'approved';
 export type BugStatus = 'open' | 'verified' | 'rejected';
+export type AdminQuestionSortMode = 'review_first' | 'slot_asc' | 'id_asc';
+
+export const QA_STATUS_SORT_RANK: Record<string, number> = {
+  draft: 0,
+  teacher_reviewed: 1,
+  approved: 2,
+};
+
+/**
+ * Sorts admin questions without mutating the input array.
+ * - review_first: draft -> teacher_reviewed -> approved, then exam_slot asc, then id asc.
+ * - slot_asc: exam_slot asc (null slots last), then id asc.
+ * - id_asc: id asc.
+ */
+export function sortAdminQuestions<
+  T extends { id: string; qa_status: string; exam_slot?: number | null }
+>(items: readonly T[], mode: AdminQuestionSortMode = 'review_first'): T[] {
+  return [...items].sort((a, b) => {
+    if (mode === 'review_first') {
+      const rankA = QA_STATUS_SORT_RANK[a.qa_status] ?? 3;
+      const rankB = QA_STATUS_SORT_RANK[b.qa_status] ?? 3;
+      if (rankA !== rankB) return rankA - rankB;
+    }
+    if (mode === 'review_first' || mode === 'slot_asc') {
+      const slotA = a.exam_slot ?? Number.MAX_SAFE_INTEGER;
+      const slotB = b.exam_slot ?? Number.MAX_SAFE_INTEGER;
+      if (slotA !== slotB) return slotA - slotB;
+    }
+    return a.id.localeCompare(b.id);
+  });
+}
 
 export interface CsvColumn<T> {
   key: keyof T;
