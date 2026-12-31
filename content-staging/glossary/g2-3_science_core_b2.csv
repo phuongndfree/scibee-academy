@@ -1,7 +1,4 @@
 tu,phien_am,nghia_vi,mang,giai_thich,vi_du
-amphibian,/æmˈfɪbiən/,động vật lưỡng cư,Sinh học,"Động vật có da ẩm, sống được cả dưới nước và trên cạn như ếch, cóc.",A frog is an amphibian that starts life in water.
-reptile,/ˈrɛptaɪl/,bò sát,Sinh học,"Động vật có vảy khô, thở bằng phổi và thường đẻ trứng như rắn, thằn lằn, rùa.",A lizard is a reptile with dry scaly skin.
-fish,/fɪʃ/,cá,Sinh học,"Động vật sống dưới nước, có vây để bơi và mang để thở.",Fish use gills to breathe underwater.
 gills,/ɡɪlz/,mang cá,Sinh học,Cơ quan giúp cá và nòng nọc lấy khí oxy hòa tan trong nước.,Tadpoles breathe with gills before growing lungs.
 lungs,/lʌŋz/,phổi,Sinh học,"Cơ quan giúp người, chim, thú và bò sát hít thở không khí.",Our lungs take in oxygen when we breathe.
 ramp,/ræmp/,mặt phẳng nghiêng / con dốc,Vật lý,"Bề mặt nghiêng nối chỗ thấp với chỗ cao, giúp đẩy đồ vật lên dễ hơn.",A ramp makes pushing a heavy box into a truck easier.
@@ -9,9 +6,7 @@ echo,/ˈɛkoʊ/,tiếng vang,Vật lý,Âm thanh dội ngược lại khi gặp 
 pole,/poʊl/,cực nam châm,Vật lý,"Hai đầu của thanh nam châm, gọi là cực Bắc (N) và cực Nam (S), nơi hút mạnh nhất.",A magnet has a north pole and a south pole.
 attract,/əˈtrækt/,hút lại gần,Vật lý,Hai cực khác tên (N và S) của nam châm kéo nhau lại gần.,Opposite poles of two magnets attract each other.
 repel,/rɪˈpɛl/,đẩy ra xa,Vật lý,"Hai cực cùng tên (N với N, S với S) của nam châm đẩy nhau ra xa.",Two north poles repel each other.
-battery,/ˈbætəri/,pin,Vật lý,"Nguồn cung cấp điện nhỏ cho đèn pin, đồng hồ và đồ chơi.",The torch works when you put a new battery inside.
 switch,/swɪtʃ/,công tắc,Vật lý,Bộ phận dùng để bật hoặc tắt dòng điện trong mạch.,Flip the switch to turn off the classroom lamp.
-wheel,/wiːl/,bánh xe,Vật lý,"Vật hình tròn quay được quanh trục, giúp di chuyển đồ nặng ít tốn sức hơn.",Adding a wheel reduces friction when moving a cart.
 absorbent,/əbˈzɔːrbənt/,thấm hút,Hóa học,"Tính chất của vật liệu dễ hút nước như bông, khăn giấy, vải cotton.",Paper towels are absorbent and dry spills quickly.
 flexible,/ˈflɛksəbəl/,dẻo / dễ uốn,Hóa học,Vật liệu có thể bẻ cong dễ dàng mà không bị gãy.,A rubber hose is flexible and bends around corners.
 rigid,/ˈrɪdʒɪd/,cứng / không uốn được,Hóa học,"Vật liệu giữ nguyên hình dạng, khó bẻ cong như gỗ dày, kính, sắt.",A wooden ruler is rigid and does not bend easily.
@@ -29,9 +24,5 @@ compost,/ˈkɒmpoʊst/,phân ủ hữu cơ,Trái Đất,"Rác thực vật như 
 reduce,/rɪˈdjuːs/,giảm bớt sử dụng,Trái Đất,Dùng ít đồ nhựa và tài nguyên hơn để tạo ít rác thải hơn.,Bringing a cloth bag helps reduce plastic waste.
 rock,/rɒk/,đá tự nhiên,Trái Đất,"Vật rắn tạo nên vỏ Trái Đất, có nhiều màu và độ cứng khác nhau.",Smooth rocks are often found in fast rivers.
 sunrise,/ˈsʌnraɪz/,bình minh / Mặt Trời mọc,Thiên văn,Thời điểm Mặt Trời bắt đầu xuất hiện ở đường chân trời phía Đông.,We watched the sunrise from the east coast.
-sunset,/ˈsʌnsɛt/,hoàng hôn / Mặt Trời lặn,Thiên văn,Thời điểm Mặt Trời khuất dần ở đường chân trời phía Tây.,The sky turned orange at sunset in the west.
-orbit,/ˈɔːrbɪt/,quỹ đạo quay,Thiên văn,Đường đi gần tròn mà hành tinh hoặc Mặt Trăng chuyển động xung quanh.,The Earth moves in an orbit around the Sun.
 full moon,/fʊl muːn/,trăng tròn,Thiên văn,Pha Mặt Trăng khi toàn bộ mặt hướng về Trái Đất đều sáng tròn.,A full moon looks like a bright round circle.
 new moon,/njuː muːn/,trăng non (không trăng),Thiên văn,Pha Mặt Trăng khi phần được Mặt Trời chiếu sáng quay đi phía khác nên ta khó thấy.,"During a new moon, the night sky looks very dark."
-solar system,/ˈsoʊlər ˈsɪstəm/,Hệ Mặt Trời,Thiên văn,Mặt Trời và tám hành tinh quay xung quanh nó cùng các thiên thể nhỏ.,Earth is the third planet in our solar system.
-telescope,/ˈtɛlɪskoʊp/,kính thiên văn,Thiên văn,"Dụng cụ quang học giúp nhìn rõ các ngôi sao, Mặt Trăng và hành tinh ở rất xa.",Astronomers use a telescope to study craters on the Moon.
