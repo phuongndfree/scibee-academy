@@ -1,7 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Check, Download, Plus, Trash2, Upload } from 'lucide-react';
 import type { GlossaryEntry } from '../../types';
-import { canTransitionQaStatus, type QaStatus, type StaffRole } from '../../domain/admin';
+import {
+  canTransitionQaStatus,
+  sortAdminQuestions,
+  type AdminQuestionSortMode,
+  type QaStatus,
+  type StaffRole,
+} from '../../domain/admin';
 import { QuestionSchema } from '../../domain/schemas';
 import { readImport, templateCsv } from '../../domain/questionsCsv';
 import {
@@ -65,6 +71,7 @@ export function AdminCmsTab({ role, userId, initialSearch = '', initialExamSetId
   const [fileFilter, setFileFilter] = useState('all');
   const [usageFilter, setUsageFilter] = useState<'all' | QuestionUsageType>('all');
   const [qaFilter, setQaFilter] = useState('all');
+  const [sortMode, setSortMode] = useState<AdminQuestionSortMode>('review_first');
   const [onlyFlagged, setOnlyFlagged] = useState(false);
   const [search, setSearch] = useState(initialSearch);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
@@ -119,7 +126,7 @@ export function AdminCmsTab({ role, userId, initialSearch = '', initialExamSetId
 
   useEffect(() => {
     setPage(1);
-  }, [originTab, examFilter, examSetFilter, gradeFilter, strandFilter, fileFilter, usageFilter, qaFilter, onlyFlagged, search]);
+  }, [originTab, examFilter, examSetFilter, gradeFilter, strandFilter, fileFilter, usageFilter, qaFilter, sortMode, onlyFlagged, search]);
 
   const glossaryKeys = useMemo(() => glossary.map((g) => g.term), [glossary]);
   const glossaryMap = useMemo<Record<string, GlossaryEntry>>(
@@ -140,7 +147,7 @@ export function AdminCmsTab({ role, userId, initialSearch = '', initialExamSetId
   const gradeOptions = useMemo(() => Array.from(new Set(questions.map((q) => q.grade))).sort((a, b) => a - b), [questions]);
   const fileOptions = useMemo(() => Array.from(new Set(questions.map((q) => q.source_file || '').filter(Boolean))).sort(), [questions]);
 
-  const filteredQs = useMemo(() => {
+  const scopedQs = useMemo(() => {
     const s = search.trim().toLowerCase();
     return questions.filter((q) => {
       if (originTab !== 'all' && normalizeOrigin(q.question_origin) !== originTab) return false;
@@ -151,7 +158,6 @@ export function AdminCmsTab({ role, userId, initialSearch = '', initialExamSetId
       if (strandFilter !== 'all' && q.strand !== strandFilter) return false;
       if (fileFilter !== 'all' && (q.source_file || '') !== fileFilter) return false;
       if (usageFilter !== 'all' && normalizeUsageType(q.usage_type) !== usageFilter) return false;
-      if (qaFilter !== 'all' && q.qa_status !== qaFilter) return false;
       if (onlyFlagged && auditQuestionForQa(q, glossaryKeys).length === 0) return false;
       if (!s) return true;
       return (
@@ -162,7 +168,22 @@ export function AdminCmsTab({ role, userId, initialSearch = '', initialExamSetId
         (q.vocab_keys || []).some((k) => k.toLowerCase().includes(s))
       );
     });
-  }, [questions, originTab, examFilter, examSetFilter, gradeFilter, strandFilter, fileFilter, usageFilter, qaFilter, onlyFlagged, search, glossaryKeys]);
+  }, [questions, originTab, examFilter, examSetFilter, gradeFilter, strandFilter, fileFilter, usageFilter, onlyFlagged, search, glossaryKeys]);
+
+  const qaCounts = useMemo(() => {
+    const counts = { all: scopedQs.length, draft: 0, teacher_reviewed: 0, approved: 0 };
+    for (const q of scopedQs) {
+      if (q.qa_status === 'draft') counts.draft += 1;
+      else if (q.qa_status === 'teacher_reviewed') counts.teacher_reviewed += 1;
+      else if (q.qa_status === 'approved') counts.approved += 1;
+    }
+    return counts;
+  }, [scopedQs]);
+
+  const filteredQs = useMemo(() => {
+    const byQa = qaFilter === 'all' ? scopedQs : scopedQs.filter((q) => q.qa_status === qaFilter);
+    return sortAdminQuestions(byQa, sortMode);
+  }, [scopedQs, qaFilter, sortMode]);
 
   async function handleCsvFile(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
@@ -463,6 +484,71 @@ export function AdminCmsTab({ role, userId, initialSearch = '', initialExamSetId
 
       {sub === 'questions' ? (
         <div ref={questionsListRef} className="space-y-3 scroll-mt-24">
+          <div className="rounded-xl border border-[var(--border)] bg-[var(--card)] p-3 space-y-2 text-xs">
+            {examSetFilter !== 'all' && (
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] pb-2">
+                <span className="font-bold text-[var(--ink)]">
+                  Đang xem bộ đề:{' '}
+                  <span className="text-[var(--primary)]">
+                    {examSetFilter === 'unassigned'
+                      ? 'Chưa gắn bộ đề (kho rời rạc)'
+                      : (examSetNames[examSetFilter] ?? examSetFilter)}
+                  </span>
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setExamSetFilter('all')}
+                  className="rounded-lg border border-[var(--border)] bg-[var(--bg)] px-2.5 py-1 text-[11px] font-bold text-[var(--ink-soft)] cursor-pointer hover:border-[var(--primary)]"
+                >
+                  Xem tất cả bộ đề
+                </button>
+              </div>
+            )}
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Lọc câu hỏi theo trạng thái duyệt">
+                {([
+                  ['all', `Tất cả (${qaCounts.all})`, false],
+                  ['draft', `⏳ Chờ duyệt · draft (${qaCounts.draft})`, qaCounts.draft > 0],
+                  ['teacher_reviewed', `👀 GV đã duyệt (${qaCounts.teacher_reviewed})`, false],
+                  ['approved', `✅ Đã duyệt (${qaCounts.approved})`, false],
+                ] as const).map(([key, label, emphasize]) => {
+                  const active = qaFilter === key;
+                  return (
+                    <button
+                      key={key}
+                      type="button"
+                      onClick={() => setQaFilter(key)}
+                      className={`rounded-full border px-3 py-1 text-[11px] font-bold cursor-pointer transition-colors ${
+                        active
+                          ? key === 'draft'
+                            ? 'border-amber-600 bg-amber-600 text-white'
+                            : 'border-[var(--primary)] bg-[var(--primary)] text-white'
+                          : emphasize
+                            ? 'border-amber-500/60 bg-amber-500/15 text-amber-900 dark:text-amber-200'
+                            : 'border-[var(--border)] bg-[var(--bg)] text-[var(--ink-soft)] hover:border-[var(--primary)]/50'
+                      }`}
+                    >
+                      {label}
+                    </button>
+                  );
+                })}
+              </div>
+              <label className="inline-flex items-center gap-1.5 text-[11px] font-bold text-[var(--muted)]">
+                <span>Sắp xếp:</span>
+                <select
+                  value={sortMode}
+                  onChange={(e) => setSortMode(e.target.value as AdminQuestionSortMode)}
+                  aria-label="Sắp xếp danh sách câu hỏi"
+                  className="rounded-lg border border-[var(--border-strong)] bg-[var(--bg)] px-2 py-1 text-[11px] font-bold text-[var(--ink)]"
+                >
+                  <option value="review_first">Ưu tiên câu cần duyệt lên đầu</option>
+                  <option value="slot_asc">Theo thứ tự câu (1→N)</option>
+                  <option value="id_asc">Theo mã câu (A→Z)</option>
+                </select>
+              </label>
+            </div>
+          </div>
+
           {loading ? (
             <div className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-6 text-center text-xs text-[var(--muted)]">
               Đang tải danh sách câu hỏi từ Supabase…
