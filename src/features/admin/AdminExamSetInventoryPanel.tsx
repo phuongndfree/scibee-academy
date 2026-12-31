@@ -32,6 +32,21 @@ export function AdminExamSetInventoryPanel({
 }: AdminExamSetInventoryPanelProps) {
   const [expanded, setExpanded] = useState(true);
   const summaries = useMemo(() => summarizeInventoryByCertification(rows), [rows]);
+  const sortedRows = useMemo(() => {
+    return rows
+      .map((row, index) => ({ row, index, m: computeSetInventoryMetrics(row) }))
+      .sort((a, b) => {
+        const aPending = a.row.total_questions - a.row.approved_count;
+        const bPending = b.row.total_questions - b.row.approved_count;
+        const aNeedsAction = aPending > 0 || a.m.missingCount > 0 ? 0 : 1;
+        const bNeedsAction = bPending > 0 || b.m.missingCount > 0 ? 0 : 1;
+        if (aNeedsAction !== bNeedsAction) return aNeedsAction - bNeedsAction;
+        if (aPending !== bPending) return bPending - aPending;
+        if (a.m.missingCount !== b.m.missingCount) return b.m.missingCount - a.m.missingCount;
+        return a.index - b.index;
+      })
+      .map((item) => item.row);
+  }, [rows]);
 
   if (rows.length === 0) return null;
 
@@ -81,8 +96,9 @@ export function AdminExamSetInventoryPanel({
               </tr>
             </thead>
             <tbody className="divide-y divide-[var(--border)]/60">
-              {rows.map((row) => {
+              {sortedRows.map((row) => {
                 const m = computeSetInventoryMetrics(row);
+                const pendingCount = Math.max(0, row.total_questions - row.approved_count);
                 const isActive = activeExamSetId === row.id;
                 return (
                   <tr
@@ -120,7 +136,14 @@ export function AdminExamSetInventoryPanel({
                       )}
                     </td>
                     <td className="py-2 pr-2 text-center whitespace-nowrap">
-                      {row.approved_count}/{row.total_questions}
+                      <div className="inline-flex flex-col items-center gap-0.5">
+                        <span>{row.approved_count}/{row.total_questions}</span>
+                        {pendingCount > 0 && (
+                          <span className="rounded-full bg-amber-500/15 px-1.5 py-0.5 text-[10px] font-bold text-amber-800 dark:text-amber-200">
+                            ⏳ {pendingCount} chờ duyệt
+                          </span>
+                        )}
+                      </div>
                     </td>
                     <td className="py-2 text-right whitespace-nowrap">
                       <button
