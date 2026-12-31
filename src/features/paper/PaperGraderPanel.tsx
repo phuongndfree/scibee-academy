@@ -12,6 +12,8 @@ import {
 } from '../../domain/paperExam';
 
 interface PaperGraderPanelProps {
+  /** Mã đề trên giấy không khớp đề đang chọn. */
+  locked: boolean;
   title: string;
   questions: Question[];
   scoringMode: ScoringMode;
@@ -20,6 +22,7 @@ interface PaperGraderPanelProps {
 }
 
 export function PaperGraderPanel({
+  locked,
   title,
   questions,
   scoringMode,
@@ -27,10 +30,14 @@ export function PaperGraderPanel({
   onOpenParent,
 }: PaperGraderPanelProps) {
   const [rawInput, setRawInput] = useState('');
-  const [result, setResult] = useState<PaperGradingResult | null>(null);
+  const [lastResult, setResult] = useState<PaperGradingResult | null>(null);
+  // Đổi luật thì điểm cũ không còn đúng; chuỗi đáp án vẫn giữ để chấm lại.
+  const result = lastResult?.attempt.scoringMode === scoringMode ? lastResult : null;
   const questionIds = useMemo(() => questions.map((q) => q.id), [questions]);
   const parsed = useMemo(() => parsePaperAnswerInput(rawInput, questionIds), [rawInput, questionIds]);
   const rule = SCORING_RULES[scoringMode];
+  const inputProblem = parsed.invalidTokens.length > 0 || parsed.extraCount > 0;
+  const canGrade = !locked && !inputProblem && parsed.answeredCount > 0 && !result;
 
   function updatePick(index: number, letter: AnswerLetter | undefined) {
     const next = [...parsed.orderedPicks];
@@ -40,6 +47,7 @@ export function PaperGraderPanel({
   }
 
   function handleGrade() {
+    if (!canGrade) return;
     const graded = gradePaperSubmission({
       questions,
       rawInput,
@@ -57,7 +65,7 @@ export function PaperGraderPanel({
         <div className="space-y-1">
           <h2 className="text-base font-black text-[var(--ink)]">Nhập đáp án từ phiếu giấy của con</h2>
           <p className="text-xs text-[var(--muted)]">
-            Hỗ trợ 3 kiểu nhập nhanh: chuỗi liền (<code>ABCD-AB</code>), cách nhau dấu cách/phẩy (<code>A B - D</code>), hoặc đánh số (<code>1A 2B 3-</code>). Dùng <code>-</code> hoặc <code>.</code> cho câu bỏ trống.
+            Nhập liền hoặc chia nhóm (<code>ABCDA BC-AB</code>), cách nhau dấu cách/phẩy (<code>A, B, -, D</code>), hoặc đánh số (<code>1A 2B</code>, <code>1. A 2. B</code>). Dùng <code>-</code> hoặc <code>.</code> cho câu bỏ trống.
           </p>
         </div>
 
@@ -80,10 +88,13 @@ export function PaperGraderPanel({
             <span className="text-[var(--primary)]">Đã chọn: {parsed.answeredCount}/{questions.length}</span>
             <span className="text-[var(--muted)]">Bỏ trống: {parsed.blankCount}</span>
             {parsed.invalidTokens.length > 0 && (
-              <span className="text-[var(--bad)]">Ký tự lạ bị bỏ qua: {parsed.invalidTokens.join(', ')}</span>
+              <span className="text-[var(--bad)]">Không đọc được: {parsed.invalidTokens.join(', ')}</span>
             )}
             {parsed.extraCount > 0 && (
               <span className="text-[var(--amber)]">Dư {parsed.extraCount} đáp án ngoài đề</span>
+            )}
+            {inputProblem && (
+              <span className="text-[var(--bad)]">Sửa lại chuỗi hoặc bấm chọn trong bảng dưới rồi mới chấm được.</span>
             )}
           </div>
         </div>
@@ -120,7 +131,8 @@ export function PaperGraderPanel({
           <button
             type="button"
             onClick={handleGrade}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 px-5 py-2.5 text-sm font-extrabold text-white shadow-sm cursor-pointer hover:opacity-95"
+            disabled={!canGrade}
+            className="disabled:cursor-not-allowed disabled:opacity-50 inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 px-5 py-2.5 text-sm font-extrabold text-white shadow-sm cursor-pointer hover:opacity-95"
           >
             <CheckCircle2 size={16} /> Chấm điểm &amp; Lưu Phiếu câu sai A4
           </button>

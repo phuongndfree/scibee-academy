@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
+  buildPaperCode,
   formatOrderedPicks,
   gradePaperSubmission,
   parsePaperAnswerInput,
+  parsePaperCode,
   stripGlossaryMarkup,
 } from '../paperExam';
 import type { Question, StrandKey } from '../../types';
@@ -59,6 +61,56 @@ describe('paperExam — clean A4 markup & answer string parser', () => {
     expect(res.orderedPicks).toEqual(['A', 'B', 'C', undefined]);
     expect(res.extraCount).toBe(1);
     expect(res.invalidTokens).toEqual([]);
+  });
+});
+
+describe('parsePaperAnswerInput — never shifts answers to another question', () => {
+  const ids = Array.from({ length: 10 }, (_, i) => `Q${i + 1}`);
+  const picks = (raw: string) => formatOrderedPicks(parsePaperAnswerInput(raw, ids).orderedPicks).replace(/ /g, '');
+
+  it.each([
+    ['1 A 2 B 3 C', 'ABC-------'],
+    ['1A2B3C4D', 'ABCD------'],
+    ['1. A 2. B 3. - 4. D', 'AB-D------'],
+    ['1-A 2-B 3- 4D', 'AB-D------'],
+    ['Câu 1: A, câu 3: C', 'A-C-------'],
+    ['9A 10C', '--------AC'],
+    ['ABCDA BCDAB', 'ABCDABCDAB'],
+    ['ABCDA\nBC-AB', 'ABCDABC-AB'],
+  ])('%s', (raw, expected) => {
+    const res = parsePaperAnswerInput(raw, ids);
+    expect(picks(raw)).toBe(expected);
+    expect(res.invalidTokens).toEqual([]);
+    expect(res.extraCount).toBe(0);
+  });
+
+  it.each(['1A 2B C D', '1A 1B', '1AB 2C', '2Z', '0A 1B', '1A 5'])('reports unreadable input: %s', (raw) => {
+    expect(parsePaperAnswerInput(raw, ids).invalidTokens.length).toBeGreaterThan(0);
+  });
+});
+
+describe('paper code — links a printed sheet to the exact same paper', () => {
+  const qs = makeQuestions(4);
+  const setup = { gradeBand: 'g4-5', examMode: 'strand_practice', strand: 'earth', scoringMode: 'hkiso' } as const;
+
+  it('restores the setup from the printed code, ignoring case and spaces', () => {
+    const code = buildPaperCode(setup, qs);
+    expect(code).toMatch(/^K45-EAR-HK-[0-9A-F]{8}$/);
+    expect(parsePaperCode(` ${code.toLowerCase()} `)).toEqual(setup);
+    expect(parsePaperCode(buildPaperCode({ ...setup, examMode: 'full30' }, qs))?.examMode).toBe('full30');
+  });
+
+  it('rejects malformed codes', () => {
+    for (const bad of ['', 'K45', 'K99-Q10-IK-00000000', 'K45-XXX-IK-00000000', 'K45-Q10-ZZ-00000000']) {
+      expect(parsePaperCode(bad), bad).toBeNull();
+    }
+  });
+
+  it('changes when questions, their order, or the answer key change', () => {
+    const code = buildPaperCode(setup, qs);
+    expect(buildPaperCode(setup, [...qs].reverse())).not.toBe(code);
+    expect(buildPaperCode(setup, qs.slice(0, 3))).not.toBe(code);
+    expect(buildPaperCode(setup, [{ ...qs[0], correct: 'B' }, ...qs.slice(1)])).not.toBe(code);
   });
 });
 

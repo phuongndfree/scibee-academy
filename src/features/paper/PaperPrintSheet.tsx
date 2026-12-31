@@ -7,11 +7,12 @@ import { stripGlossaryMarkup } from '../../domain/paperExam';
 interface PaperPrintSheetProps {
   config: SiteConfig;
   title: string;
+  paperCode: string;
   questions: Question[];
   scoringMode: ScoringMode;
 }
 
-export function PaperPrintSheet({ config, title, questions, scoringMode }: PaperPrintSheetProps) {
+export function PaperPrintSheet({ config, title, paperCode, questions, scoringMode }: PaperPrintSheetProps) {
   const [showVi, setShowVi] = useState(true);
   const [showAnswerKey, setShowAnswerKey] = useState(false);
   const rule = SCORING_RULES[scoringMode];
@@ -50,6 +51,7 @@ export function PaperPrintSheet({ config, title, questions, scoringMode }: Paper
           <div className="text-right text-xs">
             <div className="font-extrabold text-[var(--ink)]">{questions.length} câu hỏi</div>
             <div className="text-[var(--muted)] print-muted">{rule.badge}</div>
+            <div className="font-mono font-bold text-[var(--ink)]">Mã đề: {paperCode}</div>
           </div>
         </div>
 
@@ -122,7 +124,7 @@ export function PaperPrintSheet({ config, title, questions, scoringMode }: Paper
       {showAnswerKey && (
         <section className="print-card break-before-page rounded-2xl border border-[var(--border)] bg-[var(--card)] p-5 space-y-3">
           <h3 className="text-base font-black text-[var(--ink)] border-b border-[var(--border)] pb-2">
-            Đáp án dành cho Ba Mẹ — {title}
+            Đáp án dành cho Ba Mẹ — {title} · Mã đề {paperCode}
           </h3>
           <div className="grid grid-cols-5 sm:grid-cols-10 gap-2 text-xs font-mono">
             {questions.map((q, idx) => (

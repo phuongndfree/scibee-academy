@@ -3,6 +3,7 @@ import { CheckSquare, Printer } from 'lucide-react';
 import type { ExamGradeBand, ExamMode, Question, ScoringMode, SiteConfig, StrandKey } from '../../types';
 import { STRANDS } from '../../data';
 import { countQuestionsByGradeBand, SCORING_RULES, selectQuestionsForMode } from '../../domain/scoring';
+import { buildPaperCode, parsePaperCode } from '../../domain/paperExam';
 import { PaperPrintSheet } from './PaperPrintSheet';
 import { PaperGraderPanel } from './PaperGraderPanel';
 
@@ -32,11 +33,30 @@ export function PaperExamView({
   const [strandFilter, setStrandFilter] = useState<StrandKey>('physics');
   const [scoringMode, setScoringMode] = useState<ScoringMode>('iksc');
 
+  const [codeInput, setCodeInput] = useState('');
+
   const gradeCounts = useMemo(() => countQuestionsByGradeBand(questionsCatalog), [questionsCatalog]);
   const questions = useMemo(
     () => selectQuestionsForMode(questionsCatalog, examMode, strandFilter, gradeBand),
     [questionsCatalog, examMode, strandFilter, gradeBand]
   );
+
+  const paperCode = useMemo(
+    () => buildPaperCode({ gradeBand, examMode, strand: strandFilter, scoringMode }, questions),
+    [gradeBand, examMode, strandFilter, scoringMode, questions]
+  );
+  const typedCode = codeInput.trim().toUpperCase();
+  const codeMismatch = typedCode !== '' && typedCode !== paperCode;
+
+  function handleCodeInput(value: string) {
+    setCodeInput(value);
+    const setup = parsePaperCode(value);
+    if (!setup) return;
+    setGradeBand(setup.gradeBand);
+    setExamMode(setup.examMode);
+    setStrandFilter(setup.strand);
+    setScoringMode(setup.scoringMode);
+  }
 
   const bandLabel = GRADE_BANDS.find((b) => b.id === gradeBand)?.label ?? 'Tổng hợp';
   const modeLabel =
@@ -174,15 +194,42 @@ export function PaperExamView({
       </div>
 
       {viewMode === 'print' ? (
-        <PaperPrintSheet config={config} title={paperTitle} questions={questions} scoringMode={scoringMode} />
+        <PaperPrintSheet config={config} title={paperTitle} paperCode={paperCode} questions={questions} scoringMode={scoringMode} />
       ) : (
-        <PaperGraderPanel
-          title={paperTitle}
-          questions={questions}
-          scoringMode={scoringMode}
-          onAttemptSaved={onAttemptSaved}
-          onOpenParent={onOpenParent}
-        />
+        <>
+          <div className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-5 space-y-2 text-xs">
+            <label htmlFor="paper-code-input" className="font-extrabold text-[var(--ink)]">
+              Mã đề in trên giấy (nên nhập để chấm đúng đề con đã làm)
+            </label>
+            <input
+              id="paper-code-input"
+              value={codeInput}
+              onChange={(e) => handleCodeInput(e.target.value)}
+              placeholder={`VD: ${paperCode}`}
+              className="w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg)] px-3 py-2 font-mono text-sm font-bold uppercase text-[var(--ink)] outline-none focus:border-[var(--primary)]"
+            />
+            {codeMismatch ? (
+              <p role="alert" className="font-semibold text-[var(--bad)]">
+                {parsePaperCode(typedCode)
+                  ? 'Mã này không khớp với đề đang chọn. Nếu vừa nhập đúng mã trên giấy thì kho câu đã thay đổi từ lúc in: hãy dò bằng trang đáp án đã in, hoặc in đề mới.'
+                  : 'Mã đề chưa đúng dạng. Ba mẹ xem lại mã ở góc phải đầu tờ đề.'}
+              </p>
+            ) : (
+              <p className="text-[var(--muted)]">
+                {typedCode ? '✓ Khớp với tờ đề đã in.' : `Chưa nhập mã: đang chấm theo đề chọn ở trên (${paperCode}).`}
+              </p>
+            )}
+          </div>
+          <PaperGraderPanel
+            key={paperCode.slice(-8)}
+            locked={codeMismatch}
+            title={paperTitle}
+            questions={questions}
+            scoringMode={scoringMode}
+            onAttemptSaved={onAttemptSaved}
+            onOpenParent={onOpenParent}
+          />
+        </>
       )}
     </div>
   );
