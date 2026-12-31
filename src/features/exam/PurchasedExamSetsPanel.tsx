@@ -1,5 +1,12 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { BookOpen, Clock, Lock, PlayCircle, Unlock } from 'lucide-react';
+import type { SingleGradeFilter } from '../../types';
+import {
+  extractExamSetGrades,
+  formatExamSetGradeLabel,
+  SINGLE_GRADE_OPTIONS,
+  sortExamSets,
+} from '../../domain/scoring';
 import { onFamilyAuthChange } from '../../lib/accountService';
 import { fetchExamSetContent, fetchExamSets, type ExamSetPayload, type ExamSetSummary } from '../../lib/examSetsService';
 import { getActiveStudent, isCloudConnected } from '../../lib/storage';
@@ -15,6 +22,8 @@ export function PurchasedExamSetsPanel({ onStartSet, onOpenParent, onOpenQr }: P
   const [loading, setLoading] = useState<boolean>(() => isCloudConnected());
   const [error, setError] = useState('');
   const [openingId, setOpeningId] = useState<string | null>(null);
+  const [certFilter, setCertFilter] = useState<string>('all');
+  const [gradeFilter, setGradeFilter] = useState<SingleGradeFilter>('all');
   const [activeStudentName, setActiveStudentName] = useState<string | null>(() => getActiveStudent()?.name ?? null);
 
   const load = useCallback(async () => {
@@ -36,6 +45,50 @@ export function PurchasedExamSetsPanel({ onStartSet, onOpenParent, onOpenQr }: P
     return onFamilyAuthChange(() => void load());
   }, [load]);
 
+  const sortedSets = useMemo(() => sortExamSets(sets), [sets]);
+
+  const certOptions = useMemo(
+    () => Array.from(new Set(sortedSets.map((s) => s.certification))).sort(),
+    [sortedSets]
+  );
+
+  const gradeSetCounts = useMemo(() => {
+    const base = certFilter === 'all' ? sortedSets : sortedSets.filter((s) => s.certification === certFilter);
+    const counts: Record<SingleGradeFilter, number> = {
+      all: base.length,
+      g1: 0,
+      g2: 0,
+      g3: 0,
+      g4: 0,
+      g5: 0,
+      g6: 0,
+      g7: 0,
+    };
+    for (const s of base) {
+      const grades = extractExamSetGrades(s.name, s.gradeFrom, s.gradeTo);
+      for (const g of grades) {
+        if (g >= 1 && g <= 7) {
+          counts[`g${g}` as SingleGradeFilter] += 1;
+        }
+      }
+    }
+    return counts;
+  }, [sortedSets, certFilter]);
+
+  const visibleSets = useMemo(() => {
+    return sortedSets.filter((s) => {
+      if (certFilter !== 'all' && s.certification !== certFilter) return false;
+      if (gradeFilter !== 'all') {
+        const gNum = Number(gradeFilter.slice(1));
+        const grades = extractExamSetGrades(s.name, s.gradeFrom, s.gradeTo);
+        if (!grades.includes(gNum)) return false;
+      }
+      return true;
+    });
+  }, [sortedSets, certFilter, gradeFilter]);
+
+  const freeCount = useMemo(() => sets.filter((s) => s.accessTier === 'free').length, [sets]);
+
   async function handleOpenSet(set: ExamSetSummary) {
     if (openingId) return;
     setOpeningId(set.id);
@@ -54,13 +107,13 @@ export function PurchasedExamSetsPanel({ onStartSet, onOpenParent, onOpenQr }: P
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="space-y-1">
           <span className="text-[11px] font-extrabold uppercase tracking-wider text-[var(--primary)]">
-            Bộ đề đã mua &amp; Đề mở theo gói học
+            {freeCount > 0 ? `${freeCount} bộ đề miễn phí mở sẵn · Làm ngay không cần đăng nhập` : 'Bộ đề Olympic chính thức'}
           </span>
-          <h2 className="text-lg font-black text-[var(--ink)]">Thư viện bộ đề chính thức</h2>
+          <h2 className="text-lg font-black text-[var(--ink)]">Thư viện bộ đề Olympic chính thức</h2>
           <p className="text-xs text-[var(--muted)]">
             {activeStudentName
               ? `Đang chọn hồ sơ con: ${activeStudentName}. Điểm và bài làm sẽ lưu riêng cho con.`
-              : 'Đăng nhập tài khoản gia đình trong Góc Ba Mẹ để mở các bộ đề thuộc gói đã kích hoạt.'}
+              : 'Chọn trực tiếp bất kỳ bộ đề Miễn phí nào bên dưới để thi thử ngay — hoặc đăng nhập Góc Ba Mẹ để lưu lịch sử dài hạn.'}
           </p>
         </div>
         {!activeStudentName && isCloudConnected() && (
@@ -74,6 +127,69 @@ export function PurchasedExamSetsPanel({ onStartSet, onOpenParent, onOpenQr }: P
         )}
       </div>
 
+      {isCloudConnected() && !loading && sets.length > 0 && (
+        <div className="space-y-2.5 rounded-xl border border-[var(--border)] bg-[var(--bg)] p-3">
+          {certOptions.length > 1 && (
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="text-[11px] font-extrabold text-[var(--ink)] mr-1">Kỳ thi:</span>
+              <button
+                type="button"
+                onClick={() => setCertFilter('all')}
+                className={`rounded-lg border px-2.5 py-1 text-xs font-bold cursor-pointer ${
+                  certFilter === 'all'
+                    ? 'border-[var(--primary)] bg-[var(--primary)] text-white'
+                    : 'border-[var(--border)] bg-[var(--card)] text-[var(--ink-soft)] hover:border-[var(--primary)]'
+                }`}
+              >
+                Tất cả ({sets.length})
+              </button>
+              {certOptions.map((c) => {
+                const cnt = sets.filter((s) => s.certification === c).length;
+                return (
+                  <button
+                    key={c}
+                    type="button"
+                    onClick={() => setCertFilter(c)}
+                    className={`rounded-lg border px-2.5 py-1 text-xs font-bold cursor-pointer ${
+                      certFilter === c
+                        ? 'border-[var(--primary)] bg-[var(--primary)] text-white'
+                        : 'border-[var(--border)] bg-[var(--card)] text-[var(--ink-soft)] hover:border-[var(--primary)]'
+                    }`}
+                  >
+                    {c} ({cnt})
+                  </button>
+                );
+              })}
+            </div>
+          )}
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="text-[11px] font-extrabold text-[var(--ink)] mr-1">Khối lớp:</span>
+            {SINGLE_GRADE_OPTIONS.map((opt) => {
+              const count = gradeSetCounts[opt.id];
+              const disabled = opt.id !== 'all' && count === 0;
+              const active = gradeFilter === opt.id;
+              return (
+                <button
+                  key={opt.id}
+                  type="button"
+                  disabled={disabled}
+                  onClick={() => setGradeFilter(opt.id)}
+                  className={`rounded-lg border px-2.5 py-1 text-xs font-bold transition ${
+                    active
+                      ? 'border-[var(--primary)] bg-[var(--primary)] text-white cursor-pointer'
+                      : disabled
+                        ? 'border-[var(--border)] bg-[var(--bg-soft)] text-[var(--muted)] opacity-50 cursor-not-allowed'
+                        : 'border-[var(--border)] bg-[var(--card)] text-[var(--ink-soft)] hover:border-[var(--primary)] cursor-pointer'
+                  }`}
+                >
+                  {opt.label} ({count})
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
       {error && (
         <p role="alert" className="rounded-xl border border-[var(--bad)] bg-[var(--bad-soft)] px-3 py-2 text-xs font-semibold text-[var(--bad)]">
           {error}
@@ -85,15 +201,19 @@ export function PurchasedExamSetsPanel({ onStartSet, onOpenParent, onOpenQr }: P
           Bản web hiện chạy ngoại tuyến (chưa kết nối Supabase). Bạn vẫn có thể làm đầy đủ đề thi thử miễn phí phía trên.
         </p>
       ) : loading ? (
-        <p className="text-xs text-[var(--muted)]">Đang kiểm tra bộ đề đã mở khóa…</p>
+        <p className="text-xs text-[var(--muted)]">Đang kiểm tra danh sách bộ đề…</p>
       ) : sets.length === 0 ? (
         <p className="rounded-xl border border-[var(--border)] bg-[var(--bg)] p-3.5 text-xs text-[var(--muted)]">
           Các bộ đề luyện thi chính thức mùa 2027 đang được phát hành theo lộ trình. Ba mẹ có thể cho con luyện ngay kho câu hỏi miễn phí ở phía trên.
         </p>
+      ) : visibleSets.length === 0 ? (
+        <p className="rounded-xl border border-[var(--border)] bg-[var(--bg)] p-3.5 text-xs text-[var(--muted)]">
+          Chưa có bộ đề khớp bộ lọc hiện tại. Hãy chọn &quot;Tất cả&quot; hoặc khối lớp khác.
+        </p>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-          {sets.map((s) => {
-            const gradeText = s.gradeFrom === s.gradeTo ? `Lớp ${s.gradeFrom}` : `Lớp ${s.gradeFrom}–${s.gradeTo}`;
+          {visibleSets.map((s) => {
+            const gradeText = formatExamSetGradeLabel(s.name, s.gradeFrom, s.gradeTo);
             const badge = s.accessTier === 'free'
               ? { cls: 'bg-[var(--ok-soft)] text-[var(--ok)]', label: 'Miễn phí', icon: <Unlock size={12} /> }
               : s.unlocked

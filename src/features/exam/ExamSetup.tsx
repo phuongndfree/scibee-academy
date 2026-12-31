@@ -1,31 +1,24 @@
-import type { ExamGradeBand, ExamMode, ScoringMode, StrandKey } from '../../types';
-import { SCORING_RULES } from '../../domain/scoring';
+import type { ExamMode, ScoringMode, SingleGradeFilter, StrandKey } from '../../types';
+import { SCORING_RULES, SINGLE_GRADE_OPTIONS } from '../../domain/scoring';
 import { STRANDS } from '../../data';
 
 interface ExamSetupProps {
   examMode: ExamMode;
   scoringMode: ScoringMode;
   strandFilter: StrandKey;
-  gradeBand: ExamGradeBand;
-  gradeCounts: Record<ExamGradeBand, number>;
+  gradeBand: SingleGradeFilter;
+  gradeCounts: Record<SingleGradeFilter, number>;
   totalQuestions: number;
   hasDraft: boolean;
   onSelectMode: (mode: ExamMode) => void;
   onSelectScoring: (mode: ScoringMode) => void;
   onSelectStrand: (strand: StrandKey) => void;
-  onSelectGradeBand: (band: ExamGradeBand) => void;
+  onSelectGradeBand: (band: SingleGradeFilter) => void;
   onResumeDraft: () => void;
   onDiscardDraft: () => void;
   onStart: () => void;
   onOpenDiagnostic?: () => void;
 }
-
-const GRADE_BAND_PILLS: { id: ExamGradeBand; label: string }[] = [
-  { id: 'g2-3', label: 'Khối 2–3' },
-  { id: 'g4-5', label: 'Khối 4–5' },
-  { id: 'g6-7', label: 'Khối 6–7' },
-  { id: 'all', label: 'Tất cả' },
-];
 
 export function ExamSetup({
   examMode,
@@ -72,7 +65,7 @@ export function ExamSetup({
         {/* Grade Band Filter */}
         <div className="flex flex-wrap items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--bg)] p-3">
           <span className="text-xs font-extrabold text-[var(--ink)] mr-1">Chọn khối lớp:</span>
-          {GRADE_BAND_PILLS.map((band) => {
+          {SINGLE_GRADE_OPTIONS.map((band) => {
             const count = gradeCounts[band.id];
             const disabled = band.id !== 'all' && count === 0;
             const active = gradeBand === band.id;

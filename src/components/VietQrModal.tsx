@@ -117,16 +117,16 @@ export function VietQrModal({ open, config, onClose, onOpenPrivacy }: VietQrModa
               <div className="rounded-xl border border-[var(--border)] bg-[var(--bg)] p-3 space-y-1">
                 <div className="font-extrabold text-[var(--ink)]">Miễn phí (đang mở)</div>
                 <ul className="space-y-0.5 text-[11px] text-[var(--muted)]">
-                  <li>• Kho đề mẫu nền tảng</li>
+                  <li>• 15 bộ đề HKISO &amp; IKSC mở sẵn (làm ngay)</li>
                   <li>• 6 khóa học &amp; 6 Lab tương tác</li>
-                  <li>• Sổ từ vựng 230+ thuật ngữ</li>
+                  <li>• Kho 750+ câu hỏi &amp; 590+ thuật ngữ song ngữ</li>
                 </ul>
               </div>
               <div className="rounded-xl border border-[var(--primary)] bg-[var(--primary-soft)]/50 p-3 space-y-1">
                 <div className="font-extrabold text-[var(--primary)]">Gói {formatVnd(amount)} · Dùng trọn 365 ngày</div>
                 <ul className="space-y-0.5 text-[11px] text-[var(--ink-soft)]">
-                  <li>• Mở khóa ~550 câu luyện sâu (10–12 đề chuẩn + 10 chuyên đề)</li>
-                  <li>• Giao đủ 3 đợt theo lộ trình mùa thi 2027</li>
+                  <li>• Mở khóa kho luyện sâu chuyên đề VANDA &amp; IKSC 2027</li>
+                  <li>• Lưu hồ sơ nhiều con &amp; lịch sử tiến bộ dài hạn</li>
                   <li>• Phiếu câu sai in A4 không giới hạn</li>
                 </ul>
               </div>

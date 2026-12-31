@@ -6,6 +6,8 @@ export type LabId = 'circuit' | 'lever' | 'eclipse' | 'photosynthesis' | 'separa
 export type ScoringMode = 'vanda' | 'iksc' | 'hkiso' | 'pimso';
 export type ExamMode = 'quick10' | 'full30' | 'strand_practice';
 export type ExamGradeBand = 'all' | 'g2-3' | 'g4-5' | 'g6-7';
+export type SingleGradeFilter = 'all' | 'g1' | 'g2' | 'g3' | 'g4' | 'g5' | 'g6' | 'g7';
+export type ExamGradeFilter = ExamGradeBand | SingleGradeFilter;
 
 export interface GlossaryEntry {
   vi: string;

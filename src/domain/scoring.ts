@@ -1,4 +1,12 @@
-import type { ExamGradeBand, ExamMode, Question, ScoringMode, StrandKey } from '../types';
+import type {
+  ExamGradeBand,
+  ExamGradeFilter,
+  ExamMode,
+  Question,
+  ScoringMode,
+  SingleGradeFilter,
+  StrandKey,
+} from '../types';
 
 export interface ScoringRule {
   name: string;
@@ -86,9 +94,23 @@ export interface GradeResult {
 
 const ALL_STRANDS: StrandKey[] = ['physics', 'biology', 'chemistry', 'earth', 'space'];
 
-export function matchesGradeBand(grade: number | undefined, band: ExamGradeBand): boolean {
+export const SINGLE_GRADE_OPTIONS: { id: SingleGradeFilter; grade: number | null; label: string }[] = [
+  { id: 'all', grade: null, label: 'Tất cả' },
+  { id: 'g1', grade: 1, label: 'Khối 1' },
+  { id: 'g2', grade: 2, label: 'Khối 2' },
+  { id: 'g3', grade: 3, label: 'Khối 3' },
+  { id: 'g4', grade: 4, label: 'Khối 4' },
+  { id: 'g5', grade: 5, label: 'Khối 5' },
+  { id: 'g6', grade: 6, label: 'Khối 6' },
+  { id: 'g7', grade: 7, label: 'Khối 7' },
+];
+
+export function matchesGradeBand(grade: number | undefined, band: ExamGradeFilter): boolean {
   if (band === 'all') return true;
   const g = grade ?? 4;
+  if (/^g[1-7]$/.test(band)) {
+    return g === Number(band.slice(1));
+  }
   if (band === 'g2-3') return g >= 1 && g <= 3;
   if (band === 'g4-5') return g >= 4 && g <= 5;
   return g >= 6 && g <= 12;
@@ -101,6 +123,68 @@ export function countQuestionsByGradeBand(allQuestions: Question[]): Record<Exam
     'g4-5': allQuestions.filter((q) => matchesGradeBand(q.grade, 'g4-5')).length,
     'g6-7': allQuestions.filter((q) => matchesGradeBand(q.grade, 'g6-7')).length,
   };
+}
+
+export function countQuestionsBySingleGrade(allQuestions: Question[]): Record<SingleGradeFilter, number> {
+  return {
+    all: allQuestions.length,
+    g1: allQuestions.filter((q) => matchesGradeBand(q.grade, 'g1')).length,
+    g2: allQuestions.filter((q) => matchesGradeBand(q.grade, 'g2')).length,
+    g3: allQuestions.filter((q) => matchesGradeBand(q.grade, 'g3')).length,
+    g4: allQuestions.filter((q) => matchesGradeBand(q.grade, 'g4')).length,
+    g5: allQuestions.filter((q) => matchesGradeBand(q.grade, 'g5')).length,
+    g6: allQuestions.filter((q) => matchesGradeBand(q.grade, 'g6')).length,
+    g7: allQuestions.filter((q) => matchesGradeBand(q.grade, 'g7')).length,
+  };
+}
+
+/**
+ * Extracts exact individual grade numbers for an exam set from its title first
+ * (e.g. "HKISO Khối 2 · ..." -> [2], "HKISO Khối 2–3 · ..." -> [2, 3],
+ * "IKSC Benjamin (Lớp 5–6) · ..." -> [5, 6]), falling back to [gradeFrom..gradeTo].
+ */
+export function extractExamSetGrades(name: string, gradeFrom: number, gradeTo: number): number[] {
+  const m = name.match(/(?:Khối|Lớp)\s*(\d+)(?:\s*[–\-~]\s*(\d+))?/i);
+  if (m) {
+    const start = Number(m[1]);
+    const end = m[2] ? Number(m[2]) : start;
+    if (Number.isFinite(start) && Number.isFinite(end) && end >= start && end - start <= 6) {
+      return Array.from({ length: end - start + 1 }, (_, i) => start + i);
+    }
+  }
+  const safeFrom = Math.min(gradeFrom, gradeTo);
+  const safeTo = Math.max(gradeFrom, gradeTo);
+  return Array.from({ length: Math.min(7, safeTo - safeFrom + 1) }, (_, i) => safeFrom + i);
+}
+
+export function formatExamSetGradeLabel(name: string, gradeFrom: number, gradeTo: number): string {
+  const grades = extractExamSetGrades(name, gradeFrom, gradeTo);
+  if (grades.length === 1) return `Khối ${grades[0]}`;
+  return `Khối ${grades[0]}–${grades[grades.length - 1]}`;
+}
+
+/**
+ * Sorts exam sets cleanly by certification -> lowest exact grade -> newest exam year -> name.
+ */
+export function sortExamSets<
+  T extends { name: string; certification: string; gradeFrom: number; gradeTo: number },
+>(sets: T[]): T[] {
+  const extractYear = (name: string): number => {
+    const years = [...name.matchAll(/20\d{2}/g)].map((m) => Number(m[0]));
+    return years.length > 0 ? Math.max(...years) : 0;
+  };
+  return [...sets].sort((a, b) => {
+    const certCmp = a.certification.localeCompare(b.certification);
+    if (certCmp !== 0) return certCmp;
+    const ga = extractExamSetGrades(a.name, a.gradeFrom, a.gradeTo);
+    const gb = extractExamSetGrades(b.name, b.gradeFrom, b.gradeTo);
+    if (ga[0] !== gb[0]) return ga[0] - gb[0];
+    if (ga.length !== gb.length) return ga.length - gb.length;
+    const ya = extractYear(a.name);
+    const yb = extractYear(b.name);
+    if (ya !== yb) return yb - ya;
+    return a.name.localeCompare(b.name);
+  });
 }
 
 function pickBalancedQuestions(pool: Question[], targetTotal: number, perStrand: number): Question[] {
@@ -155,7 +239,7 @@ export function selectQuestionsForMode(
   allQuestions: Question[],
   mode: ExamMode,
   strandFilter?: StrandKey,
-  gradeBand: ExamGradeBand = 'all'
+  gradeBand: ExamGradeFilter = 'all'
 ): Question[] {
   const rawPool =
     gradeBand === 'all' ? allQuestions : allQuestions.filter((q) => matchesGradeBand(q.grade, gradeBand));

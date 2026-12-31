@@ -4,19 +4,18 @@
 
 ---
 
-## 1. Tổng quan Độ phủ Kho tri thức (Cập nhật: 31/12/2026)
+## 1. Tổng quan Độ phủ Kho tri thức (Cập nhật: 31/12/2026 — Round 14)
 
-| Chỉ số | Trên Cloud hiện tại | Sau khi chạy 1-click SQL (`draft`) | Mục tiêu | **Ghi chú** |
-| :--- | :---: | :---: | :---: | :--- |
-| **Nguồn tài liệu Olympic đang mở (bỏ `#14 Cambridge`)** | **`4 / 13`** *(đang/đã rút `#1`, `#3`, `#4`, `#7`)* | **`4 / 13`** | `13` nguồn | **`#1`, `#3`, `#4` đã xong phần digital text** (chừa lại `61` câu quota ưu tiên thấp) |
-| **Đề thi thật (`past_paper` · `usage_type = 'exam'`)** | **`221` câu `draft`** (`16` bộ đề filled) | **`345` câu `draft`** (`31` bộ đề HKISO/IKSC) | `~1.000` câu | `+124` câu thi thật từ PR `#11, #13, #16, #18` |
-| **Kho luyện tập (`practice` / ôn tập)** | **`210` câu `approved`** (`original`) | **`366` câu** (`210` live + **`156` `draft` HKISO Ôn tập**) | `~1.500` câu | `+156` câu Phần 1 Ôn tập từ PR `#14, #15, #17, #19` (đã loại 1 câu thiếu bản đồ Mỹ) |
-| **Tổng câu hỏi (`draft` + `approved`)** | **`431` câu** | **`711` câu** (`210` live + `501` draft) | `~2.500` câu | Đã audit chéo & merge sạch 8 PR Hermes (`#11, #13–#19`) |
-| **Thuật ngữ chuyên ngành (`glossary_terms`)** | **`354`** | **`594`** (`+240` từ ròng mới) | `~600` từ | Đã gộp 8 glossary Hermes + bù `8` từ mồ côi của PR `#11` |
-| **Bộ đề kiểm kê (`public.exam_sets`)** | **`31` bộ đề** *(16 đã nạp + 15 HKISO mới tạo sẵn)* | **`31` bộ đề** *(31/31 đều có câu & `exam_slot`)* | — | 3 bộ đề ghép (`G4–5 2020`, `G2–3 2019`, `G2–3 2020`) giữ đúng gốc PDF |
-| **Khóa học tương tác 4 bước (`public.courses`)** | **`6`** (đủ 5 trụ cột) | **`6`** | `12` khóa | `50.0%` |
-
-> **File nạp Cloud 0-token (1-click):** `C:\Users\phuon\scibee_pdf_inbox\APPLY_HERMES_HKISO_F25_DRAFT.sql` (chứa `200` `skill_nodes`, `253` `glossary_terms` unique, `280` câu `draft` chuẩn `F-25`, bọc `BEGIN; ... COMMIT;`, idempotent `ON CONFLICT DO NOTHING`). **15 `exam_sets` mới đã tạo sẵn trên Cloud.**
+| Chỉ số | Thực tế trên Cloud hiện tại | Mục tiêu | **Ghi chú** |
+| :--- | :---: | :---: | :--- |
+| **Nguồn tài liệu Olympic đang mở (bỏ `#14 Cambridge`)** | **`4 / 13`** *(đang/đã rút `#1`, `#3`, `#4`, `#7`)* | `13` nguồn | **`#1`, `#3`, `#4` đã hoàn tất digital text** |
+| **Đề thi thật (`past_paper` · `usage_type = 'exam'`)** | **`345` câu `approved`** | `~1.000` câu | `221` cũ + `124` Hermes (đã duyệt & mở `15` bộ tròn) |
+| **Câu phục dựng (`reconstructed` · `F-26`)** | **`49` câu `approved`** | — | Đủ `missing_reason` + `replaces_ref`, cân bằng `A/B/C/D` |
+| **Kho luyện tập (`practice` / `original`)** | **`366` câu `approved`** (`210` `original` + `156` HKISO Ôn tập) | `~1.500` câu | Toàn bộ đã duyệt live (`0` `draft`) |
+| **Tổng câu hỏi trên Cloud** | **`760` câu `approved` (`0` `draft`)** | `~2.500` câu | `G2=109 · G3=104 · G4=198 · G5=158 · G6=108 · G7=83` |
+| **Thuật ngữ chuyên ngành (`glossary_terms`)** | **`594`** | `~600` từ | Đạt `99%` mục tiêu giai đoạn 1 |
+| **Bộ đề kiểm kê (`public.exam_sets`)** | **`31` bộ** (`31/31` có câu · **`15` bộ mở live 100%**) | — | Phủ Khối 2, 3, 4, 5, 6 (HKISO & IKSC) |
+| **Khóa học tương tác 4 bước (`public.courses`)** | **`6`** (đủ 5 trụ cột) | `12` khóa | `50.0%` |
 
 ---
 
