@@ -4,17 +4,17 @@
 
 ---
 
-## 1. Tổng quan Độ phủ Kho tri thức (Cập nhật: 31/12/2026 — Round 14)
+## 1. Tổng quan Độ phủ Kho tri thức (Cập nhật: 31/12/2026 — Round 15)
 
 | Chỉ số | Thực tế trên Cloud hiện tại | Mục tiêu | **Ghi chú** |
 | :--- | :---: | :---: | :--- |
 | **Nguồn tài liệu Olympic đang mở (bỏ `#14 Cambridge`)** | **`4 / 13`** *(đang/đã rút `#1`, `#3`, `#4`, `#7`)* | `13` nguồn | **`#1`, `#3`, `#4` đã hoàn tất digital text** |
-| **Đề thi thật (`past_paper` · `usage_type = 'exam'`)** | **`345` câu `approved`** | `~1.000` câu | `221` cũ + `124` Hermes (đã duyệt & mở `15` bộ tròn) |
-| **Câu phục dựng (`reconstructed` · `F-26`)** | **`49` câu `approved`** | — | Đủ `missing_reason` + `replaces_ref`, cân bằng `A/B/C/D` |
-| **Kho luyện tập (`practice` / `original`)** | **`366` câu `approved`** (`210` `original` + `156` HKISO Ôn tập) | `~1.500` câu | Toàn bộ đã duyệt live (`0` `draft`) |
-| **Tổng câu hỏi trên Cloud** | **`760` câu `approved` (`0` `draft`)** | `~2.500` câu | `G2=109 · G3=104 · G4=198 · G5=158 · G6=108 · G7=83` |
+| **Đề thi thật (`past_paper`)** | **`501` câu `approved`** | `~1.000` câu | Gồm cả đề thi (`exam`) & câu ôn tập thật (`practice`) đã nạp 1-click & duyệt `approved` |
+| **Câu phục dựng (`reconstructed` · `F-26` Wave 1–6)** | **`235` câu `approved`** | — | `49` (Wave 1–2) + `186` (Wave 3–6, Hermes soạn + Antigravity kiểm tra chéo 100%) |
+| **Kho luyện tập gốc (`original`)** | **`210` câu `approved`** | `~1.500` câu | Toàn bộ đã duyệt live (`0` `draft`) |
+| **Tổng câu hỏi trên Cloud** | **`946` câu `approved` (`0` `draft`)** | `~2.500` câu | `G2=127 · G3=112 · G4=209 · G5=198 · G6=156 · G7=144` · `bio=265, phy=231, che=199, spa=131, ear=120` |
 | **Thuật ngữ chuyên ngành (`glossary_terms`)** | **`594`** | `~600` từ | Đạt `99%` mục tiêu giai đoạn 1 |
-| **Bộ đề kiểm kê (`public.exam_sets`)** | **`31` bộ** (`31/31` có câu · **`15` bộ mở live 100%**) | — | Phủ Khối 2, 3, 4, 5, 6 (HKISO & IKSC) |
+| **Bộ đề kiểm kê (`public.exam_sets`)** | **`31` bộ** (**`31/31` bộ mở live 100%, `0` đóng**) | — | Phủ đầy đủ Lớp 1–7 (HKISO `27` bộ & IKSC `4` bộ, `0` lỗ hổng/trùng slot) |
 | **Khóa học tương tác 4 bước (`public.courses`)** | **`6`** (đủ 5 trụ cột) | `12` khóa | `50.0%` |
 
 ---
@@ -70,4 +70,9 @@
 | 2026-12-31 | `HKISO-G23-B2` (PR #18) | `#1` | `past_paper` / `exam` | 32 | `A=8, B=8, C=8, D=8` (`maxRun=2`) | `PASS` | SQL* | Heat 2019–2021 (2 đề ghép G2–3, mỗi bộ đã có `16/20` câu thật!) |
 | 2026-12-31 | `HKISO-G23-B3` (PR #19) | `#1` | `past_paper` / `practice` | 40 | `A=10, B=10, C=10, D=10` (`maxRun=2`) | `PASS` | SQL* | Phần 1 Ôn tập G2–3 (`L1/L2`, cấm `L3`) |
 
-> **`SQL*`**: Đã merge vào `main`, qua kiểm định chéo & validator `8/8 PASS`; chờ 1-click chạy file `C:\Users\phuon\scibee_pdf_inbox\APPLY_HERMES_HKISO_F25_DRAFT.sql` trong Supabase SQL Editor (tiết kiệm ~250K–300K token MCP).
+| 2026-12-31 | `F26-WAVE3` | `#1,#3,#4` | `reconstructed` / `exam` | 29 | Cân bằng `A/B/C/D` (`maxRun=2`) | `PASS` | 29 | Mở 4 bộ (`G3 Heat 21–22`, `G5 Prelim 21–22`, `G5 Heat 21–22`, `G6 Prelim 21–22`); sửa `ki-tô-mét`→`ki-lô-mét` |
+| 2026-12-31 | `F26-WAVE4` | `#3,#4` | `reconstructed` / `exam` | 45 | Cân bằng `A/B/C/D` (`maxRun=2`) | `PASS` | 45 | Mở 4 bộ (`G7 Prelim 21–22`, `G4 Heat 19–20`, `G7 Prelim 20–21`, `G4–5 Heat 20–21`); sửa marble=`đá cẩm thạch`, asteroid moon, Da Lat volcano, typo |
+| 2026-12-31 | `F26-WAVE5` | `#4` | `reconstructed` / `exam` | 52 | Cân bằng `A/B/C/D` (`maxRun=2`) | `PASS` | 52 | Mở 4 bộ (`G6/G7 Heat 20–21 & 21–22`); sửa lỗi sinh học vi khuẩn không có lục lạp (`HKG6H2021-Q09`) |
+| 2026-12-31 | `F26-WAVE6` | `#3,#4,#7` | `reconstructed` / `exam` | 60 | Cân bằng `A/B/C/D` (`maxRun=2`) | `PASS` | 60 | Mở 4 bộ cuối (`G5/G6/G7 Heat 19–20` + `IKSC PreEcolier 2019`); xóa 5 thẻ `[[...]]` lọt TV, sửa `hỏa hồn`→`hố thiên thạch`, amylase→đường mạch nha, hoàn tất **`31/31` bộ mở (`946` câu)** |
+
+> **Ghi chú:** Toàn bộ `280` câu Hermes HKISO F-25 đã được Founder nạp 1-click và duyệt `approved` cùng `186` câu phục dựng Wave 3–6 (`0` `draft` còn lại trên Cloud).
