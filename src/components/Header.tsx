@@ -32,6 +32,7 @@ export function Header({
     { id: 'exams', label: 'Các Kỳ Thi' },
     { id: 'courses', label: 'Khóa học' },
     { id: 'exam', label: 'Thi thử & Luyện đề' },
+    { id: 'paper', label: 'Đề giấy A4' },
     { id: 'glossary', label: 'Sổ từ vựng' },
     { id: 'labs', label: '6 Lab tương tác' },
     { id: 'calendar', label: 'Lịch thi 2027' },

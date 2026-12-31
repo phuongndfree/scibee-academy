@@ -652,4 +652,36 @@ test.describe('SciBee Academy — E2E Smoke Suite', () => {
     expect(overflow).toBeLessThanOrEqual(2);
     expect(errors).toEqual([]);
   });
+
+  test('18. F-18 Paper Exam: A4 print view with bubble sheet, grade answer string with 4 rules & flow to A4 wrong sheet', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+
+    await page.goto('/');
+    await page.getByRole('tab', { name: /Đề giấy A4/i }).click();
+    await expect(page.getByRole('heading', { name: /In Đề Giấy A4 & Chấm Đề Giấy/i })).toBeVisible();
+    await expect(page.getByText(/Phiếu tô đáp án/i)).toBeVisible();
+
+    // Switch to Grader mode, enter a 10-question answer string, grade with HKISO rule
+    await page.getByRole('button', { name: /2\. Chấm Đề Giấy/i }).click();
+    await page.getByRole('button', { name: /^hkiso$/i }).click();
+    await page.locator('#paper-answer-input').fill('A B C D A - C D A B');
+    await expect(page.getByText('Đã chọn: 9/10')).toBeVisible();
+    await expect(page.getByText('Bỏ trống: 1')).toBeVisible();
+    await page.getByRole('button', { name: /Chấm điểm & Lưu Phiếu câu sai A4/i }).click();
+    await expect(page.getByText(/Đã chấm xong & lưu vào lịch sử Góc Ba Mẹ/i)).toBeVisible();
+
+    // Jump straight to Parent Corner A4 sheet & check mobile overflow
+    await page.getByRole('button', { name: /Mở Phiếu câu sai A4/i }).click();
+    await page.getByRole('button', { name: /Mở nhanh bằng PIN/i }).click();
+    await expect(page.getByText(/Tự động gom câu sai từ lần thi gần nhất/i)).toBeVisible();
+
+    await page.getByRole('tab', { name: /Đề giấy A4/i }).click();
+    await page.setViewportSize({ width: 390, height: 844 });
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth
+    );
+    expect(overflow).toBeLessThanOrEqual(2);
+    expect(errors).toEqual([]);
+  });
 });
