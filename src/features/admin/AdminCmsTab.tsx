@@ -22,7 +22,7 @@ import {
   downloadCsvFile,
   fetchAdminExamSets,
   fetchAdminGlossary,
-  fetchAdminQuestions,
+  fetchAdminQuestionsResult,
   fetchExamSetInventory,
   fetchSkillNodes,
   updateQuestionQaStatus,
@@ -37,23 +37,29 @@ import { AdminExamSetInventoryPanel } from './AdminExamSetInventoryPanel';
 import { AdminQuestionReviewCard } from './AdminQuestionReviewCard';
 import { AdminQuestionEditorModal } from './AdminQuestionEditorModal';
 
+const PAGE_SIZE = 20;
+
 interface AdminCmsTabProps {
   role: StaffRole;
   userId?: string;
   initialSearch?: string;
+  initialExamSetId?: string;
   onToast: (msg: string) => void;
 }
 
-export function AdminCmsTab({ role, userId, initialSearch = '', onToast }: AdminCmsTabProps) {
+export function AdminCmsTab({ role, userId, initialSearch = '', initialExamSetId = 'all', onToast }: AdminCmsTabProps) {
   const [sub, setSub] = useState<'questions' | 'glossary'>('questions');
   const [questions, setQuestions] = useState<QuestionRow[]>([]);
   const [glossary, setGlossary] = useState<GlossaryRow[]>([]);
   const [skillTitles, setSkillTitles] = useState<Record<string, string>>({});
   const [examSetNames, setExamSetNames] = useState<Record<string, string>>({});
   const [inventoryRows, setInventoryRows] = useState<ExamSetInventoryRow[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
+  const [page, setPage] = useState(1);
   const [originTab, setOriginTab] = useState<'all' | QuestionOrigin>('all');
   const [examFilter, setExamFilter] = useState('all');
-  const [examSetFilter, setExamSetFilter] = useState('all');
+  const [examSetFilter, setExamSetFilter] = useState(initialExamSetId || 'all');
   const [gradeFilter, setGradeFilter] = useState('all');
   const [strandFilter, setStrandFilter] = useState('all');
   const [fileFilter, setFileFilter] = useState('all');
@@ -69,20 +75,27 @@ export function AdminCmsTab({ role, userId, initialSearch = '', onToast }: Admin
   const [previewTerm, setPreviewTerm] = useState<string | null>(null);
   const [gTerm, setGTerm] = useState({ term: '', ipa: '', vi: '', strand: 'physics', explain_vi: '', example_vi: '' });
   const fileRef = useRef<HTMLInputElement | null>(null);
+  const questionsListRef = useRef<HTMLDivElement | null>(null);
 
   async function loadAll() {
-    const [qs, gl, nodes, sets, inv] = await Promise.all([
-      fetchAdminQuestions(),
+    setLoading(true);
+    setLoadError('');
+    const [qsRes, gl, nodes, sets, inv] = await Promise.all([
+      fetchAdminQuestionsResult(),
       fetchAdminGlossary(),
       fetchSkillNodes(),
       fetchAdminExamSets(),
       fetchExamSetInventory(),
     ]);
-    setQuestions(qs);
+    if (qsRes.error) {
+      setLoadError(`Không tải được câu hỏi: ${qsRes.error}`);
+    }
+    setQuestions(qsRes.data);
     setGlossary(gl);
     setSkillTitles(Object.fromEntries(nodes.map((n) => [n.id, n.title_vi])));
     setExamSetNames(Object.fromEntries(sets.map((s) => [s.id, s.name])));
     setInventoryRows(inv);
+    setLoading(false);
   }
 
   useEffect(() => {
@@ -92,6 +105,21 @@ export function AdminCmsTab({ role, userId, initialSearch = '', onToast }: Admin
   useEffect(() => {
     if (initialSearch) setSearch(initialSearch);
   }, [initialSearch]);
+
+  useEffect(() => {
+    if (initialExamSetId && initialExamSetId !== 'all') {
+      setSub('questions');
+      setExamSetFilter(initialExamSetId);
+      setPage(1);
+      window.setTimeout(() => {
+        questionsListRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 100);
+    }
+  }, [initialExamSetId]);
+
+  useEffect(() => {
+    setPage(1);
+  }, [originTab, examFilter, examSetFilter, gradeFilter, strandFilter, fileFilter, usageFilter, qaFilter, onlyFlagged, search]);
 
   const glossaryKeys = useMemo(() => glossary.map((g) => g.term), [glossary]);
   const glossaryMap = useMemo<Record<string, GlossaryEntry>>(
@@ -182,12 +210,29 @@ export function AdminCmsTab({ role, userId, initialSearch = '', onToast }: Admin
     }
   }
 
+  const totalPages = Math.max(1, Math.ceil(filteredQs.length / PAGE_SIZE));
+  const safePage = Math.min(page, totalPages);
+  const startIdx = (safePage - 1) * PAGE_SIZE;
+  const pageQs = filteredQs.slice(startIdx, startIdx + PAGE_SIZE);
+
+  async function refreshInventoryQuietly() {
+    const inv = await fetchExamSetInventory();
+    setInventoryRows(inv);
+  }
+
   async function handleQaChange(q: QuestionRow, next: QaStatus) {
     if (!canTransitionQaStatus(role, next)) return onToast('Chỉ Admin mới có quyền ký phát hành (approved).');
     const res = await updateQuestionQaStatus(q.id, next, userId);
     if (res.error) return onToast(`Lỗi cập nhật QA: ${res.error}`);
+    setQuestions((prev) =>
+      prev.map((item) =>
+        item.id === q.id
+          ? { ...item, qa_status: next, approved_by: next === 'approved' ? (userId ?? null) : null }
+          : item
+      )
+    );
     onToast(`Câu ${q.id} → ${next}`);
-    void loadAll();
+    void refreshInventoryQuietly();
   }
 
   async function handleBulkStatus(next: QaStatus) {
@@ -196,9 +241,26 @@ export function AdminCmsTab({ role, userId, initialSearch = '', onToast }: Admin
     if (!canTransitionQaStatus(role, next)) return onToast('Chỉ Admin mới có quyền phát hành hàng loạt.');
     const res = await bulkUpdateQuestionQaStatus(ids, next, userId);
     if (res.error) return onToast(`Lỗi cập nhật hàng loạt: ${res.error}`);
+    const idSet = new Set(ids);
+    setQuestions((prev) =>
+      prev.map((item) =>
+        idSet.has(item.id)
+          ? { ...item, qa_status: next, approved_by: next === 'approved' ? (userId ?? null) : null }
+          : item
+      )
+    );
     onToast(`✓ Đã chuyển ${ids.length} câu sang "${next}".`);
     setSelectedIds(new Set());
-    void loadAll();
+    void refreshInventoryQuietly();
+  }
+
+  function handleSelectCurrentPage() {
+    setSelectedIds((prev) => {
+      const next = new Set(prev);
+      for (const q of pageQs) next.add(q.id);
+      return next;
+    });
+    onToast(`Đã chọn ${pageQs.length} câu trên trang ${safePage}.`);
   }
 
   function handleSelectCleanFiltered() {
@@ -310,6 +372,10 @@ export function AdminCmsTab({ role, userId, initialSearch = '', onToast }: Admin
 
         {sub === 'questions' && (
           <>
+            <div className="rounded-lg border border-sky-500/30 bg-sky-500/10 px-3 py-1.5 text-[11px] text-sky-900 dark:text-sky-200">
+              <strong>Quy trình nhanh:</strong> ① Chọn bộ đề hoặc lọc trạng thái (draft / approved) → ② Bấm &quot;Xem câu&quot; / &quot;Sửa nhanh&quot; → ③ Bấm &quot;Phát hành&quot; từng câu hoặc tick chọn để &quot;Phát hành cả lô&quot;.
+            </div>
+
             <div className="flex flex-wrap gap-1.5 border-t border-[var(--border)] pt-3">
               {([['all', `Tất cả (${originCounts.all})`], ['past_paper', `📄 Đề thi thật (${originCounts.past_paper})`], ['reconstructed', `🧩 Phục dựng (${originCounts.reconstructed})`], ['practice_variant', `✨ Luyện tập tự sinh (${originCounts.practice_variant})`], ['original', `✍️ Biên soạn gốc (${originCounts.original})`]] as const).map(([key, label]) => (
                 <button key={key} type="button" onClick={() => setOriginTab(key)} className={`rounded-full border px-3 py-1 text-xs font-bold cursor-pointer ${originTab === key ? 'border-[var(--primary)] bg-[var(--primary)] text-white' : 'border-[var(--border)] bg-[var(--bg)] text-[var(--ink-soft)]'}`}>
@@ -346,6 +412,7 @@ export function AdminCmsTab({ role, userId, initialSearch = '', onToast }: Admin
                 <span className="text-[var(--muted)]">Hiển thị <strong>{filteredQs.length}</strong> câu</span>
               </div>
               <div className="flex flex-wrap items-center gap-1.5">
+                <button type="button" onClick={handleSelectCurrentPage} disabled={pageQs.length === 0} className="rounded-lg border border-[var(--border-strong)] bg-[var(--bg)] px-2.5 py-1 font-bold text-[var(--ink)] cursor-pointer disabled:opacity-40">Chọn cả trang ({pageQs.length})</button>
                 <button type="button" onClick={handleSelectCleanFiltered} className="rounded-lg border border-[var(--primary)]/40 bg-[var(--primary-soft)] px-2.5 py-1 font-bold text-[var(--primary)] cursor-pointer">Chọn câu sạch Fast-Track</button>
                 {selectedIds.size > 0 && (
                   <>
@@ -360,11 +427,26 @@ export function AdminCmsTab({ role, userId, initialSearch = '', onToast }: Admin
         )}
       </div>
 
+      {sub === 'questions' && loadError && (
+        <div role="alert" className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-red-500/50 bg-red-500/10 px-4 py-3 text-xs font-bold text-red-700 dark:text-red-300">
+          <span>{loadError}</span>
+          <button type="button" onClick={() => void loadAll()} className="rounded-lg border border-red-500/50 bg-[var(--card)] px-3 py-1 font-bold text-red-700 cursor-pointer">
+            Thử lại
+          </button>
+        </div>
+      )}
+
       {sub === 'questions' && (
         <AdminExamSetInventoryPanel
           rows={inventoryRows}
           activeExamSetId={examSetFilter}
-          onSelectExamSet={(id) => setExamSetFilter(id)}
+          onSelectExamSet={(id) => {
+            setExamSetFilter(id);
+            setPage(1);
+            window.setTimeout(() => {
+              questionsListRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }, 60);
+          }}
         />
       )}
 
@@ -380,24 +462,56 @@ export function AdminCmsTab({ role, userId, initialSearch = '', onToast }: Admin
       )}
 
       {sub === 'questions' ? (
-        <div className="space-y-3">
-          {filteredQs.map((q) => (
-            <AdminQuestionReviewCard
-              key={q.id}
-              question={q}
-              skillTitle={skillTitles[q.skill_node_id]}
-              examSetName={q.exam_set_id ? examSetNames[q.exam_set_id] : undefined}
-              glossaryKeys={glossaryKeys}
-              role={role}
-              selected={selectedIds.has(q.id)}
-              onToggleSelect={(id) => setSelectedIds((prev) => { const next = new Set(prev); if (next.has(id)) next.delete(id); else next.add(id); return next; })}
-              onOpenGlossary={setPreviewTerm}
-              onEdit={setEditingQuestion}
-              onCopyVerifierPrompt={(item) => void handleCopyVerifier(item)}
-              onQaChange={(item, next) => void handleQaChange(item, next)}
-              onDelete={(id) => void handleDeleteQ(id)}
-            />
-          ))}
+        <div ref={questionsListRef} className="space-y-3 scroll-mt-24">
+          {loading ? (
+            <div className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-6 text-center text-xs text-[var(--muted)]">
+              Đang tải danh sách câu hỏi từ Supabase…
+            </div>
+          ) : filteredQs.length === 0 ? (
+            <div className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-6 text-center text-xs text-[var(--muted)]">
+              Không có câu hỏi nào khớp bộ lọc hiện tại.
+            </div>
+          ) : (
+            <>
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--border)] bg-[var(--card)] px-3 py-2 text-xs">
+                <span className="text-[var(--muted)]">
+                  Trang <strong className="text-[var(--ink)]">{safePage} / {totalPages}</strong> · Hiển thị <strong className="text-[var(--ink)]">{startIdx + 1}–{startIdx + pageQs.length}</strong> / <strong className="text-[var(--ink)]">{filteredQs.length}</strong> câu
+                </span>
+                <div className="flex items-center gap-1.5">
+                  <button type="button" disabled={safePage <= 1} onClick={() => { setPage((p) => Math.max(1, p - 1)); questionsListRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }} className="rounded-lg border border-[var(--border)] bg-[var(--bg)] px-2.5 py-1 font-bold cursor-pointer disabled:opacity-40">← Trước</button>
+                  <button type="button" disabled={safePage >= totalPages} onClick={() => { setPage((p) => Math.min(totalPages, p + 1)); questionsListRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }} className="rounded-lg border border-[var(--border)] bg-[var(--bg)] px-2.5 py-1 font-bold cursor-pointer disabled:opacity-40">Sau →</button>
+                </div>
+              </div>
+              {pageQs.map((q) => (
+                <AdminQuestionReviewCard
+                  key={q.id}
+                  question={q}
+                  skillTitle={skillTitles[q.skill_node_id]}
+                  examSetName={q.exam_set_id ? examSetNames[q.exam_set_id] : undefined}
+                  glossaryKeys={glossaryKeys}
+                  role={role}
+                  selected={selectedIds.has(q.id)}
+                  onToggleSelect={(id) => setSelectedIds((prev) => { const next = new Set(prev); if (next.has(id)) next.delete(id); else next.add(id); return next; })}
+                  onOpenGlossary={setPreviewTerm}
+                  onEdit={setEditingQuestion}
+                  onCopyVerifierPrompt={(item) => void handleCopyVerifier(item)}
+                  onQaChange={(item, next) => void handleQaChange(item, next)}
+                  onDelete={(id) => void handleDeleteQ(id)}
+                />
+              ))}
+              {totalPages > 1 && (
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--border)] bg-[var(--card)] px-3 py-2 text-xs">
+                  <span className="text-[var(--muted)]">
+                    Trang <strong className="text-[var(--ink)]">{safePage} / {totalPages}</strong> · Hiển thị <strong className="text-[var(--ink)]">{startIdx + 1}–{startIdx + pageQs.length}</strong> / <strong className="text-[var(--ink)]">{filteredQs.length}</strong> câu
+                  </span>
+                  <div className="flex items-center gap-1.5">
+                    <button type="button" disabled={safePage <= 1} onClick={() => { setPage((p) => Math.max(1, p - 1)); questionsListRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }} className="rounded-lg border border-[var(--border)] bg-[var(--bg)] px-2.5 py-1 font-bold cursor-pointer disabled:opacity-40">← Trước</button>
+                    <button type="button" disabled={safePage >= totalPages} onClick={() => { setPage((p) => Math.min(totalPages, p + 1)); questionsListRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }} className="rounded-lg border border-[var(--border)] bg-[var(--bg)] px-2.5 py-1 font-bold cursor-pointer disabled:opacity-40">Sau →</button>
+                  </div>
+                </div>
+              )}
+            </>
+          )}
         </div>
       ) : (
         <div className="space-y-4">

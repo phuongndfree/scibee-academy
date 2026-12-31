@@ -6,10 +6,11 @@ import { CARD, INPUT, SECONDARY } from '../auth/ui';
 interface ExamSetsPanelProps {
   catalog: PackageCatalog;
   onChanged: () => Promise<void>;
+  onInspectExamSet?: (examSetId: string) => void;
   onToast: (msg: string) => void;
 }
 
-export function ExamSetsPanel({ catalog, onChanged, onToast }: ExamSetsPanelProps) {
+export function ExamSetsPanel({ catalog, onChanged, onInspectExamSet, onToast }: ExamSetsPanelProps) {
   const [level, setLevel] = useState({ cert: catalog.certifications[0]?.id ?? '', from: 4, to: 5 });
   const [set, setSet] = useState({ levelId: '', name: '', tier: 'paid' as 'free' | 'paid' });
   const [assign, setAssign] = useState({ ids: '', setId: '' });
@@ -52,9 +53,16 @@ export function ExamSetsPanel({ catalog, onChanged, onToast }: ExamSetsPanelProp
               return (
                 <div key={s.id} className="flex flex-wrap items-center justify-between gap-2">
                   <span>{s.name} · {s.access_tier === 'free' ? 'Miễn phí' : 'Trả phí'} · {approved}/{s.questions.length} câu đã duyệt · <strong>{s.is_open ? 'Đang mở' : 'Đang đóng'}</strong></span>
-                  <button type="button" className={SECONDARY} onClick={() => void run(setExamSetOpen(s.id, !s.is_open), s.is_open ? `Đã đóng ${s.name}` : `Đã mở ${s.name}`)}>
-                    {s.is_open ? 'Đóng bộ đề' : 'Mở cho học sinh'}
-                  </button>
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {onInspectExamSet && (
+                      <button type="button" className={SECONDARY} onClick={() => onInspectExamSet(s.id)}>
+                        Xem / Duyệt câu →
+                      </button>
+                    )}
+                    <button type="button" className={SECONDARY} onClick={() => void run(setExamSetOpen(s.id, !s.is_open), s.is_open ? `Đã đóng ${s.name}` : `Đã mở ${s.name}`)}>
+                      {s.is_open ? 'Đóng bộ đề' : 'Mở cho học sinh'}
+                    </button>
+                  </div>
                 </div>
               );
             })}
