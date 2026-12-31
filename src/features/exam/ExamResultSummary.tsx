@@ -112,22 +112,28 @@ export function ExamResultSummary({
 
         <div className="space-y-3">
           {scores.map((sc) => {
-            const pct = Math.round(sc.ratio * 100);
+            const pct = sc.total > 0 ? Math.round(sc.ratio * 100) : 0;
             return (
               <div key={sc.strand.key} className="space-y-1">
                 <div className="flex justify-between text-xs">
                   <span className="font-bold text-[var(--ink)]">
                     {sc.strand.label} ({sc.strand.en})
                   </span>
-                  <span className={`font-extrabold ${pct >= 80 ? 'text-[var(--ok)]' : pct >= 50 ? 'text-[var(--amber)]' : 'text-[var(--bad)]'}`}>
-                    {sc.ok}/{sc.total} ({pct}%)
-                  </span>
+                  {sc.total === 0 ? (
+                    <span className="font-semibold text-[var(--muted)]">Chưa có trong đề</span>
+                  ) : (
+                    <span className={`font-extrabold ${pct >= 80 ? 'text-[var(--ok)]' : pct >= 50 ? 'text-[var(--amber)]' : 'text-[var(--bad)]'}`}>
+                      {sc.ok}/{sc.total} ({pct}%)
+                    </span>
+                  )}
                 </div>
                 <div className="h-2.5 w-full overflow-hidden rounded-full border border-[var(--border)] bg-[var(--bg-soft)]">
-                  <div
-                    className="h-full rounded-full transition-all duration-300"
-                    style={{ width: `${Math.max(8, pct)}%`, background: `var(${sc.strand.colorVar})` }}
-                  />
+                  {sc.total > 0 && (
+                    <div
+                      className="h-full rounded-full transition-all duration-300"
+                      style={{ width: `${Math.max(4, pct)}%`, background: `var(${sc.strand.colorVar})` }}
+                    />
+                  )}
                 </div>
               </div>
             );

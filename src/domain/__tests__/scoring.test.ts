@@ -1,11 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import {
   countQuestionsByGradeBand,
+  countQuestionsBySingleGrade,
   evaluateTrafficLight,
+  extractExamSetGrades,
   formatAttemptModeLabel,
+  formatExamSetGradeLabel,
   gradeExam,
+  matchesGradeBand,
   scoringModeForCertification,
   selectQuestionsForMode,
+  sortExamSets,
 } from '../scoring';
 import { canSubmitBugReport } from '../../lib/storage';
 import type { BugReport, Question, StrandKey } from '../../types';
@@ -225,6 +230,46 @@ describe('gradeExam — VANDA & IKSC scoring rules', () => {
     expect(formatAttemptModeLabel('strand_practice', 8)).toBe('Chuyên đề (8 câu)');
     expect(formatAttemptModeLabel('full30', 28)).toBe('28 câu');
     expect(formatAttemptModeLabel('full30')).toBe('30 câu');
+  });
+
+  it('filters individual grades (g1..g7) and extracts/sorts exam sets cleanly', () => {
+    const sample = [
+      { id: '1', grade: 2, skillNode: 'S', strandKey: 'physics' as const, strandLabel: 'Vật lý', level: 'L1' as const, tags: [], enHtml: '', viText: '', options: [], correct: 'A' as const, distractors: { A: '', B: '', C: '', D: '' }, vocabKeys: [], socratic: [], audit: '', svg: '' },
+      { id: '2', grade: 3, skillNode: 'S', strandKey: 'physics' as const, strandLabel: 'Vật lý', level: 'L1' as const, tags: [], enHtml: '', viText: '', options: [], correct: 'A' as const, distractors: { A: '', B: '', C: '', D: '' }, vocabKeys: [], socratic: [], audit: '', svg: '' },
+      { id: '3', grade: 4, skillNode: 'S', strandKey: 'physics' as const, strandLabel: 'Vật lý', level: 'L1' as const, tags: [], enHtml: '', viText: '', options: [], correct: 'A' as const, distractors: { A: '', B: '', C: '', D: '' }, vocabKeys: [], socratic: [], audit: '', svg: '' },
+      { id: '4', grade: 6, skillNode: 'S', strandKey: 'physics' as const, strandLabel: 'Vật lý', level: 'L1' as const, tags: [], enHtml: '', viText: '', options: [], correct: 'A' as const, distractors: { A: '', B: '', C: '', D: '' }, vocabKeys: [], socratic: [], audit: '', svg: '' },
+    ];
+    expect(matchesGradeBand(2, 'g2')).toBe(true);
+    expect(matchesGradeBand(3, 'g2')).toBe(false);
+    expect(countQuestionsBySingleGrade(sample)).toEqual({
+      all: 4,
+      g1: 0,
+      g2: 1,
+      g3: 1,
+      g4: 1,
+      g5: 0,
+      g6: 1,
+      g7: 0,
+    });
+
+    expect(extractExamSetGrades('HKISO Khối 2 · Dựa trên Vòng loại QG 2021–2022', 2, 3)).toEqual([2]);
+    expect(extractExamSetGrades('HKISO Khối 2–3 · Dựa trên Chung kết QG 2019–2020', 2, 3)).toEqual([2, 3]);
+    expect(extractExamSetGrades('IKSC Benjamin (Lớp 5–6) · Dựa trên đề 2019', 5, 6)).toEqual([5, 6]);
+    expect(formatExamSetGradeLabel('HKISO Khối 2 · Dựa trên Vòng loại QG 2021–2022', 2, 3)).toBe('Khối 2');
+    expect(formatExamSetGradeLabel('HKISO Khối 2–3 · Dựa trên Chung kết QG 2019–2020', 2, 3)).toBe('Khối 2–3');
+
+    const sorted = sortExamSets([
+      { name: 'IKSC Benjamin (Lớp 5–6) · Dựa trên đề 2019', certification: 'IKSC', gradeFrom: 5, gradeTo: 6 },
+      { name: 'HKISO Khối 3 · Dựa trên Vòng loại QG 2020–2021', certification: 'HKISO', gradeFrom: 2, gradeTo: 3 },
+      { name: 'HKISO Khối 2 · Dựa trên Vòng loại QG 2020–2021', certification: 'HKISO', gradeFrom: 2, gradeTo: 3 },
+      { name: 'HKISO Khối 2 · Dựa trên Vòng loại QG 2021–2022', certification: 'HKISO', gradeFrom: 2, gradeTo: 3 },
+    ]);
+    expect(sorted.map((s) => s.name)).toEqual([
+      'HKISO Khối 2 · Dựa trên Vòng loại QG 2021–2022',
+      'HKISO Khối 2 · Dựa trên Vòng loại QG 2020–2021',
+      'HKISO Khối 3 · Dựa trên Vòng loại QG 2020–2021',
+      'IKSC Benjamin (Lớp 5–6) · Dựa trên đề 2019',
+    ]);
   });
 });
 

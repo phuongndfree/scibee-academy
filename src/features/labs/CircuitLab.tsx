@@ -24,10 +24,22 @@ export function CircuitLab() {
   const speedFor = (c: number) => (c > 0.01 ? `${Math.max(0.28, Math.min(2.2, 1.2 / c)).toFixed(2)}s` : '0s');
   const matStroke = mat.conductor ? (mat.r === 0 ? 'var(--ok)' : 'var(--amber)') : 'var(--bad)';
 
-  function renderBulb(x: number, y: number, label: string, intact: boolean, power: number, toggle: () => void) {
+  function renderBulb(
+    x: number,
+    y: number,
+    label: string,
+    intact: boolean,
+    power: number,
+    toggle: () => void,
+    labelSide: 'bottom' | 'right' = 'bottom'
+  ) {
     const ratio = power > 0.01 ? Math.min(1, power / 13.5) : 0;
     const glowR = 26 + 24 * ratio;
     const glowOp = 0.2 + 0.7 * ratio;
+    const tx = labelSide === 'right' ? x + 32 : x;
+    const ty1 = labelSide === 'right' ? y - 3 : y + 42;
+    const ty2 = labelSide === 'right' ? y + 13 : y + 57;
+    const anchor = labelSide === 'right' ? 'start' : 'middle';
     return (
       <g style={{ cursor: 'pointer' }} onClick={toggle}>
         {intact && power > 0.01 && <circle cx={x} cy={y} r={glowR} fill="url(#sbBulbGlow)" opacity={glowOp} />}
@@ -40,10 +52,10 @@ export function CircuitLab() {
             <line x1={x + 9} y1={y - 9} x2={x - 9} y2={y + 9} stroke="var(--bad)" strokeWidth={3} />
           </>
         )}
-        <text x={x} y={y + 42} textAnchor="middle" fill={intact ? 'var(--ink)' : 'var(--bad)'} fontSize="12" fontWeight="bold">
+        <text x={tx} y={ty1} textAnchor={anchor} fill={intact ? 'var(--ink)' : 'var(--bad)'} fontSize="12" fontWeight="bold">
           {label}{intact ? '' : ' (Đứt)'}
         </text>
-        <text x={x} y={y + 57} textAnchor="middle" fill="var(--muted)" fontSize="11">
+        <text x={tx} y={ty2} textAnchor={anchor} fill="var(--muted)" fontSize="11">
           {intact ? `${power.toFixed(2)} W` : 'Bấm để sửa'}
         </text>
       </g>
@@ -86,8 +98,8 @@ export function CircuitLab() {
                 )}
                 {i1 > 0.01 && <path className="wire-flow" style={{ '--flow-speed': speedFor(i1) } as React.CSSProperties} d="M310 62 L310 266" fill="none" stroke="var(--primary)" strokeWidth={3.6} />}
                 {i2 > 0.01 && <path className="wire-flow" style={{ '--flow-speed': speedFor(i2) } as React.CSSProperties} d="M515 62 L515 266" fill="none" stroke="var(--primary)" strokeWidth={3.6} />}
-                {renderBulb(310, 154, 'B1 (6Ω)', b1Ok, p1, () => setB1Ok((v) => !v))}
-                {renderBulb(515, 154, 'B2 (6Ω)', b2Ok, p2, () => setB2Ok((v) => !v))}
+                {renderBulb(310, 154, 'B1 (6Ω)', b1Ok, p1, () => setB1Ok((v) => !v), 'right')}
+                {renderBulb(515, 154, 'B2 (6Ω)', b2Ok, p2, () => setB2Ok((v) => !v), 'right')}
                 <text x="320" y="26" textAnchor="middle" fill="var(--muted)" fontSize="12" fontWeight="bold">
                   MẠCH SONG SONG (PARALLEL) · Bấm trực tiếp lên đèn để làm đứt/sửa
                 </text>

@@ -397,7 +397,7 @@ test.describe('SciBee Academy — E2E Smoke Suite', () => {
 
     await page.goto('/');
     await page.getByRole('tab', { name: /Thi thử & Luyện đề/i }).click();
-    await expect(page.getByRole('button', { name: /^Khối 4–5 \(/ })).toBeVisible();
+    await expect(page.getByRole('button', { name: /^Khối 4 \(/ })).toBeVisible();
     await page.getByRole('button', { name: /Bắt đầu làm bài ngay/i }).click();
     await page.getByRole('button', { name: /Vào làm luôn/i }).click();
 
@@ -546,7 +546,7 @@ test.describe('SciBee Academy — E2E Smoke Suite', () => {
 
     // 2. Verify PurchasedExamSetsPanel & HKISO (+2/-1) + reload persistence + history + A4 wrong sheet
     await page.getByRole('tab', { name: /Thi thử & Luyện đề/i }).click();
-    await expect(page.getByRole('heading', { name: /Thư viện bộ đề chính thức/i })).toBeVisible();
+    await expect(page.getByRole('heading', { name: /Thư viện bộ đề Olympic chính thức/i })).toBeVisible();
 
     if (interceptedRpc) {
       await page.getByRole('button', { name: /Vào làm bộ đề →/i }).click();

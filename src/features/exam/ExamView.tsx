@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { BookOpen, Pause, Play } from 'lucide-react';
-import type { ExamAttempt, ExamGradeBand, ExamMode, GlossaryEntry, LabId, Question, ScoringMode, StrandKey } from '../../types';
+import type { ExamAttempt, ExamMode, GlossaryEntry, LabId, Question, ScoringMode, SingleGradeFilter, StrandKey } from '../../types';
 import { ALL_QUESTIONS } from '../../data';
 import {
   canSubmitBugReport,
@@ -12,7 +12,7 @@ import {
 } from '../../lib/storage';
 import type { ExamSetPayload, ExamSetSummary } from '../../lib/examSetsService';
 import {
-  countQuestionsByGradeBand,
+  countQuestionsBySingleGrade,
   gradeExam,
   scoringModeForCertification,
   SCORING_RULES,
@@ -67,7 +67,7 @@ export function ExamView({
   const [examMode, setExamMode] = useState<ExamMode>('quick10');
   const [scoringMode, setScoringMode] = useState<ScoringMode>(initialScoringMode ?? 'iksc');
   const [strandFilter, setStrandFilter] = useState<StrandKey>('physics');
-  const [gradeBand, setGradeBand] = useState<ExamGradeBand>('g4-5');
+  const [gradeBand, setGradeBand] = useState<SingleGradeFilter>('g4');
   const [activeExamSet, setActiveExamSet] = useState<{ meta: ExamSetSummary; questions: Question[] } | null>(null);
   const [countdown, setCountdown] = useState(3);
   const [answers, setAnswers] = useState<Record<string, 'A' | 'B' | 'C' | 'D'>>({});
@@ -83,11 +83,11 @@ export function ExamView({
   const [hasDraft, setHasDraft] = useState(() => Boolean(getExamDraft()));
 
   const gradeCounts = useMemo(
-    () => countQuestionsByGradeBand(questionsCatalog),
+    () => countQuestionsBySingleGrade(questionsCatalog),
     [questionsCatalog]
   );
 
-  const effectiveGradeBand: ExamGradeBand =
+  const effectiveGradeBand: SingleGradeFilter =
     gradeBand !== 'all' && gradeCounts[gradeBand] === 0 ? 'all' : gradeBand;
 
   const questions = useMemo(
