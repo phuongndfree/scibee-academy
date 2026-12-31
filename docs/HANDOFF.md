@@ -1,9 +1,9 @@
 # HANDOFF — SciBee Academy (Single Source of Truth)
 
-- **Updated:** `2026-12-31` · **Round:** `16` · **Status:** `OK`
+- **Updated:** `2026-12-31` · **Round:** `17` · **Status:** `OK`
 - **Repo:** `https://github.com/phuongndfree/scibee-academy` (`main`) · **Live:** `https://anbeescience.com` *(cũ: `https://phuongndfree.github.io/scibee-academy/`)*
 - **Supabase Project ID:** `gnknstycuylfxrxvuowj` (`ap-southeast-1`, Security Advisor: `0` SQL/RLS lints)
-- **Last Completed:** Nạp **`#12 ASMO Science` Wave 1 (`50` câu từ đề 2020 L1 & L2)** theo quy trình 2 luồng mới: Hermes DeepSeek rút & làm giàu → Antigravity kiểm tra chéo 100% (`46` `past_paper` **`approved` ngay**, `4` key gốc ASMO lỗi được thay bằng `4` câu `reconstructed` giữ **`draft`** chờ duyệt `#admin`, `+7` từ vựng mới); tổng Cloud đạt **`996` câu (`992 approved`, `4 draft`), `33` bộ đề (`31` mở live + `2` bộ ASMO 2020 chờ duyệt), `601` từ điển**.
+- **Last Completed:** Hoàn tất **Tri-Source Mining Round 17** (`+167` câu, `+8` bộ đề): **Wave 1** (`#12 ASMO 2014 L2/L3` + `#9 IMSO 19–22 Theory 1`: `90` câu = `66 past_paper approved` + `24 reconstructed draft`, mở live `IMSO-2425`) + **Wave 2** (`#2 HKISO 2–3 QT`: `77/77 past_paper approved`, 0 trùng Cloud, mở live cả 4 bộ `Set 1–3` & `Sprint 4`). Tổng Cloud đạt **`1.163` câu (`1.138 approved`, `25 draft`), `41` bộ đề (`37 open`, `4 closed`), `601` từ điển**.
 - **ĐỌC TRƯỚC (tiết kiệm token, KHÔNG scan toàn repo):** `docs/HANDOFF.md` → `docs/PROGRESS_TRACKER.md` → `docs/KNOWLEDGE_MINING_LEDGER.md`.
 
 ---
@@ -12,15 +12,16 @@
 
 | Hạng mục | Số lượng trên Cloud |
 | :--- | :---: |
-| `public.questions` | **`996`** (**`992` `approved`, `4` `draft`** — `ASMO2020-L1-Q02/Q11/Q16`, `ASMO2020-L2-Q02`) |
-| `public.exam_sets` | **`33` bộ** (**`31` `is_open = true`, `2` ASMO 2020 `is_open = false` đủ `25/25` slot**, `0` trùng/khuyết slot) |
+| `public.questions` | **`1.163`** (**`1.138` `approved`, `25` `draft`** — `24` Wave 1 `reconstructed` + `1` ASMO2020 còn lại) |
+| `public.exam_sets` | **`41` bộ** (**`37` `is_open = true`, `4` `is_open = false`** chờ duyệt `draft` trong `#admin`, `0` trùng/khuyết slot) |
 | `public.glossary_terms` | **`601`** (`+7` từ mới từ ASMO 2020 Wave 1) |
 | `public.courses` | `6` published (đủ 5 trụ cột) |
 
-- **31 bộ đề đang mở live miễn phí (0 lỗ hổng slot) + 2 bộ ASMO 2020 chờ duyệt 4 câu `draft` trong `#admin`:**
-  - HKISO (`27` bộ mở): `G2` (`3`), `G2–3` ghép (`2`), `G3` (`3`), `G4` (`4`), `G4–5` ghép (`1`), `G5` (`4`), `G6` (`5`), `G7` (`5`).
-  - IKSC (`4` bộ mở): `PreEcolier` 2019 (`24/24`), `Ecolier` 2019 (`24/24`), `Benjamin` Sample (`10/10`), `Benjamin` 2019 (`30/30`).
-  - ASMO (`2` bộ chờ duyệt `4` câu phục dựng): `Level 1` 2020 (`22 approved + 3 draft`), `Level 2` 2020 (`24 approved + 1 draft`).
+- **37 bộ đề đang mở live miễn phí (0 lỗ hổng slot) + 4 bộ chờ duyệt `draft` trong `#admin`:**
+  - **HKISO (`31` bộ mở):** `27` bộ gốc + `4` bộ mới từ `#2 HKISO 2–3 QT` (`Practice Set 1–3` × `20`, `Practice Sprint 4` × `17`, 100% `approved`, `0` trùng Cloud).
+  - **IKSC (`4` bộ mở):** `PreEcolier` 2019 (`24/24`), `Ecolier` 2019 (`24/24`), `Benjamin` Sample (`10/10`), `Benjamin` 2019 (`30/30`).
+  - **IMSO (`1` bộ mở + `1` bộ chờ duyệt):** `Theory 1 (2024–2025)` (**mở live**, `20/20 approved`), `Theory 1 (2022–2023)` (`is_open = false`, `17 approved + 3 draft`).
+  - **ASMO (`4` bộ):** `2020 L1/L2` (`50` câu, còn `1` draft) + `2014 L2` (`is_open = false`, `12 approved + 13 draft`) + `2014 L3` (`is_open = false`, `17 approved + 8 draft`).
 
 ---
 
