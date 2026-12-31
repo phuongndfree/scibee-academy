@@ -176,7 +176,15 @@ export function AdminPortal({ config, onExit, onGlobalConfigUpdated }: AdminPort
             ['bugs', `🐞 Thám tử báo lỗi (${data.bugs.filter((b) => b.status === 'open').length})`],
             ['settings', '⚙ Cấu hình toàn cục'],
           ] as const).filter(([id]) => id !== 'packages' || isAdmin).map(([id, label]) => (
-            <button key={id} type="button" onClick={() => setTab(id)} className={`shrink-0 rounded-lg px-3 py-1.5 text-xs font-bold cursor-pointer ${tab === id ? 'bg-[var(--primary)] text-white' : 'text-[var(--muted)] hover:bg-[var(--bg-soft)]'}`}>
+            <button
+              key={id}
+              type="button"
+              onClick={() => {
+                if (id === 'cms') setCmsExamSetId('all');
+                setTab(id);
+              }}
+              className={`shrink-0 rounded-lg px-3 py-1.5 text-xs font-bold cursor-pointer ${tab === id ? 'bg-[var(--primary)] text-white' : 'text-[var(--muted)] hover:bg-[var(--bg-soft)]'}`}
+            >
               {label}
             </button>
           ))}
@@ -185,7 +193,14 @@ export function AdminPortal({ config, onExit, onGlobalConfigUpdated }: AdminPort
 
       <main className="mx-auto max-w-6xl px-4 py-6">
         {toast && <div className="mb-4 rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-4 py-2.5 text-xs font-bold text-emerald-800">{toast}</div>}
-        {tab === 'dashboard' && <AdminDashboardTab data={data} isAdmin={isAdmin} />}
+        {tab === 'dashboard' && (
+          <AdminDashboardTab
+            data={data}
+            isAdmin={isAdmin}
+            onOpenCms={() => { setCmsExamSetId('all'); setTab('cms'); }}
+            onOpenPackages={() => setTab('packages')}
+          />
+        )}
         {tab === 'crm' && <AdminOrdersLeadsTab orders={data.orders} leads={data.leads} isAdmin={isAdmin} onRefresh={() => void refreshSession()} onToast={showToast} />}
         {tab === 'packages' && isAdmin && (
           <AdminPackagesTab
