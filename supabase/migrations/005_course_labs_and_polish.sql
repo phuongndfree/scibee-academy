@@ -31,4 +31,15 @@ begin
 end; $$;
 revoke all on function private.course_problem(jsonb) from public, anon, authenticated;
 
+-- Nạp 6 bản nháp tối giản (published = null) để thỏa khóa ngoại course_results.course_id
+-- mà không tự phát hành khóa trước khi Admin duyệt. Chạy lại nhiều lần không lỗi.
+insert into public.courses (id, draft) values
+  ('mach-dien-co-ban', '{"title_vi":"Mạch điện cơ bản"}'::jsonb),
+  ('quang-hop-thoat-hoi-nuoc', '{"title_vi":"Quang hợp & Thoát hơi nước"}'::jsonb),
+  ('luc-don-bay-archimedes', '{"title_vi":"Lực & Đòn bẩy Archimedes"}'::jsonb),
+  ('he-mat-troi-nhat-thuc-pha-trang', '{"title_vi":"Hệ Mặt Trời, Nhật thực & Pha Trăng"}'::jsonb),
+  ('hon-hop-hoa-tan-tach-chat', '{"title_vi":"Hỗn hợp, Hòa tan & Tách chất"}'::jsonb),
+  ('vong-tuan-hoan-nuoc-khi-hau', '{"title_vi":"Vòng tuần hoàn Nước & Khí hậu"}'::jsonb)
+on conflict (id) do nothing;
+
 notify pgrst, 'reload schema';

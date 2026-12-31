@@ -67,7 +67,7 @@
 | [x] | `F-11-B2` | Phương: Lô Sinh học GSA Khối 4–5 Đợt 2 (`40` Qs + `30` terms, SVG tế bào/chuỗi thức ăn) | Seeded Cloud `draft`; `content-staging*.test.ts` green |
 | [x] | `F-11-B3` | Phương: Lô Trái đất & Thiên văn Khối 4–5 Đợt 3 (`40` Qs + `30` terms, SVG chu trình đá/trục nghiêng 23,5°) | Seeded Cloud `draft`; Cloud **`29 approved`, `181 draft`, `230` terms, `209` skill_nodes** |
 | [x] | `F-16` | Sponsor Blitz: **6 Khóa học 4 bước**, **6 Lab đủ 5 trụ cột**, **4 luật chấm Olympic** (`IKSC`/`VANDA`/`HKISO`/`PIMSO`), & **Luyện tập theo chuyên đề (`strand_practice`)** | `CourseSeparationLab`, `CourseWaterCycleLab`, `LabsView`, `ExamSetup`, `courses.test.ts`, `scoring.test.ts` |
-| [x] | `F-15` | Châu: Sửa trùng `order_code` (`generateOrderCode()` 8 chữ số + retry `23505`), màn **Thư viện bộ đề chính thức** (`list_exam_sets`/`get_exam_set`), đồng bộ `course_results` theo hồ sơ con, migration `005` (`lever`, `eclipse`, `separation`, `water_cycle`) | Synced `82251ef`; `npm run verify`, DB `33/33`, E2E verified |
+| [x] | `F-15` | Châu: Sửa trùng `order_code` (`generateOrderCode()` 8 chữ số + retry `23505`), **Thư viện bộ đề chính thức** (`list_exam_sets`/`get_exam_set`, `resolveScoringModeForCertification`, nháp theo hồ sơ con không lưu câu trả phí), đồng bộ `course_results` trung thực, migration `005` (6 lab + 6 bản nháp `courses`), `ParentCornerView` in phiếu câu sai bộ đề đã mua & lịch sử hiện tên đề thật | `npm run verify` (`82/82`), DB `34/34`, Smoke E2E `11/11`, `family.local.spec.ts` `2/2` PASS (`0` skip); `ExamView.tsx` `278` dòng |
 
 ---
 

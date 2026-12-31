@@ -51,7 +51,7 @@ test('phụ huynh: đăng ký, hai con, bài làm lưu đúng con, đơn mua t�
   await expect(page.getByRole('button', { name: 'Chọn Bi' })).toBeVisible();
   expect(sql(`select p.full_name, p.zalo_phone, p.role, p.consent_at is not null from profiles p join auth.users u on u.id = p.id where u.email = '${PARENT}'`)).toBe('Mẹ Thử|0912345678|household|t');
 
-  await page.getByRole('tab', { name: /Thi thử 30 câu/i }).click();
+  await page.getByRole('tab', { name: /Thi thử & Luyện đề/i }).click();
   await page.getByRole('button', { name: /Bắt đầu làm bài ngay/i }).click();
   await page.getByRole('button', { name: /Vào làm luôn/i }).click();
   await page.getByRole('button', { name: /Nộp bài →/i }).click();
@@ -59,17 +59,34 @@ test('phụ huynh: đăng ký, hai con, bài làm lưu đúng con, đơn mua t�
   await expect.poll(() => sql(`select s.display_name from exam_attempts a join students s on s.id = a.student_id join auth.users u on u.id = a.household_id where u.email = '${PARENT}'`)).toBe('Na');
 
   await page.getByRole('button', { name: /Giữ suất 249K/i }).click();
-  await page.getByPlaceholder('VD: Nguyễn Thị Hoa').fill('Mẹ Thử');
-  await page.getByPlaceholder('VD: 0912345678').fill(`0900${run}`);
-  await page.getByRole('checkbox').first().check();
-  await page.locator('form').filter({ has: page.getByPlaceholder('VD: 0912345678') }).locator('button[type=submit]').click();
-  await expect.poll(() => sql(`select o.household_id = u.id from orders o, auth.users u where o.order_code = 'SCIBEE ${run}' and u.email = '${PARENT}'`)).toBe('t');
-  sql(`update orders set status = 'activated' where order_code = 'SCIBEE ${run}'`); // như webhook báo tiền về
+  const qrModal = page.locator('div.fixed.inset-0').last();
+  await qrModal.getByPlaceholder('VD: Nguyễn Thị Hoa').fill('Mẹ Thử');
+  await qrModal.getByPlaceholder('VD: 0912345678').fill(`0900${run}`);
+  await qrModal.getByRole('checkbox', { name: /Tôi là bố\/mẹ/i }).check();
+  await qrModal.locator('form button[type=submit]').click();
+  let orderCode = '';
+  await expect
+    .poll(() => {
+      orderCode = sql(
+        `select o.order_code from orders o join auth.users u on u.id = o.household_id where u.email = '${PARENT}' and o.zalo_phone = '0900${run}' order by o.created_at desc limit 1`
+      );
+      return /^SCIBEE \d{8}$/.test(orderCode);
+    })
+    .toBe(true);
+  sql(`update orders set status = 'activated' where order_code = '${orderCode}'`); // như webhook báo tiền về
+
+  // Kiểm tra A1: trả lời 1 câu trong Khóa học ghi được 1 dòng vào course_results theo hồ sơ con Na
+  await qrModal.getByRole('button', { name: /Đóng/i }).first().click().catch(() => page.keyboard.press('Escape'));
+  await page.getByRole('tab', { name: /Khóa học/i }).click();
+  await page.locator('[data-course-id="mach-dien-co-ban"]').getByRole('button', { name: /Vào học miễn phí/i }).click();
+  await page.locator('article .grid button').first().click();
+  await expect.poll(() => sql(`select count(*) from course_results cr join students s on s.id = cr.student_id join auth.users u on u.id = s.household_id where u.email = '${PARENT}'`)).toBe('1');
+  await expect(page.getByText('Đã đồng bộ tiến độ theo hồ sơ con: Na')).toBeVisible();
 
   await page.goto('/');
   await openFamily(page);
   await expect(page.getByText(/Đang dùng · còn 365 ngày/)).toBeVisible();
-  await expect(page.getByText(`SCIBEE ${run}`)).toBeVisible();
+  await expect(page.getByText(orderCode)).toBeVisible();
   await expect(page.getByText(/10 câu · IKSC/)).toBeVisible();
   await page.getByRole('button', { name: 'Chọn Bi' }).click();
   await expect(page.getByText('Chưa có bài nào của con đang chọn.')).toBeVisible();

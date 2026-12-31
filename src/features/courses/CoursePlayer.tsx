@@ -4,7 +4,7 @@ import type { CircuitId, Course, CourseQuestion, CourseTerm } from '../../domain
 import { buildReport, shuffle } from '../../domain/courses/report';
 import { splitByTerms } from '../../domain/courses/terms';
 import { onFamilyAuthChange } from '../../lib/accountService';
-import { loadCourseProgress, syncCourseProgress } from '../../lib/courseProgressService';
+import { loadCourseProgress, syncCourseProgress, type CourseSyncStatus } from '../../lib/courseProgressService';
 import { getActiveStudent, getCourseProgress, type CourseProgress } from '../../lib/storage';
 import { CourseCircuit } from './CourseCircuit';
 import { CoursePhotosynthesisLab } from './CoursePhotosynthesisLab';
@@ -41,6 +41,7 @@ export function CoursePlayer({ course, onBack }: { course: Course; onBack: () =>
   const [studentName, setStudentName] = useState<string | null>(() => getActiveStudent()?.name ?? null);
   const [studentId, setStudentId] = useState<string | null>(() => getActiveStudent()?.id ?? null);
   const [progress, setProgress] = useState<CourseProgress>(() => getCourseProgress(course.id));
+  const [syncStatus, setSyncStatus] = useState<CourseSyncStatus>('local');
   const [step, setStep] = useState<Step>('diagnostic');
   const [circuit, setCircuit] = useState<CircuitId>('simple');
   const [activeTerm, setActiveTerm] = useState<CourseTerm | null>(null);
@@ -57,14 +58,19 @@ export function CoursePlayer({ course, onBack }: { course: Course; onBack: () =>
   useEffect(() => {
     let cancelled = false;
     void loadCourseProgress(course.id).then((loaded) => {
-      if (!cancelled) setProgress(loaded);
+      if (!cancelled) {
+        setProgress(loaded.progress);
+        setSyncStatus(loaded.syncStatus);
+      }
     });
     return () => { cancelled = true; };
   }, [course.id, studentId]);
 
   function save(next: CourseProgress) {
     setProgress(next);
-    void syncCourseProgress(course.id, next);
+    void syncCourseProgress(course.id, next).then((res) => {
+      setSyncStatus(res.status);
+    });
   }
 
   function go(next: Step) {
@@ -160,9 +166,14 @@ export function CoursePlayer({ course, onBack }: { course: Course; onBack: () =>
         <div>
           <h1 className="text-2xl font-black text-[var(--ink)]">{course.title_vi}</h1>
           <p className="text-xs text-[var(--muted)]" lang="en">{course.title_en} · {course.strand} · {course.grades}</p>
-          {studentName && (
+          {studentName && syncStatus === 'synced' && (
             <p className="mt-1 text-[11px] font-bold text-[var(--ok)]">
-              Đang đồng bộ tiến độ theo hồ sơ con: {studentName}
+              Đã đồng bộ tiến độ theo hồ sơ con: {studentName}
+            </p>
+          )}
+          {studentName && syncStatus === 'error' && (
+            <p className="mt-1 text-[11px] font-bold text-[var(--amber)]">
+              Chưa đồng bộ được lên máy chủ (đã lưu tạm trên máy cho {studentName})
             </p>
           )}
         </div>

@@ -39,6 +39,31 @@ export const SCORING_RULES: Record<ScoringMode, ScoringRule> = {
   },
 };
 
+export interface ResolvedScoringMode {
+  mode: ScoringMode;
+  exact: boolean;
+}
+
+const KNOWN_SCORING_MODES: ReadonlySet<string> = new Set<ScoringMode>([
+  'vanda',
+  'iksc',
+  'hkiso',
+  'pimso',
+]);
+
+/**
+ * Maps a certification ID to its official ScoringMode.
+ * Unmapped certifications (e.g. IMSO, ASMO, STEMCO, IBO/BBO) fall back to non-penalty `vanda`
+ * with `exact: false` so the UI never silently applies an IKSC penalty.
+ */
+export function resolveScoringModeForCertification(certificationId: string): ResolvedScoringMode {
+  const normalized = certificationId.trim().toLowerCase();
+  if (KNOWN_SCORING_MODES.has(normalized)) {
+    return { mode: normalized as ScoringMode, exact: true };
+  }
+  return { mode: 'vanda', exact: false };
+}
+
 export interface StrandStat {
   strandKey: StrandKey;
   correct: number;

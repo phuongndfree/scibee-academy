@@ -1,4 +1,4 @@
-import type { BugReport, ExamAttempt, ExamMode, LeadEntry, PreSaleOrder, ScoringMode } from '../types';
+import type { BugReport, ExamAttempt, ExamMode, LeadEntry, PreSaleOrder, ScoringMode, StrandKey } from '../types';
 import { generateOrderCode } from '../domain/webhook';
 import { isSupabaseEnabled, supabase } from './supabase';
 
@@ -227,6 +227,7 @@ export function saveLead(lead: LeadEntry): void {
 export interface ExamDraft {
   examMode: ExamMode;
   scoringMode: ScoringMode;
+  strandFilter?: StrandKey;
   questionIds: string[];
   answers: Record<string, 'A' | 'B' | 'C' | 'D'>;
   flagged: Record<string, boolean>;
@@ -234,16 +235,55 @@ export interface ExamDraft {
   updatedAt: number;
 }
 
+/**
+ * Draft for a purchased/official exam set.
+ * Intentionally stores ONLY metadata + answer picks/timer (NEVER paid question content).
+ */
+export interface ExamSetDraft {
+  examSetId: string;
+  examSetName: string;
+  certificationId: string;
+  certification: string;
+  durationMinutes: number | null;
+  scoringMode: ScoringMode;
+  exactScoring: boolean;
+  answers: Record<string, 'A' | 'B' | 'C' | 'D'>;
+  flagged: Record<string, boolean>;
+  timeLeft: number;
+  updatedAt: number;
+}
+
+function getDraftScopeKey(base: string): string {
+  const studentId = getActiveStudent()?.id;
+  return studentId ? `${base}_${studentId}` : base;
+}
+
 export function getExamDraft(): ExamDraft | null {
-  return readJson<ExamDraft | null>(KEYS.activeDraft, null);
+  return readJson<ExamDraft | null>(getDraftScopeKey(KEYS.activeDraft), null);
 }
 
 export function saveExamDraft(draft: ExamDraft | null): void {
+  const key = getDraftScopeKey(KEYS.activeDraft);
   if (!draft) {
-    localStorage.removeItem(KEYS.activeDraft);
+    localStorage.removeItem(key);
     return;
   }
-  writeJson(KEYS.activeDraft, draft);
+  writeJson(key, draft);
+}
+
+const EXAM_SET_DRAFT_BASE = 'scibee_active_exam_set_draft_v1';
+
+export function getExamSetDraft(): ExamSetDraft | null {
+  return readJson<ExamSetDraft | null>(getDraftScopeKey(EXAM_SET_DRAFT_BASE), null);
+}
+
+export function saveExamSetDraft(draft: ExamSetDraft | null): void {
+  const key = getDraftScopeKey(EXAM_SET_DRAFT_BASE);
+  if (!draft) {
+    localStorage.removeItem(key);
+    return;
+  }
+  writeJson(key, draft);
 }
 
 export function getRefCodeFromUrl(): string {

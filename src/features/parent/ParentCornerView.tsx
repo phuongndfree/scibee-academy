@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Lock } from 'lucide-react';
 import type { GlossaryEntry, Question, SiteConfig } from '../../types';
 import { ALL_QUESTIONS, GLOSSARY } from '../../data';
 import { resetSiteConfig, saveSiteConfig } from '../../config/site';
+import { fetchExamSetContent } from '../../lib/examSetsService';
 import { getAttempts, getBugReports, getLeads, getOrders } from '../../lib/storage';
 import { WrongAnswerSheet } from './WrongAnswerSheet';
 import { ParentHistoryTab } from './ParentHistoryTab';
@@ -39,6 +40,13 @@ export function ParentCornerView({
   const [sampleMode, setSampleMode] = useState(false);
   const [draft, setDraft] = useState<SiteConfig>(config);
   const [savedNotice, setSavedNotice] = useState('');
+  const [paidReview, setPaidReview] = useState<{
+    setId: string;
+    questions: Question[];
+    glossary: Record<string, GlossaryEntry>;
+    loading: boolean;
+    error?: string;
+  } | null>(null);
 
   void refreshTick;
   const attempts = getAttempts();
@@ -47,13 +55,60 @@ export function ParentCornerView({
   const leads = getLeads();
 
   const latest = attempts[0];
+  const latestSetId = latest?.examSetId;
+
+  useEffect(() => {
+    if (!unlocked || !latestSetId) {
+      setPaidReview(null);
+      return;
+    }
+    let cancelled = false;
+    setPaidReview({ setId: latestSetId, questions: [], glossary: {}, loading: true });
+    void fetchExamSetContent(latestSetId).then((res) => {
+      if (cancelled) return;
+      if (res.data) {
+        setPaidReview({
+          setId: latestSetId,
+          questions: res.data.questions,
+          glossary: res.data.glossary,
+          loading: false,
+        });
+      } else {
+        setPaidReview({
+          setId: latestSetId,
+          questions: [],
+          glossary: {},
+          loading: false,
+          error: res.error ?? 'Chưa tải được nội dung bộ đề đã mua để in phiếu câu sai.',
+        });
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [unlocked, latestSetId]);
+
+  const usingPaidReview = Boolean(!sampleMode && latestSetId && paidReview?.setId === latestSetId);
+  const effectiveCatalog = usingPaidReview ? paidReview!.questions : questionsCatalog;
+  const effectiveGlossary = usingPaidReview
+    ? { ...glossaryCatalog, ...paidReview!.glossary }
+    : glossaryCatalog;
+
   const wrongItems = sampleMode
     ? questionsCatalog.slice(0, 3)
     : latest
       ? latest.questionIds
-          .map((id) => questionsCatalog.find((q) => q.id === id))
+          .map((id) => effectiveCatalog.find((q) => q.id === id))
           .filter((q): q is Question => Boolean(q) && latest.answers[q!.id] !== q!.correct)
       : [];
+
+  const printBadgeCount = sampleMode
+    ? wrongItems.length
+    : latest
+      ? latestSetId && (!paidReview || paidReview.loading || paidReview.error)
+        ? latest.wrongCount + latest.blankCount
+        : wrongItems.length
+      : 0;
 
   function handleUnlock(e: React.FormEvent) {
     e.preventDefault();
@@ -108,7 +163,7 @@ export function ParentCornerView({
       <div className="no-print flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4">
         <div className="flex flex-wrap gap-2">
           {([
-            ['print', `▤ Phiếu câu sai A4 (${wrongItems.length})`],
+            ['print', `▤ Phiếu câu sai A4 (${printBadgeCount})`],
             ['history', `📊 Lịch sử & Báo lỗi (${attempts.length})`],
             ['family', '👨‍👩‍👧 Tài khoản & Con'],
             ['settings', '⚙ Cấu hình & Quản trị'],
@@ -122,7 +177,19 @@ export function ParentCornerView({
       </div>
 
       {subTab === 'print' && (
-        <WrongAnswerSheet config={config} latest={latest} wrongItems={wrongItems} glossary={glossaryCatalog} sampleMode={sampleMode} onEnableSample={() => setSampleMode(true)} onOpenGlossary={onOpenGlossary} />
+        <div className="space-y-3">
+          {!sampleMode && latestSetId && paidReview?.setId === latestSetId && paidReview.loading && (
+            <div className="no-print rounded-xl border border-[var(--border)] bg-[var(--card)] p-3 text-xs font-semibold text-[var(--muted)]">
+              Đang tải câu hỏi của bộ đề “{latest?.examSetName || latestSetId}” để tạo phiếu câu sai...
+            </div>
+          )}
+          {!sampleMode && latestSetId && paidReview?.setId === latestSetId && paidReview.error && (
+            <div className="no-print rounded-xl border border-[var(--amber)] bg-[var(--amber-soft)] p-3 text-xs font-semibold text-[var(--amber)]">
+              {paidReview.error} (Không lưu nội dung câu trả phí trên máy để bảo vệ bản quyền.)
+            </div>
+          )}
+          <WrongAnswerSheet config={config} latest={latest} wrongItems={wrongItems} glossary={effectiveGlossary} sampleMode={sampleMode} onEnableSample={() => setSampleMode(true)} onOpenGlossary={onOpenGlossary} />
+        </div>
       )}
       {subTab === 'history' && <ParentHistoryTab attempts={attempts} bugs={bugs} />}
       {subTab === 'family' && <FamilyPanel onOpenPrivacy={onOpenPrivacy} onOpenQr={onOpenQr} onStudentChange={onStudentChange} />}

@@ -101,12 +101,7 @@ export function App() {
   }
 
   const latest = getAttempts()[0];
-  const wrongCount = latest
-    ? latest.questionIds.filter((id) => {
-        const q = questionsCatalog.find((item) => item.id === id);
-        return q && latest.answers[id] !== q.correct;
-      }).length
-    : 0;
+  const wrongCount = latest ? latest.wrongCount + latest.blankCount : 0;
 
   function navigate(next: AppTab) {
     setTab(next);

@@ -5,6 +5,19 @@ interface ParentHistoryTabProps {
   bugs: BugReport[];
 }
 
+function formatAttemptLabel(attempt: ExamAttempt): string {
+  if (attempt.examSetName) {
+    return `${attempt.examSetName} (${attempt.questionIds.length} câu)`;
+  }
+  if (attempt.examMode === 'quick10') {
+    return '10 câu';
+  }
+  if (attempt.examMode === 'strand_practice') {
+    return `Chuyên đề (${attempt.questionIds.length} câu)`;
+  }
+  return `${attempt.questionIds.length} câu`;
+}
+
 export function ParentHistoryTab({ attempts, bugs }: ParentHistoryTabProps) {
   return (
     <div className="space-y-4">
@@ -27,7 +40,7 @@ export function ParentHistoryTab({ attempts, bugs }: ParentHistoryTabProps) {
                 {attempts.map((a) => (
                   <tr key={a.id} className="border-b border-[var(--border)]">
                     <td className="py-2 pr-3">{new Date(a.createdAt).toLocaleString('vi-VN')}</td>
-                    <td className="py-2 pr-3 font-semibold">{a.examMode === 'quick10' ? '10 câu' : '30 câu'} · {a.scoringMode.toUpperCase()}</td>
+                    <td className="py-2 pr-3 font-semibold">{formatAttemptLabel(a)} · {a.scoringMode.toUpperCase()}</td>
                     <td className="py-2 pr-3 font-mono font-bold text-[var(--primary)]">{a.score}/{a.maxScore}</td>
                     <td className="py-2">{a.correctCount} / {a.wrongCount} / {a.blankCount}</td>
                   </tr>

@@ -38,8 +38,9 @@ test('khóa Quang hợp của main lưu và phát hành được', async () => {
   const cid = 'quang-hop-thoat-hoi-nuoc';
   const content = JSON.parse(readFileSync(new URL('../../src/data/courses/bio_photosynthesis_g45.json', import.meta.url), 'utf8'));
   const draft = { access: 'free', position: 2, ...content, lab: 'photosynthesis' };
-  ok(await save('admin', cid, draft, null));
-  ok(await publish('admin', cid, 1));
+  const rev = (await save('admin', cid, draft, 1)).body;
+  assert.equal(rev, 2);
+  ok(await publish('admin', cid, rev));
   assert.deepEqual((await db.rpc('anon', 'get_course', { p_id: cid })).body, draft);
   ok(await db.rpc('admin', 'unpublish_course', { p_id: cid }));
 });
@@ -60,8 +61,9 @@ test('phát hành ghi người duyệt; sửa nháp không đổi bản đang m�
 test('migration 005: cho phép lever, eclipse, separation, water_cycle; vẫn chặn lab lạ', async () => {
   const leverId = 'luc-don-bay-archimedes';
   const leverRaw = JSON.parse(readFileSync(new URL('../../src/data/courses/phy_lever_g45.json', import.meta.url), 'utf8'));
-  ok(await save('admin', leverId, leverRaw, null));
-  ok(await publish('admin', leverId, 1));
+  const leverRev = (await save('admin', leverId, leverRaw, 1)).body;
+  assert.equal(leverRev, 2);
+  ok(await publish('admin', leverId, leverRev));
   assert.equal((await db.rpc('anon', 'get_course', { p_id: leverId })).body.lab, 'lever');
   ok(await db.rpc('admin', 'unpublish_course', { p_id: leverId }));
 
@@ -120,4 +122,25 @@ test('kết quả khóa học: chỉ nhà mình đọc và ghi, ghi lại thì c
   ok(await db.rpc('admin', 'unpublish_course', { p_id: ID }));
   fails(await db.rpc('anon', 'get_course', { p_id: ID }), 'course_not_found');
   assert.equal(db.sql('select count(*) from course_results'), '1');
+});
+
+test('migration 005: 6 khóa nháp khớp CoursesView, ghi được course_results mà không cần tự tạo khóa, chạy lại không lỗi', async () => {
+  const viewSrc = readFileSync(new URL('../../src/features/courses/CoursesView.tsx', import.meta.url), 'utf8');
+  const availableBlock = viewSrc.split('const AVAILABLE_COURSES')[1]?.split('const UPCOMING_COURSES')[0] ?? '';
+  const uiIds = [...availableBlock.matchAll(/id:\s*'([^']+)'/g)].map((m) => m[1]).sort();
+  assert.equal(uiIds.length, 6);
+
+  const idListSql = uiIds.map((x) => `'${x}'`).join(',');
+  const dbIds = db.sql(`select id from public.courses where id in (${idListSql}) order by id`).split('\n').filter(Boolean);
+  assert.deepEqual(dbIds, uiIds);
+
+  // Ghi trực tiếp course_results cho cả 6 khóa (không tự tạo course trong test)
+  for (const cid of uiIds) {
+    ok(await db.call('an', 'POST', 'course_results', { student_id: id(11), course_id: cid, seed: 's005', answers: { q1: 'A' } }, 'resolution=merge-duplicates,return=minimal'));
+  }
+  assert.equal(db.sql(`select count(*) from course_results where student_id = '${id(11)}' and course_id in (${idListSql})`), '6');
+
+  // Chạy lại migration 005 lần nữa (idempotent) không lỗi và giữ nguyên kết quả đã lưu
+  db.sql(readFileSync(new URL('../../supabase/migrations/005_course_labs_and_polish.sql', import.meta.url), 'utf8'));
+  assert.equal(db.sql(`select count(*) from course_results where student_id = '${id(11)}' and course_id in (${idListSql})`), '6');
 });

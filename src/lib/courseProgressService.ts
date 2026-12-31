@@ -24,11 +24,25 @@ function writeLocalScoped(courseId: string, studentId: string | null, progress: 
   }
 }
 
+export type CourseSyncStatus = 'local' | 'synced' | 'error';
+
+export interface CourseProgressLoadResult {
+  progress: CourseProgress;
+  syncStatus: CourseSyncStatus;
+  error?: string;
+}
+
+export interface CourseSyncResult {
+  ok: boolean;
+  status: CourseSyncStatus;
+  error?: string;
+}
+
 /**
  * Loads course progress for the active child profile (or guest localStorage).
  * When logged in with an active child and Supabase is connected, merges/syncs with `course_results`.
  */
-export async function loadCourseProgress(courseId: string): Promise<CourseProgress> {
+export async function loadCourseProgress(courseId: string): Promise<CourseProgressLoadResult> {
   const student = getActiveStudent();
   const studentId = student?.id ?? null;
   const local = readLocalScoped(courseId, studentId) ?? (studentId ? null : getCourseProgress(courseId));
@@ -39,7 +53,7 @@ export async function loadCourseProgress(courseId: string): Promise<CourseProgre
 
   if (!supabase || !student) {
     if (!studentId) saveCourseProgress(courseId, fallback);
-    return fallback;
+    return { progress: fallback, syncStatus: 'local' };
   }
 
   try {
@@ -52,7 +66,7 @@ export async function loadCourseProgress(courseId: string): Promise<CourseProgre
 
     if (error) {
       console.warn('[SciBee] Supabase course_results load failed:', error.message);
-      return fallback;
+      return { progress: fallback, syncStatus: 'error', error: error.message };
     }
 
     if (data && data.answers && typeof data.answers === 'object' && !Array.isArray(data.answers)) {
@@ -63,27 +77,28 @@ export async function loadCourseProgress(courseId: string): Promise<CourseProgre
       if (remoteCount >= localCount) {
         const adopted: CourseProgress = { seed: data.seed || fallback.seed, answers: remoteAnswers };
         writeLocalScoped(courseId, student.id, adopted);
-        return adopted;
+        return { progress: adopted, syncStatus: 'synced' };
       }
       // Local has newer progress not yet uploaded
-      await syncCourseProgress(courseId, fallback);
-      return fallback;
+      const pushed = await syncCourseProgress(courseId, fallback);
+      return { progress: fallback, syncStatus: pushed.status, error: pushed.error };
     }
 
     // No remote row yet; push local progress if any answers exist
     if (Object.keys(fallback.answers).length > 0) {
-      await syncCourseProgress(courseId, fallback);
+      const pushed = await syncCourseProgress(courseId, fallback);
+      return { progress: fallback, syncStatus: pushed.status, error: pushed.error };
     }
-    return fallback;
+    return { progress: fallback, syncStatus: 'synced' };
   } catch {
-    return fallback;
+    return { progress: fallback, syncStatus: 'error', error: 'Không thể kết nối máy chủ' };
   }
 }
 
 /**
  * Persists course progress locally and upserts to Supabase `course_results` when signed in with an active child.
  */
-export async function syncCourseProgress(courseId: string, progress: CourseProgress): Promise<void> {
+export async function syncCourseProgress(courseId: string, progress: CourseProgress): Promise<CourseSyncResult> {
   const student = getActiveStudent();
   const studentId = student?.id ?? null;
 
@@ -93,7 +108,7 @@ export async function syncCourseProgress(courseId: string, progress: CourseProgr
     saveCourseProgress(courseId, progress);
   }
 
-  if (!supabase || !student) return;
+  if (!supabase || !student) return { ok: true, status: 'local' };
 
   try {
     const { error } = await supabase.from('course_results').upsert(
@@ -108,8 +123,10 @@ export async function syncCourseProgress(courseId: string, progress: CourseProgr
     );
     if (error) {
       console.warn('[SciBee] Supabase course_results sync failed:', error.message);
+      return { ok: false, status: 'error', error: error.message };
     }
+    return { ok: true, status: 'synced' };
   } catch {
-    // Graceful offline tolerance
+    return { ok: false, status: 'error', error: 'Lỗi mạng khi đồng bộ tiến độ' };
   }
 }

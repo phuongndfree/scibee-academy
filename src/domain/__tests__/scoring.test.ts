@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { evaluateTrafficLight, gradeExam, selectQuestionsForMode } from '../scoring';
+import {
+  evaluateTrafficLight,
+  gradeExam,
+  resolveScoringModeForCertification,
+  selectQuestionsForMode,
+} from '../scoring';
 import { canSubmitBugReport } from '../../lib/storage';
 import type { BugReport, StrandKey } from '../../types';
 
@@ -95,6 +100,17 @@ describe('gradeExam — VANDA & IKSC scoring rules', () => {
     const bioOnly = selectQuestionsForMode(qs, 'strand_practice', 'biology');
     expect(bioOnly.length).toBe(2);
     expect(bioOnly.every((q) => q.strandKey === 'biology')).toBe(true);
+  });
+
+  it('resolves official scoring mode across all 8 certifications without silent IKSC fallback', () => {
+    expect(resolveScoringModeForCertification('vanda')).toEqual({ mode: 'vanda', exact: true });
+    expect(resolveScoringModeForCertification('IKSC')).toEqual({ mode: 'iksc', exact: true });
+    expect(resolveScoringModeForCertification(' hkiso ')).toEqual({ mode: 'hkiso', exact: true });
+    expect(resolveScoringModeForCertification('pimso')).toEqual({ mode: 'pimso', exact: true });
+
+    for (const unmapped of ['imso', 'asmo', 'stemco', 'ibo-bbo']) {
+      expect(resolveScoringModeForCertification(unmapped)).toEqual({ mode: 'vanda', exact: false });
+    }
   });
 });
 

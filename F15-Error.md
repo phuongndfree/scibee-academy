@@ -1,43 +1,45 @@
-# F-15 — Lỗi phát hiện khi kiểm tra lại (chờ PhuongND quyết định)
+# F-15 — Báo cáo kiểm tra & trạng thái khắc phục
 
-- **Ngày kiểm tra:** 30/12/2026
-- **Đối tượng:** `F-15` (`d759a39`), kèm `F-11-Chau-B2` (`e8c5c14`, nhánh này chưa push) ở Phần C
+- **Ngày kiểm tra gốc:** 30/12/2026 · **Ngày sửa xong:** 30/12/2026
+- **Đối tượng:** `F-15` trên nhánh `feat/F-15-chau-purchase-learning-flow` (kèm `F-11-Chau-B2` ở Phần C trên nhánh riêng)
 - **So với:** `origin/main` tại `82251ef`
-- **Trạng thái:** CHƯA sửa lỗi nào. **Chưa nên merge F-15 và chưa nên chạy migration `005` lên Cloud.**
+- **Trạng thái:** ĐÃ sửa xong toàn bộ **A1, A2, A3, B1, B2, B3, B4** và pass đầy đủ kiểm thử (kể cả `family.local.spec.ts` `2/2` với Docker DB local). Sẵn sàng để Châu duyệt push & mở PR; chờ Phương review rồi chạy `005` lên Cloud.
 
-## Kết quả kiểm thử
+## Kết quả kiểm thử (sau khi sửa)
 
 | Kiểm thử | Kết quả |
 | :--- | :--- |
-| `npm run verify` (F-15) | Xanh, Vitest `76/76` |
-| `node --test "tests/db/*.test.mjs"` (F-15) | Xanh, `33/33` |
-| Playwright `smoke.spec.ts` (F-15) | Xanh, `10/10` |
-| Playwright `family.local.spec.ts` với database local thật | **FAIL** (lần báo cáo trước ghi là skip) |
-| Vitest F-11-Chau-B2 sau khi gộp thử `main` mới | **FAIL** `1/84` (trùng thuật ngữ) |
+| `npm run verify` (`lint` + `typecheck` + `test` + `build`) | **PASS** — ESLint `0`, TS `0`, Vitest `11/11` (`82/82`), main chunk `444.52 kB` |
+| `node --test "tests/db/*.test.mjs"` | **PASS `34/34`** (gồm drift guard 6 khóa, ghi `course_results` không tự tạo khóa, chạy lại `005` 2 lần) |
+| Playwright `e2e/smoke.spec.ts` | **PASS `11/11`** (0 fail) |
+| Playwright `e2e/family.local.spec.ts` (Docker DB local thật) | **PASS `2/2`** (0 fail, 0 skip — đã kiểm chứng cả `SCIBEE \d{8}` và `course_results = 1` dòng) |
+| Vitest `F-11-Chau-B2` (nhánh riêng, chưa push) | Đã tách riêng; chờ `TASK-CHAU-02` |
 
-Phần đạt: mã đơn 8 chữ số ngẫu nhiên, tự thử lại khi trùng, lưu đơn lỗi thì không hiện QR.
+Phần đạt từ đầu: mã đơn 8 chữ số ngẫu nhiên, tự thử lại khi trùng, lưu đơn lỗi thì không hiện QR.
 
-## A. Lỗi chặn merge F-15
+## A. Lỗi chặn merge F-15 (ĐÃ SỬA)
 
-### A1. `course_results` không ghi được dòng nào
-- `course_results.course_id` có khóa ngoại tới `public.courses(id)` (`003_learning_and_entitlements.sql:133`), nhưng các khóa học nằm trong file JSON và repo không có chỗ nào nạp chúng vào `public.courses`.
-- Thử thật (đăng nhập, chọn con, trả lời 1 câu): lỗi `23503 course_results_course_id_fkey`, bảng có `0` dòng. Lỗi chỉ ra `console.warn`; màn hình vẫn ghi "Đang đồng bộ tiến độ theo hồ sơ con".
-- `tests/db/courses.test.mjs` không bắt được vì tự tạo khóa `electric-circuits` trước khi ghi.
-- Chưa kiểm tra được Cloud: cần Phương xem `public.courses` trên Cloud đã có các khóa này chưa.
+### A1. `course_results` không ghi được dòng nào — `[x] Đã sửa`
+- `005_course_labs_and_polish.sql`: nạp 6 bản nháp tối giản (`id` + `{"title_vi": "..."}`, `published = null`, `on conflict (id) do nothing`, `< 1 KB`) khớp đúng 6 khóa trong `CoursesView.tsx`. Không tự phát hành khóa khi chưa có Admin duyệt.
+- `tests/db/courses.test.mjs`: thêm test chặn lệch `id` giữa `CoursesView.tsx` và DB, ghi trực tiếp `course_results` cho cả 6 khóa (không tự tạo khóa trong test), và chạy lại `005` idempotent.
+- `courseProgressService.ts` & `CoursePlayer.tsx`: trả về `syncStatus` (`local` | `synced` | `error`), chỉ hiện xanh `"Đã đồng bộ tiến độ theo hồ sơ con: ..."` khi ghi thật thành công.
+- Kiểm chứng E2E thật trên DB local (`family.local.spec.ts`): trả lời 1 câu trong `mach-dien-co-ban` ghi được `1` dòng vào `public.course_results`.
 
-### A2. `e2e/family.local.spec.ts` hỏng vì đổi mã đơn
-- Dòng 66, 67 và 72 vẫn tìm đơn `SCIBEE <6 số cuối SĐT>`. Đây là test duy nhất chạy luồng đăng nhập → mua → mở gói.
+### A2. `e2e/family.local.spec.ts` hỏng vì đổi mã đơn — `[x] Đã sửa`
+- Đổi dòng 54 sang tab `/Thi thử & Luyện đề/i`.
+- Giới hạn thao tác `VietQrModal` trong `div.fixed.inset-0` (chọn checkbox bắt buộc `Tôi là bố/mẹ`).
+- Lấy mã đơn thật `SCIBEE \d{8}` từ DB để cập nhật `status = 'activated'` và kiểm tra trên giao diện; thêm bước kiểm tra A1 (`course_results`).
 
-### A3. Xung đột với `main` mới và migration `005` đã thiếu
-- Xung đột code/test: `src/features/exam/ExamView.tsx`, `src/lib/storage.ts`, `src/domain/courses/types.ts`, `e2e/smoke.spec.ts`; kèm 4 file `docs/` (`EXPERIMENTS`, `FEATURE_REGISTRY`, `HANDOFF`, `PROGRESS_TRACKER`).
-- `main` đã có thêm lab `separation` và `water_cycle`. `005` chỉ thêm `lever` và `eclipse`, nên phát hành khóa dùng hai lab kia sẽ báo `invalid_lab`.
+### A3. Xung đột với `main` mới và migration `005` đã thiếu — `[x] Đã sửa`
+- Đã gộp `main` (`82251ef`) sạch.
+- `005_course_labs_and_polish.sql` đã mở rộng đủ 6 lab: `'circuit'`, `'photosynthesis'`, `'lever'`, `'eclipse'`, `'separation'`, `'water_cycle'`, `'none'`.
 
-## B. Lỗi chức năng ở "Bộ đề đã mua"
+## B. Lỗi chức năng ở "Bộ đề đã mua" (ĐÃ SỬA)
 
-- **B1. Sai luật điểm:** `startExamSet()` chấm mọi kỳ thi khác VANDA theo IKSC. Đề HKISO hiện `+3/−0,75`; `main` mới quy định HKISO `+2/−1`, PIMSO `+4/−1`.
-- **B2. Mất bài khi tải lại trang:** bộ đề đã mua không được lưu nháp, nhưng màn hình vẫn ghi "đã tự động lưu".
-- **B3. Phiếu câu sai trống:** `ParentCornerView` chỉ tra câu trong kho câu công khai, không có câu trả phí.
-- **B4. Lịch sử sai tên đề:** `ParentHistoryTab` hiện mọi bộ đề đã mua là "30 câu" (đề thử chỉ có 2 câu).
+- **B1. Sai luật điểm — `[x] Đã sửa`:** thêm hàm thuần `resolveScoringModeForCertification()` trong `src/domain/scoring.ts` (đủ test 8 kỳ thi) ánh xạ chính xác `vanda`, `iksc`, `hkiso`, `pimso`. Các kỳ chưa có biểu điểm riêng (`imso`, `asmo`, `stemco`, `ibo-bbo`) tạm dùng không trừ điểm sai (`exact: false`) kèm cảnh báo rõ trên giao diện, không âm thầm chấm theo IKSC.
+- **B2. Mất bài khi tải lại trang — `[x] Đã sửa`:** tách `ExamRunnerHeader.tsx`, `ExamSetDraftBanner.tsx` và `useExamDrafts.ts` (`ExamView.tsx` còn **278 dòng** `< 300`). Nháp gắn theo hồ sơ con (`student_id`), tách riêng nháp đề miễn phí và `ExamSetDraft` (chỉ lưu metadata + đáp án đã chọn + thời gian, **không** lưu nội dung câu trả phí trong `localStorage`). Khi làm tiếp tự gọi `get_exam_set`, báo rõ nếu hết quyền hoặc mất mạng.
+- **B3. Phiếu câu sai trống — `[x] Đã sửa`:** `ParentCornerView` tự tải in-memory câu hỏi & từ điển qua `fetchExamSetContent(latest.examSetId)` sau khi mở PIN (không ghi `localStorage`), hiện trạng thái đang tải hoặc lỗi rõ ràng. Số câu sai trên `Header` (`App.tsx`) tính đồng bộ `latest.wrongCount + latest.blankCount` (không gọi RPC từ `App.tsx`).
+- **B4. Lịch sử sai tên đề — `[x] Đã sửa`:** `ParentHistoryTab` hiển thị `examSetName (N câu)` cho bộ đề đã mua và `Chuyên đề (N câu)` cho bài luyện chuyên đề.
 
 ## C. F-11-Chau-B2 (nhánh riêng, chưa push)
 
@@ -50,12 +52,9 @@ Phần đạt: mã đơn 8 chữ số ngẫu nhiên, tự thử lại khi trùng
 - **C7. Một số câu L3 quá dễ:** đáp án nhiễu vô lý (`EAR-P67-B2-05`, `EAR-P67-B2-07`) hoặc chỉ cần một phép cộng (`CHE-P67-B2-08`).
 - Chưa seed `draft` lên Cloud (máy của Châu không có khóa truy cập).
 
-## D. Cần PhuongND quyết định
+## D. Còn chờ PhuongND xác nhận / quyết định
 
-1. **Sửa A1 theo hướng nào?**
-   - (a) Nạp các khóa JSON vào `public.courses` bằng migration — **Châu đề xuất**: giữ được ràng buộc dữ liệu.
-   - (b) Bỏ khóa ngoại `course_id` — nhanh hơn, nhưng dễ sinh dữ liệu rác và trái quy tắc zero-DROP.
-2. **Migration `005`:** bổ sung `separation`, `water_cycle` ngay trong `005` (nếu chưa chạy lên Cloud) hay tách `006`?
-3. **12 thuật ngữ trùng:** giữ bản của Phương trên `main` và Châu thay từ khác, đúng không?
-4. **Đáp án A-B-C-D:** xáo lại trong CSV, hay xáo thứ tự khi hiển thị? Ai sửa 3 file Khối 4–5?
-5. **Ai sửa F-15:** Châu sửa tiếp trên nhánh này, hay Phương nhận?
+1. **Biểu điểm chính thức cho 4 kỳ thi chưa có trong `SCORING_RULES`:** `imso`, `asmo`, `stemco`, `ibo-bbo` (hiện `F-15` tạm áp không trừ điểm sai kèm cảnh báo trên UI).
+2. **Xác nhận `005` chưa chạy lên Cloud:** nếu chưa chạy thì review & apply thẳng `005` (đã gồm đủ 6 lab + 6 bản nháp `courses` tối giản).
+3. **12 thuật ngữ trùng (F-11-Chau-B2):** đã bỏ bản trùng trên nhánh `feat/F-11-chau-g23-g67-b2`, giữ bản trên `main`.
+4. **Đáp án A-B-C-D:** xáo lại trong CSV hay khi hiển thị? Ai sửa 3 file Khối 4–5 trên `main`?
