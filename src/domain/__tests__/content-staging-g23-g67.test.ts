@@ -49,6 +49,9 @@ describe('Gói Khối 2–3 và 6–7 trong content-staging/', () => {
     for (const key of ANSWER_KEYS) {
       expect(rows.filter((r) => r.correct_key === key).length, key).toBeLessThanOrEqual(rows.length * 0.4);
     }
+    if (q.endsWith('_b2.csv')) {
+      expect(rows.filter((r) => r.socratic_json.length < 3).map((r) => r.id), `${q} missing goi_y_3`).toEqual([]);
+    }
   });
 
   it('không trùng mã câu, mã kỹ năng hay thuật ngữ với gói khác; từ vựng nào cũng tra được', () => {
