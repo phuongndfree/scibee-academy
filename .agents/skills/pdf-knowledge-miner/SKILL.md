@@ -98,6 +98,17 @@ Chốt bởi Founder (31/12/2026) — **bỏ qua nguồn `#14 Cambridge`** (tậ
 
 ---
 
+## 3.5. Quy chuẩn Đóng gói Bộ Đề & Phục dựng Câu Khuyết (`F-25`)
+
+- **Không cam kết "100% nguyên bản đề thi thật":** Đặt tên bộ đề trung thực theo mẫu *"[Kỳ thi] Khối X · Dựa trên [Vòng/Năm]"*. Ghi rõ `editorial_note` rằng câu khuyết/lỗi được chuyên gia phục dựng & thẩm định chuẩn khung.
+- **Mọi câu thuộc bộ đề gắn rõ `exam_set_id` + `exam_slot` (`vi_tri_cau`: `1..100`)** để `#admin` hiển thị chính xác **`% Đề gốc` vs `% Phục dựng` và số câu còn thiếu**.
+- **Khi một câu trong đề gốc bị khuyết/lỗi, có thể soạn câu phục dựng (`nguon_goc = reconstructed`) thay vào đúng `vi_tri_cau` đó**, nhưng BẮT BUỘC điền đủ 2 cột truy vết:
+  - `ly_do_khuyet` (`missing_reason`): `missing_text_or_watermark` *(dễ phục dựng sát gốc)* | `missing_diagram_or_table` | `broken_official_key` | `duplicate_or_unusable` | `other`.
+  - `thay_the_cho` (`replaces_ref`): ghi rõ thay cho câu gốc số mấy & vì sao khuyết (VD: `Q06 — key gốc lỗi 'characters' vs 'craters'`).
+- **Chốt chặn chất lượng:** Câu `reconstructed` **không được Fast-Track** nếu thiếu `ly_do_khuyet`, thiếu `thay_the_cho`, hoặc chưa qua AI Verifier/chuyên gia thẩm định (`verified: true, secondCorrectRisk: false`).
+
+---
+
 ## 4. Lan can An toàn Tuyệt đối (Hard Guardrails)
 
 1. **Zero-PDF / Zero-Drive-Link:** Cấm commit file tài liệu nhị phân, ảnh crop từ tài liệu bên thứ ba, hoặc URL chia sẻ Drive vào Git hay Supabase Storage.

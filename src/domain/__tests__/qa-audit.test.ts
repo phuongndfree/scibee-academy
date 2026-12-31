@@ -100,6 +100,29 @@ describe('qaAudit', () => {
     expect(isFastTrackPublishable(verified, flags3)).toBe(true);
   });
 
+  it('enforces missing_reason, replaces_ref, and AI Verifier for reconstructed questions', () => {
+    const missingMeta = makeValidQuestion({
+      question_origin: 'reconstructed',
+      missing_reason: null,
+      replaces_ref: '',
+      ai_verifier_json: null,
+    });
+    const f1 = auditQuestionForQa(missingMeta, ['conductor']);
+    expect(f1.map((f) => f.code)).toContain('missing_reconstruction_reason');
+    expect(f1.map((f) => f.code)).toContain('missing_ai_verifier');
+    expect(isFastTrackPublishable(missingMeta, f1)).toBe(false);
+
+    const verifiedRecon = makeValidQuestion({
+      question_origin: 'reconstructed',
+      missing_reason: 'missing_diagram_or_table',
+      replaces_ref: 'Q06 — thiếu hình minh họa mạch điện gốc',
+      ai_verifier_json: { verified: true, secondCorrectRisk: false, notes: ['Unambiguous replacement.'] },
+    });
+    const f2 = auditQuestionForQa(verifiedRecon, ['conductor']);
+    expect(f2).toEqual([]);
+    expect(isFastTrackPublishable(verifiedRecon, f2)).toBe(true);
+  });
+
   it('builds structured copy-ready AI Verifier prompt', () => {
     const prompt = buildAiVerifierPrompt(makeValidQuestion());
     expect(prompt).toContain('PHY-PP-01');

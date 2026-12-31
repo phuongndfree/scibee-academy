@@ -1,7 +1,14 @@
 import { useState } from 'react';
 import { Save, X } from 'lucide-react';
 import { canTransitionQaStatus, type QaStatus, type StaffRole } from '../../domain/admin';
-import { normalizeOrigin, normalizeUsageType, parseAiVerifierReport } from '../../domain/qaAudit';
+import {
+  MISSING_REASON_META,
+  normalizeMissingReason,
+  normalizeOrigin,
+  normalizeUsageType,
+  parseAiVerifierReport,
+  type MissingReason,
+} from '../../domain/qaAudit';
 import type { QuestionRow } from '../../lib/adminService';
 import type { Json } from '../../lib/database.generated';
 
@@ -34,6 +41,9 @@ export function AdminQuestionEditorModal({
   const [origin, setOrigin] = useState(normalizeOrigin(q.question_origin));
   const [usageType, setUsageType] = useState(normalizeUsageType(q.usage_type));
   const [sourceFile, setSourceFile] = useState(q.source_file || '');
+  const [examSlot, setExamSlot] = useState<string>(typeof q.exam_slot === 'number' ? String(q.exam_slot) : '');
+  const [missingReason, setMissingReason] = useState<MissingReason | ''>(normalizeMissingReason(q.missing_reason) ?? '');
+  const [replacesRef, setReplacesRef] = useState(q.replaces_ref || '');
   const [grade, setGrade] = useState(q.grade);
   const [strand, setStrand] = useState(q.strand);
   const [level, setLevel] = useState(q.level);
@@ -86,11 +96,15 @@ export function AdminQuestionEditorModal({
               .filter(Boolean),
           };
 
+    const parsedSlot = examSlot.trim() === '' ? null : Number(examSlot);
     await onSave({
       id: q.id,
       question_origin: origin,
       usage_type: usageType,
       source_file: sourceFile.trim(),
+      exam_slot: parsedSlot && Number.isInteger(parsedSlot) && parsedSlot >= 1 && parsedSlot <= 100 ? parsedSlot : null,
+      missing_reason: origin === 'reconstructed' ? (missingReason || null) : null,
+      replaces_ref: origin === 'reconstructed' ? replacesRef.trim() : '',
       grade,
       strand,
       level,
@@ -136,6 +150,7 @@ export function AdminQuestionEditorModal({
             Luồng nguồn gốc
             <select value={origin} onChange={(e) => setOrigin(e.target.value as typeof origin)} className="w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg)] px-2 py-1.5 font-normal">
               <option value="past_paper">Đề thi thật (Past Paper)</option>
+              <option value="reconstructed">Phục dựng theo khung đề</option>
               <option value="practice_variant">Luyện tập tự sinh</option>
               <option value="original">Biên soạn gốc</option>
             </select>
@@ -180,6 +195,30 @@ export function AdminQuestionEditorModal({
             Kỳ thi (phân cách dấu phẩy)
             <input value={tagsText} onChange={(e) => setTagsText(e.target.value)} placeholder="HKISO, IKSC, VANDA" className="w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg)] px-2.5 py-1.5 font-normal" />
           </label>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <label className="space-y-1 font-bold">
+            Vị trí câu trong bộ đề (#Q)
+            <input type="number" min={1} max={100} value={examSlot} onChange={(e) => setExamSlot(e.target.value)} placeholder="1..100" className="w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg)] px-2.5 py-1.5 font-normal" />
+          </label>
+          {origin === 'reconstructed' && (
+            <>
+              <label className="space-y-1 font-bold text-amber-800 dark:text-amber-300">
+                Lý do khuyết câu gốc *
+                <select value={missingReason} onChange={(e) => setMissingReason(e.target.value as MissingReason | '')} className="w-full rounded-lg border border-amber-500/60 bg-amber-500/5 px-2 py-1.5 font-normal text-[var(--ink)]">
+                  <option value="">-- Chọn lý do --</option>
+                  {(Object.keys(MISSING_REASON_META) as MissingReason[]).map((k) => (
+                    <option key={k} value={k}>{MISSING_REASON_META[k].label}</option>
+                  ))}
+                </select>
+              </label>
+              <label className="space-y-1 font-bold text-amber-800 dark:text-amber-300">
+                Thay thế cho (replaces_ref) *
+                <input value={replacesRef} onChange={(e) => setReplacesRef(e.target.value)} placeholder="vd: Q06 — thiếu hình minh họa" className="w-full rounded-lg border border-amber-500/60 bg-amber-500/5 px-2.5 py-1.5 font-normal text-[var(--ink)]" />
+              </label>
+            </>
+          )}
         </div>
 
         <label className="block space-y-1 font-bold">

@@ -15,6 +15,13 @@ const QUESTION_COLUMNS = [
   'dap_an', 'giai_a', 'giai_b', 'giai_c', 'giai_d',
   'tu_vung', 'goi_y_1', 'goi_y_2', 'goi_y_3', 'nguon', 'lab', 'nut_lab', 'hinh_svg',
 ];
+const VALID_MISSING_REASONS = new Set([
+  'missing_text_or_watermark',
+  'missing_diagram_or_table',
+  'broken_official_key',
+  'duplicate_or_unusable',
+  'other',
+]);
 const GLOSSARY_COLUMNS = ['tu', 'phien_am', 'nghia_vi', 'mang', 'giai_thich', 'vi_du'];
 
 const FORBIDDEN_PATTERNS = [
@@ -296,6 +303,34 @@ function main() {
     const tags = get('ky_thi').split('|').map((s) => s.trim()).filter(Boolean);
     if (tags.length === 0) errors.push(`${tag}: Missing ky_thi exam tags.`);
 
+    // Optional reconstruction & exam-slot columns (backward-compatible)
+    const rawOrigin = get('nguon_goc').toLowerCase() || 'past_paper';
+    if (!['past_paper', 'reconstructed', 'practice_variant', 'original'].includes(rawOrigin)) {
+      errors.push(`${tag}: Invalid nguon_goc "${rawOrigin}".`);
+    }
+    const rawSlot = get('vi_tri_cau');
+    let examSlot = null;
+    if (rawSlot) {
+      const n = Number(rawSlot);
+      if (!Number.isInteger(n) || n < 1 || n > 100) {
+        errors.push(`${tag}: Invalid vi_tri_cau "${rawSlot}" (must be integer 1..100).`);
+      } else {
+        examSlot = n;
+      }
+    }
+    const missingReason = get('ly_do_khuyet').toLowerCase() || null;
+    const replacesRef = get('thay_the_cho');
+    if (rawOrigin === 'reconstructed') {
+      if (!missingReason || !VALID_MISSING_REASONS.has(missingReason)) {
+        errors.push(
+          `${tag}: Reconstructed question requires valid ly_do_khuyet (${[...VALID_MISSING_REASONS].join('|')}).`,
+        );
+      }
+      if (!replacesRef) {
+        errors.push(`${tag}: Reconstructed question requires non-empty thay_the_cho (e.g. "Q06 — thiếu hình").`);
+      }
+    }
+
     parsedQuestions.push({
       id,
       skill_node_id: get('ky_nang'),
@@ -315,6 +350,11 @@ function main() {
       svg_markup: get('hinh_svg') || null,
       lab_id: get('lab') || null,
       audit_source: source,
+      question_origin: rawOrigin,
+      usage_type: rawOrigin === 'practice_variant' ? 'practice' : rawOrigin === 'original' ? 'both' : 'exam',
+      exam_slot: examSlot,
+      missing_reason: rawOrigin === 'reconstructed' ? missingReason : null,
+      replaces_ref: rawOrigin === 'reconstructed' ? replacesRef : '',
     });
   }
 
@@ -399,11 +439,11 @@ function main() {
 
     for (const q of parsedQuestions) {
       lines.push(
-        `INSERT INTO public.questions (id, skill_node_id, grade, strand, level, curriculum_tags, stem_en, stem_vi, options_json, correct_key, distractors_json, vocab_keys, socratic_json, svg_markup, lab_id, audit_source, question_origin, usage_type, source_file, access_tier, qa_status) VALUES (` +
+        `INSERT INTO public.questions (id, skill_node_id, grade, strand, level, curriculum_tags, stem_en, stem_vi, options_json, correct_key, distractors_json, vocab_keys, socratic_json, svg_markup, lab_id, audit_source, question_origin, usage_type, source_file, exam_slot, missing_reason, replaces_ref, access_tier, qa_status) VALUES (` +
           `${sqlLiteral(q.id)}, ${sqlLiteral(q.skill_node_id)}, ${q.grade}, ${sqlLiteral(q.strand)}, ${sqlLiteral(q.level)}, ${sqlTextArray(q.curriculum_tags)}, ` +
           `${sqlLiteral(q.stem_en)}, ${sqlLiteral(q.stem_vi)}, ${sqlLiteral(JSON.stringify(q.options_json))}::jsonb, ${sqlLiteral(q.correct_key)}, ${sqlLiteral(JSON.stringify(q.distractors_json))}::jsonb, ` +
           `${sqlTextArray(q.vocab_keys)}, ${sqlLiteral(JSON.stringify(q.socratic_json))}::jsonb, ${sqlLiteral(q.svg_markup)}, ${sqlLiteral(q.lab_id)}, ${sqlLiteral(q.audit_source)}, ` +
-          `'past_paper', 'exam', ${sqlLiteral(q.audit_source)}, 'free', 'draft') ON CONFLICT (id) DO NOTHING;`,
+          `${sqlLiteral(q.question_origin)}, ${sqlLiteral(q.usage_type)}, ${sqlLiteral(q.audit_source)}, ${q.exam_slot ?? 'NULL'}, ${sqlLiteral(q.missing_reason)}, ${sqlLiteral(q.replaces_ref)}, 'free', 'draft') ON CONFLICT (id) DO NOTHING;`,
       );
     }
 

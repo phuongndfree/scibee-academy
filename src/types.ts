@@ -2,7 +2,7 @@ export type StrandKey = 'physics' | 'biology' | 'chemistry' | 'earth' | 'space';
 export type LangMode = 'en' | 'both' | 'vi';
 export type ThemeMode = 'light' | 'dark';
 export type AppTab = 'home' | 'exams' | 'courses' | 'exam' | 'glossary' | 'diagnostic' | 'labs' | 'calendar' | 'parent';
-export type LabId = 'circuit' | 'lever' | 'eclipse' | 'photosynthesis' | 'separation' | 'water_cycle';
+export type LabId = 'circuit' | 'lever' | 'eclipse' | 'photosynthesis' | 'separation' | 'water_cycle' | 'optics' | 'human_body';
 export type ScoringMode = 'vanda' | 'iksc' | 'hkiso' | 'pimso';
 export type ExamMode = 'quick10' | 'full30' | 'strand_practice';
 export type ExamGradeBand = 'all' | 'g2-3' | 'g4-5' | 'g6-7';
@@ -40,9 +40,18 @@ export interface Question {
   socratic: string[];
   audit: string;
   svg: string;
-  questionOrigin?: 'past_paper' | 'practice_variant' | 'original';
+  questionOrigin?: 'past_paper' | 'reconstructed' | 'practice_variant' | 'original';
   usageType?: 'exam' | 'practice' | 'both';
   sourceFile?: string;
+  examSetId?: string;
+  examSlot?: number;
+  missingReason?:
+    | 'missing_text_or_watermark'
+    | 'missing_diagram_or_table'
+    | 'broken_official_key'
+    | 'duplicate_or_unusable'
+    | 'other';
+  replacesRef?: string;
 }
 
 export interface StrandMeta {

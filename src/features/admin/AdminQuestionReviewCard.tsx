@@ -3,6 +3,8 @@ import { canTransitionQaStatus, type QaStatus, type StaffRole } from '../../doma
 import { findMissingGlossaryKeys, tokenizeScienceTerms } from '../../domain/highlightTerms';
 import {
   auditQuestionForQa,
+  MISSING_REASON_META,
+  normalizeMissingReason,
   normalizeOrigin,
   normalizeUsageType,
   ORIGIN_META,
@@ -95,6 +97,10 @@ export function AdminQuestionReviewCard({
   const missingVocabSet = new Set(
     findMissingGlossaryKeys(q.vocab_keys || [], glossaryKeys).map((k) => k.toLowerCase())
   );
+  const missingReasonMeta = (() => {
+    const r = normalizeMissingReason(q.missing_reason);
+    return r ? MISSING_REASON_META[r] : null;
+  })();
 
   return (
     <article
@@ -145,6 +151,12 @@ export function AdminQuestionReviewCard({
             <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${QA_BADGE[q.qa_status] || ''}`}>
               {q.qa_status}
             </span>
+            {examSetName && (
+              <span className="rounded-full border border-indigo-500/30 bg-indigo-500/10 px-2 py-0.5 text-[10px] font-bold text-indigo-800 dark:text-indigo-300">
+                {examSetName}
+                {typeof q.exam_slot === 'number' ? ` · #Q${q.exam_slot}` : ''}
+              </span>
+            )}
           </div>
           <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[11px] text-[var(--muted)]">
             <span className="inline-flex items-center gap-1">
@@ -200,8 +212,15 @@ export function AdminQuestionReviewCard({
       </div>
 
       {/* Auto-QA Flags & Teacher Note */}
-      {(flags.length > 0 || q.qa_note) && (
+      {(origin === 'reconstructed' || flags.length > 0 || q.qa_note) && (
         <div className="space-y-1.5">
+          {origin === 'reconstructed' && (
+            <div className="rounded-lg border border-amber-500/50 bg-amber-500/10 px-3 py-1.5 text-[11px] text-amber-900 dark:text-amber-200">
+              <strong>🧩 Câu phục dựng thay thế</strong>
+              {missingReasonMeta ? ` · Lý do: ${missingReasonMeta.label} (${missingReasonMeta.fidelityHint})` : ' · Chưa chọn lý do khuyết'}
+              {q.replaces_ref ? ` · Thay cho: ${q.replaces_ref}` : ''}
+            </div>
+          )}
           {flags.length > 0 && (
             <div className="flex flex-wrap gap-1.5">
               {flags.map((flag, i) => (
