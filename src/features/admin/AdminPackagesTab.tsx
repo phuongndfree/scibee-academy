@@ -7,12 +7,13 @@ import { PackagesPanel } from './PackagesPanel';
 
 interface AdminPackagesTabProps {
   sitePrice: number;
+  onInspectExamSet?: (examSetId: string) => void;
   onToast: (msg: string) => void;
 }
 
 const VIEWS = [['packages', 'Gói bán'], ['sets', 'Khối thi & bộ đề'], ['households', 'Gia đình & cấp gói']] as const;
 
-export function AdminPackagesTab({ sitePrice, onToast }: AdminPackagesTabProps) {
+export function AdminPackagesTab({ sitePrice, onInspectExamSet, onToast }: AdminPackagesTabProps) {
   const [view, setView] = useState<(typeof VIEWS)[number][0]>('packages');
   const [catalog, setCatalog] = useState<PackageCatalog | null>(null);
   const [error, setError] = useState('');
@@ -44,7 +45,7 @@ export function AdminPackagesTab({ sitePrice, onToast }: AdminPackagesTabProps) 
         ))}
       </div>
       {view === 'packages' && <PackagesPanel catalog={catalog} sitePrice={sitePrice} onChanged={reload} onToast={onToast} />}
-      {view === 'sets' && <ExamSetsPanel catalog={catalog} onChanged={reload} onToast={onToast} />}
+      {view === 'sets' && <ExamSetsPanel catalog={catalog} onChanged={reload} onInspectExamSet={onInspectExamSet} onToast={onToast} />}
       {view === 'households' && <HouseholdsPanel packages={catalog.packages} onToast={onToast} />}
     </div>
   );

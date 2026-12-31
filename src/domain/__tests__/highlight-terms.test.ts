@@ -78,4 +78,20 @@ describe('highlightTerms', () => {
       { text: 'brittle', termKey: 'brittle' },
     ]);
   });
+
+  it('highlights only the first occurrence of each unique term while preserving full text', () => {
+    const sentence = 'The speed v is half of the speed of the attacker; [[speed]] matters and the current river current flows.';
+    const segments = tokenizeScienceTerms(
+      sentence,
+      ['speed', 'current'],
+      ['speed', 'current']
+    );
+    expect(segments.filter((s) => s.termKey)).toEqual([
+      { text: 'speed', termKey: 'speed' },
+      { text: 'current', termKey: 'current' },
+    ]);
+    expect(segments.map((s) => s.text).join('')).toBe(
+      'The speed v is half of the speed of the attacker; speed matters and the current river current flows.'
+    );
+  });
 });

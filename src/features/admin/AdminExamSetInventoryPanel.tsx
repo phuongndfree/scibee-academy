@@ -66,9 +66,9 @@ export function AdminExamSetInventoryPanel({
       </div>
 
       {expanded && (
-        <div className="overflow-x-auto">
+        <div className="max-h-72 overflow-y-auto overflow-x-auto">
           <table className="w-full min-w-[740px] border-collapse text-left text-[11px]">
-            <thead>
+            <thead className="sticky top-0 z-10 bg-[var(--card)]">
               <tr className="border-b border-[var(--border)] text-[var(--muted)]">
                 <th className="py-1.5 pr-2 font-bold">Hệ thống</th>
                 <th className="py-1.5 pr-2 font-bold">Khối</th>

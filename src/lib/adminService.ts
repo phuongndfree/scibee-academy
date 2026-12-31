@@ -212,10 +212,15 @@ export async function updateBugReportCloud(
   return { error: error?.message };
 }
 
+export async function fetchAdminQuestionsResult(): Promise<{ data: QuestionRow[]; error?: string }> {
+  if (!supabase) return { data: [], error: 'Supabase chưa được cấu hình.' };
+  const { data, error } = await supabase.from('questions').select('*').order('id', { ascending: true });
+  return { data: data ?? [], error: error?.message };
+}
+
 export async function fetchAdminQuestions(): Promise<QuestionRow[]> {
-  if (!supabase) return [];
-  const { data } = await supabase.from('questions').select('*').order('id', { ascending: true });
-  return data ?? [];
+  const res = await fetchAdminQuestionsResult();
+  return res.data;
 }
 
 export async function fetchSkillNodes(): Promise<SkillNodeRow[]> {

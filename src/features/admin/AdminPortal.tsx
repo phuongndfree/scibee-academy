@@ -37,6 +37,7 @@ export function AdminPortal({ config, onExit, onGlobalConfigUpdated }: AdminPort
   const [authErr, setAuthErr] = useState('');
   const [tab, setTab] = useState<AdminTab>('dashboard');
   const [cmsSearch, setCmsSearch] = useState('');
+  const [cmsExamSetId, setCmsExamSetId] = useState<string>('all');
   const [toast, setToast] = useState('');
   const [data, setData] = useState<AdminDashboardData>({
     orders: [],
@@ -186,8 +187,22 @@ export function AdminPortal({ config, onExit, onGlobalConfigUpdated }: AdminPort
         {toast && <div className="mb-4 rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-4 py-2.5 text-xs font-bold text-emerald-800">{toast}</div>}
         {tab === 'dashboard' && <AdminDashboardTab data={data} isAdmin={isAdmin} />}
         {tab === 'crm' && <AdminOrdersLeadsTab orders={data.orders} leads={data.leads} isAdmin={isAdmin} onRefresh={() => void refreshSession()} onToast={showToast} />}
-        {tab === 'packages' && isAdmin && <AdminPackagesTab sitePrice={config.pricing.earlyBird} onToast={showToast} />}
-        {tab === 'cms' && <AdminCmsTab role={session.role as 'admin' | 'teacher_qa'} userId={session.user.id} initialSearch={cmsSearch} onToast={showToast} />}
+        {tab === 'packages' && isAdmin && (
+          <AdminPackagesTab
+            sitePrice={config.pricing.earlyBird}
+            onInspectExamSet={(setId) => { setCmsExamSetId(setId); setTab('cms'); }}
+            onToast={showToast}
+          />
+        )}
+        {tab === 'cms' && (
+          <AdminCmsTab
+            role={session.role as 'admin' | 'teacher_qa'}
+            userId={session.user.id}
+            initialSearch={cmsSearch}
+            initialExamSetId={cmsExamSetId}
+            onToast={showToast}
+          />
+        )}
         {tab === 'bugs' && (
           <AdminBugReportsTab
             bugs={data.bugs}
