@@ -17,7 +17,7 @@
 
 | Làn (Lane) | Ưu tiên | Nguồn trong Ledger | Phạm vi khai phá | Tên file CSV xuất ra |
 | :---: | :---: | :--- | :--- | :--- |
-| **`H1`** *(Bắt đầu tại đây)* | **P1 — Dễ & Sạch nhất cho DeepSeek** | **`#7 IKSC` (2016–2020)** | PreEcolier, Ecolier, Benjamin, Cadet, Junior (có file Answer Key tách riêng rất chuẩn) | `content-staging/mined/hermes_iksc_<level>_<year>.csv` |
+| **`H1`** *(Phần digital 2019+Sample **ĐÃ XONG** bởi `F-24`)* | **P1 — Còn bản scan 2016–2018 & 2020** | **`#7 IKSC` (2016–2020)** | **KHÔNG làm lại 2019 & Sample** (`61` câu đã nạp Cloud). File 2016–2018/2020 trên Drive là ảnh scan (`ch=0`) → ưu tiên nhảy sang `H3` (`ASMO`) / `H4` (`IMSO Science`) sau khi xong `H2` | *(Đã có `iksc_*.csv` từ `F-24`)* |
 | **`H2`** | **P0/P1** | **`#4 HKISO 6–7`** (`127` trang) + phần còn lại của **`#3 HKISO 4–5`** | Chỉ rút **Heat 2019–2020** & **Phần 1 ôn tập** *(tránh trùng `Preliminary 2020–2022` & `Heat 2021–2022` đã rút!)* | `content-staging/mined/hermes_hkiso_<batch>.csv` |
 | **`H3`** | **P2** | **`#12 ASMO` (2014–2023)** | Chỉ lấy phân môn **Science** | `content-staging/mined/hermes_asmo_<year>.csv` |
 | **`H4`** | **P2** | **`#9–#11 IMSO` Science** | Chỉ lấy **Science** (bỏ qua toàn bộ file/phần **Math**) | `content-staging/mined/hermes_imso_<batch>.csv` |
