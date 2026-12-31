@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   canTransitionQaStatus,
   computeAdminMetrics,
+  sortAdminQuestions,
   summarizeAffiliateOrders,
   toCsv,
 } from '../admin';
@@ -77,5 +78,31 @@ describe('computeAdminMetrics — Nấc 0 dashboard rollup', () => {
     expect(metrics.refundedOrders).toBe(1);
     expect(metrics.totalRevenueVnd).toBe(20 * 249000);
     expect(metrics.trafficLight.light).toBe('GREEN');
+  });
+});
+
+describe('sortAdminQuestions — review-first ordering', () => {
+  const sample = [
+    { id: 'Q03', qa_status: 'approved', exam_slot: 1 },
+    { id: 'Q02', qa_status: 'teacher_reviewed', exam_slot: 3 },
+    { id: 'Q05', qa_status: 'draft', exam_slot: null },
+    { id: 'Q04', qa_status: 'draft', exam_slot: 2 },
+    { id: 'Q01', qa_status: 'approved', exam_slot: 4 },
+  ];
+
+  it('places draft before teacher_reviewed before approved, ordered by exam_slot (null last)', () => {
+    const sorted = sortAdminQuestions(sample, 'review_first');
+    expect(sorted.map((q) => q.id)).toEqual(['Q04', 'Q05', 'Q02', 'Q03', 'Q01']);
+    expect(sample.map((q) => q.id)).toEqual(['Q03', 'Q02', 'Q05', 'Q04', 'Q01']);
+  });
+
+  it('orders strictly by exam_slot when mode is slot_asc', () => {
+    const sorted = sortAdminQuestions(sample, 'slot_asc');
+    expect(sorted.map((q) => q.id)).toEqual(['Q03', 'Q04', 'Q02', 'Q01', 'Q05']);
+  });
+
+  it('orders alphabetically by id when mode is id_asc', () => {
+    const sorted = sortAdminQuestions(sample, 'id_asc');
+    expect(sorted.map((q) => q.id)).toEqual(['Q01', 'Q02', 'Q03', 'Q04', 'Q05']);
   });
 });
