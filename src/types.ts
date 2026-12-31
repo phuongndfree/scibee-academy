@@ -40,9 +40,18 @@ export interface Question {
   socratic: string[];
   audit: string;
   svg: string;
-  questionOrigin?: 'past_paper' | 'practice_variant' | 'original';
+  questionOrigin?: 'past_paper' | 'reconstructed' | 'practice_variant' | 'original';
   usageType?: 'exam' | 'practice' | 'both';
   sourceFile?: string;
+  examSetId?: string;
+  examSlot?: number;
+  missingReason?:
+    | 'missing_text_or_watermark'
+    | 'missing_diagram_or_table'
+    | 'broken_official_key'
+    | 'duplicate_or_unusable'
+    | 'other';
+  replacesRef?: string;
 }
 
 export interface StrandMeta {

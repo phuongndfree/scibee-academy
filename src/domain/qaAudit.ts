@@ -1,7 +1,44 @@
 import { findMissingGlossaryKeys } from './highlightTerms';
 
-export type QuestionOrigin = 'past_paper' | 'practice_variant' | 'original';
+export type QuestionOrigin = 'past_paper' | 'reconstructed' | 'practice_variant' | 'original';
 export type QuestionUsageType = 'exam' | 'practice' | 'both';
+export type MissingReason =
+  | 'missing_text_or_watermark'
+  | 'missing_diagram_or_table'
+  | 'broken_official_key'
+  | 'duplicate_or_unusable'
+  | 'other';
+
+export const MISSING_REASON_META: Record<
+  MissingReason,
+  { label: string; shortLabel: string; fidelityHint: string }
+> = {
+  missing_text_or_watermark: {
+    label: 'Mờ chữ / bị đè watermark',
+    shortLabel: 'Mờ/Watermark',
+    fidelityHint: 'Dễ phục dựng sát câu gốc',
+  },
+  missing_diagram_or_table: {
+    label: 'Thiếu hình vẽ / bảng biểu',
+    shortLabel: 'Thiếu hình/bảng',
+    fidelityHint: 'Cần soạn thay thế cùng chủ đề & kiểm định kỹ',
+  },
+  broken_official_key: {
+    label: 'Đáp án gốc lỗi / mâu thuẫn khoa học',
+    shortLabel: 'Key gốc lỗi',
+    fidelityHint: 'Cần thẩm định chuyên gia độc lập',
+  },
+  duplicate_or_unusable: {
+    label: 'Trùng câu / mơ hồ không dùng được',
+    shortLabel: 'Trùng/Mơ hồ',
+    fidelityHint: 'Soạn mới thay thế cùng kỹ năng',
+  },
+  other: {
+    label: 'Lý do khác',
+    shortLabel: 'Khác',
+    fidelityHint: 'Kiểm tra ghi chú replaces_ref',
+  },
+};
 
 export interface AiVerifierReport {
   verified: boolean;
@@ -29,6 +66,10 @@ export interface QuestionQaInput {
   question_origin?: string | null;
   usage_type?: string | null;
   ai_verifier_json?: unknown;
+  exam_set_id?: string | null;
+  exam_slot?: number | null;
+  missing_reason?: string | null;
+  replaces_ref?: string | null;
 }
 
 export const ORIGIN_META: Record<
@@ -40,6 +81,12 @@ export const ORIGIN_META: Record<
     shortLabel: 'Past Paper',
     badgeClass: 'bg-sky-500/15 text-sky-800 dark:text-sky-300 border-sky-500/40',
     desc: 'Luồng Fast-Track: kiểm nhanh Answer Key / hình vẽ / ký tự OCR rồi phát hành cả lô.',
+  },
+  reconstructed: {
+    label: '🧩 Phục dựng theo khung đề (Reconstructed)',
+    shortLabel: 'Phục dựng',
+    badgeClass: 'bg-amber-500/15 text-amber-800 dark:text-amber-300 border-amber-500/40',
+    desc: 'Câu thay thế vị trí bị khuyết/lỗi trong bộ đề: bắt buộc ghi rõ lý do khuyết và qua AI Verifier/chuyên gia.',
   },
   practice_variant: {
     label: '✨ Luyện tập tự sinh (Variant)',
@@ -62,8 +109,28 @@ export const USAGE_LABELS: Record<QuestionUsageType, string> = {
 };
 
 export function normalizeOrigin(value?: string | null): QuestionOrigin {
-  if (value === 'past_paper' || value === 'practice_variant' || value === 'original') return value;
+  if (
+    value === 'past_paper' ||
+    value === 'reconstructed' ||
+    value === 'practice_variant' ||
+    value === 'original'
+  ) {
+    return value;
+  }
   return 'original';
+}
+
+export function normalizeMissingReason(value?: string | null): MissingReason | null {
+  if (
+    value === 'missing_text_or_watermark' ||
+    value === 'missing_diagram_or_table' ||
+    value === 'broken_official_key' ||
+    value === 'duplicate_or_unusable' ||
+    value === 'other'
+  ) {
+    return value;
+  }
+  return null;
 }
 
 export function normalizeUsageType(value?: string | null): QuestionUsageType {
@@ -177,6 +244,23 @@ export function auditQuestionForQa(q: QuestionQaInput, glossaryKeys: string[]): 
     flags.push({ severity: 'warn', code: 'missing_source_file', message: 'Chưa ghi tên file/đề nguồn (source_file).' });
   }
 
+  if (origin === 'reconstructed') {
+    if (!normalizeMissingReason(q.missing_reason) || !q.replaces_ref?.trim()) {
+      flags.push({
+        severity: 'error',
+        code: 'missing_reconstruction_reason',
+        message: 'Câu phục dựng bắt buộc chọn lý do khuyết (missing_reason) và ghi vị trí thay thế (replaces_ref).',
+      });
+    }
+    if (!verifier) {
+      flags.push({
+        severity: 'warn',
+        code: 'missing_ai_verifier',
+        message: 'Câu phục dựng cần qua AI Verifier / chuyên gia thẩm định trước khi phát hành.',
+      });
+    }
+  }
+
   if (origin === 'practice_variant') {
     if (!verifier) {
       flags.push({
@@ -200,7 +284,8 @@ export function auditQuestionForQa(q: QuestionQaInput, glossaryKeys: string[]): 
 
 export function isFastTrackPublishable(q: QuestionQaInput, flags: QaFlag[]): boolean {
   if (flags.some((f) => f.severity === 'error')) return false;
-  if (normalizeOrigin(q.question_origin) === 'practice_variant') {
+  const origin = normalizeOrigin(q.question_origin);
+  if (origin === 'practice_variant' || origin === 'reconstructed') {
     const verifier = parseAiVerifierReport(q.ai_verifier_json);
     return Boolean(verifier?.verified === true && verifier.secondCorrectRisk !== true);
   }

@@ -22,6 +22,10 @@ export interface RawQuestionRow {
   question_origin?: string | null;
   usage_type?: string | null;
   source_file?: string | null;
+  exam_set_id?: string | null;
+  exam_slot?: number | null;
+  missing_reason?: string | null;
+  replaces_ref?: string | null;
 }
 
 const VALID_STRANDS = new Set<StrandKey>(['physics', 'biology', 'chemistry', 'earth', 'space']);
@@ -106,6 +110,7 @@ export function mapSingleQuestionRow(
     svg: row.svg_markup || '',
     questionOrigin:
       row.question_origin === 'past_paper' ||
+      row.question_origin === 'reconstructed' ||
       row.question_origin === 'practice_variant' ||
       row.question_origin === 'original'
         ? row.question_origin
@@ -115,6 +120,17 @@ export function mapSingleQuestionRow(
         ? row.usage_type
         : undefined,
     sourceFile: row.source_file || undefined,
+    examSetId: row.exam_set_id || undefined,
+    examSlot: typeof row.exam_slot === 'number' ? row.exam_slot : undefined,
+    missingReason:
+      row.missing_reason === 'missing_text_or_watermark' ||
+      row.missing_reason === 'missing_diagram_or_table' ||
+      row.missing_reason === 'broken_official_key' ||
+      row.missing_reason === 'duplicate_or_unusable' ||
+      row.missing_reason === 'other'
+        ? row.missing_reason
+        : undefined,
+    replacesRef: row.replaces_ref || undefined,
   };
 }
 

@@ -11,8 +11,14 @@ export const STRAND_NAMES: Record<CsvStrandKey, string> = {
 };
 
 export type CsvLabId = 'circuit' | 'lever' | 'eclipse' | 'photosynthesis' | 'separation' | 'water_cycle';
-export type CsvOrigin = 'past_paper' | 'practice_variant' | 'original';
+export type CsvOrigin = 'past_paper' | 'reconstructed' | 'practice_variant' | 'original';
 export type CsvUsageType = 'exam' | 'practice' | 'both';
+export type CsvMissingReason =
+  | 'missing_text_or_watermark'
+  | 'missing_diagram_or_table'
+  | 'broken_official_key'
+  | 'duplicate_or_unusable'
+  | 'other';
 
 const VALID_LABS: CsvLabId[] = ['circuit', 'lever', 'eclipse', 'photosynthesis', 'separation', 'water_cycle'];
 
@@ -39,6 +45,9 @@ export interface ImportedQuestionRow {
   question_origin?: CsvOrigin;
   usage_type?: CsvUsageType;
   source_file?: string;
+  exam_slot?: number;
+  missing_reason?: CsvMissingReason;
+  replaces_ref?: string;
 }
 
 export interface ImportedGlossaryRow {
@@ -138,13 +147,28 @@ export function readImport(text: string): CsvImportResult {
       const gradeNum = Number(r.khoi);
       const rawOrigin = (r.nguon_goc || '').toLowerCase();
       const question_origin: CsvOrigin | undefined =
-        rawOrigin === 'past_paper' || rawOrigin === 'practice_variant' || rawOrigin === 'original'
+        rawOrigin === 'past_paper' ||
+        rawOrigin === 'reconstructed' ||
+        rawOrigin === 'practice_variant' ||
+        rawOrigin === 'original'
           ? rawOrigin
           : undefined;
       const rawUsage = (r.muc_dich || '').toLowerCase();
       const usage_type: CsvUsageType | undefined =
         rawUsage === 'exam' || rawUsage === 'practice' || rawUsage === 'both'
           ? rawUsage
+          : undefined;
+      const rawSlot = Number(r.vi_tri_cau);
+      const exam_slot =
+        Number.isInteger(rawSlot) && rawSlot >= 1 && rawSlot <= 100 ? rawSlot : undefined;
+      const rawReason = (r.ly_do_khuyet || '').toLowerCase();
+      const missing_reason: CsvMissingReason | undefined =
+        rawReason === 'missing_text_or_watermark' ||
+        rawReason === 'missing_diagram_or_table' ||
+        rawReason === 'broken_official_key' ||
+        rawReason === 'duplicate_or_unusable' ||
+        rawReason === 'other'
+          ? rawReason
           : undefined;
       return {
         id: r.ma_cau,
@@ -169,6 +193,9 @@ export function readImport(text: string): CsvImportResult {
         ...(question_origin ? { question_origin } : {}),
         ...(usage_type ? { usage_type } : {}),
         ...(r.file_nguon ? { source_file: r.file_nguon } : {}),
+        ...(exam_slot !== undefined ? { exam_slot } : {}),
+        ...(missing_reason ? { missing_reason } : {}),
+        ...(r.thay_the_cho ? { replaces_ref: r.thay_the_cho } : {}),
       };
     }),
   };

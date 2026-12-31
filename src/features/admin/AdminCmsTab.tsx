@@ -23,6 +23,7 @@ import {
   fetchAdminExamSets,
   fetchAdminGlossary,
   fetchAdminQuestions,
+  fetchExamSetInventory,
   fetchSkillNodes,
   updateQuestionQaStatus,
   upsertAdminQuestion,
@@ -30,7 +31,9 @@ import {
   type GlossaryRow,
   type QuestionRow,
 } from '../../lib/adminService';
+import type { ExamSetInventoryRow } from '../../domain/examSetInventory';
 import { GlossaryModal } from '../../components/GlossaryModal';
+import { AdminExamSetInventoryPanel } from './AdminExamSetInventoryPanel';
 import { AdminQuestionReviewCard } from './AdminQuestionReviewCard';
 import { AdminQuestionEditorModal } from './AdminQuestionEditorModal';
 
@@ -47,8 +50,10 @@ export function AdminCmsTab({ role, userId, initialSearch = '', onToast }: Admin
   const [glossary, setGlossary] = useState<GlossaryRow[]>([]);
   const [skillTitles, setSkillTitles] = useState<Record<string, string>>({});
   const [examSetNames, setExamSetNames] = useState<Record<string, string>>({});
+  const [inventoryRows, setInventoryRows] = useState<ExamSetInventoryRow[]>([]);
   const [originTab, setOriginTab] = useState<'all' | QuestionOrigin>('all');
   const [examFilter, setExamFilter] = useState('all');
+  const [examSetFilter, setExamSetFilter] = useState('all');
   const [gradeFilter, setGradeFilter] = useState('all');
   const [strandFilter, setStrandFilter] = useState('all');
   const [fileFilter, setFileFilter] = useState('all');
@@ -66,16 +71,18 @@ export function AdminCmsTab({ role, userId, initialSearch = '', onToast }: Admin
   const fileRef = useRef<HTMLInputElement | null>(null);
 
   async function loadAll() {
-    const [qs, gl, nodes, sets] = await Promise.all([
+    const [qs, gl, nodes, sets, inv] = await Promise.all([
       fetchAdminQuestions(),
       fetchAdminGlossary(),
       fetchSkillNodes(),
       fetchAdminExamSets(),
+      fetchExamSetInventory(),
     ]);
     setQuestions(qs);
     setGlossary(gl);
     setSkillTitles(Object.fromEntries(nodes.map((n) => [n.id, n.title_vi])));
     setExamSetNames(Object.fromEntries(sets.map((s) => [s.id, s.name])));
+    setInventoryRows(inv);
   }
 
   useEffect(() => {
@@ -96,7 +103,7 @@ export function AdminCmsTab({ role, userId, initialSearch = '', onToast }: Admin
   );
 
   const originCounts = useMemo(() => {
-    const counts = { all: questions.length, past_paper: 0, practice_variant: 0, original: 0 };
+    const counts = { all: questions.length, past_paper: 0, reconstructed: 0, practice_variant: 0, original: 0 };
     for (const q of questions) counts[normalizeOrigin(q.question_origin)] += 1;
     return counts;
   }, [questions]);
@@ -110,6 +117,8 @@ export function AdminCmsTab({ role, userId, initialSearch = '', onToast }: Admin
     return questions.filter((q) => {
       if (originTab !== 'all' && normalizeOrigin(q.question_origin) !== originTab) return false;
       if (examFilter !== 'all' && !(q.curriculum_tags || []).includes(examFilter)) return false;
+      if (examSetFilter === 'unassigned' && q.exam_set_id) return false;
+      if (examSetFilter !== 'all' && examSetFilter !== 'unassigned' && q.exam_set_id !== examSetFilter) return false;
       if (gradeFilter !== 'all' && String(q.grade) !== gradeFilter) return false;
       if (strandFilter !== 'all' && q.strand !== strandFilter) return false;
       if (fileFilter !== 'all' && (q.source_file || '') !== fileFilter) return false;
@@ -121,10 +130,11 @@ export function AdminCmsTab({ role, userId, initialSearch = '', onToast }: Admin
         q.id.toLowerCase().includes(s) ||
         q.stem_en.toLowerCase().includes(s) ||
         (q.source_file || '').toLowerCase().includes(s) ||
+        (q.replaces_ref || '').toLowerCase().includes(s) ||
         (q.vocab_keys || []).some((k) => k.toLowerCase().includes(s))
       );
     });
-  }, [questions, originTab, examFilter, gradeFilter, strandFilter, fileFilter, usageFilter, qaFilter, onlyFlagged, search, glossaryKeys]);
+  }, [questions, originTab, examFilter, examSetFilter, gradeFilter, strandFilter, fileFilter, usageFilter, qaFilter, onlyFlagged, search, glossaryKeys]);
 
   async function handleCsvFile(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
@@ -143,7 +153,13 @@ export function AdminCmsTab({ role, userId, initialSearch = '', onToast }: Admin
       } else {
         for (const q of parsed.rows) {
           const origin = q.question_origin ?? importOrigin;
-          const usage = q.usage_type ?? (origin === 'past_paper' ? 'exam' : origin === 'practice_variant' ? 'practice' : 'both');
+          const usage =
+            q.usage_type ??
+            (origin === 'past_paper' || origin === 'reconstructed'
+              ? 'exam'
+              : origin === 'practice_variant'
+                ? 'practice'
+                : 'both');
           const res = await upsertAdminQuestion({
             id: q.id, skill_node_id: q.skill_node_id, grade: q.grade, strand: q.strand, level: q.level,
             curriculum_tags: q.curriculum_tags, stem_en: q.stem_en, stem_vi: q.stem_vi,
@@ -151,6 +167,9 @@ export function AdminCmsTab({ role, userId, initialSearch = '', onToast }: Admin
             vocab_keys: q.vocab_keys, socratic_json: q.socratic_json, svg_markup: q.svg_markup,
             lab_id: q.lab_id, audit_source: q.audit_source, qa_status: 'draft',
             question_origin: origin, usage_type: usage, source_file: q.source_file || file.name,
+            exam_slot: q.exam_slot ?? null,
+            missing_reason: q.missing_reason ?? null,
+            replaces_ref: q.replaces_ref ?? '',
           });
           if (res.error) return onToast(`Lỗi nhập câu "${q.id}": ${res.error}`);
           count += 1;
@@ -230,7 +249,12 @@ export function AdminCmsTab({ role, userId, initialSearch = '', onToast }: Admin
           correct_key: q.correct, distractors_json: q.distractors, vocab_keys: q.vocabKeys,
           socratic_json: q.socratic, svg_markup: q.svg, lab_id: q.labTarget ?? null,
           audit_source: q.audit, qa_status: 'draft', question_origin: importOrigin,
-          usage_type: importOrigin === 'past_paper' ? 'exam' : importOrigin === 'practice_variant' ? 'practice' : 'both',
+          usage_type:
+            importOrigin === 'past_paper' || importOrigin === 'reconstructed'
+              ? 'exam'
+              : importOrigin === 'practice_variant'
+                ? 'practice'
+                : 'both',
           source_file: 'bulk_json_import',
         });
         if (res.error) return onToast(`Lỗi lưu ${q.id}: ${res.error}`);
@@ -271,6 +295,7 @@ export function AdminCmsTab({ role, userId, initialSearch = '', onToast }: Admin
             <div className="flex flex-wrap items-center gap-2 text-xs">
               <select value={importOrigin} onChange={(e) => setImportOrigin(e.target.value as QuestionOrigin)} className="rounded-lg border border-[var(--border-strong)] bg-[var(--bg)] px-2 py-1.5 font-bold" title="Chọn luồng nguồn gốc cho file CSV/JSON sắp nhập">
                 <option value="past_paper">Luồng nhập: Đề thi thật</option>
+                <option value="reconstructed">Luồng nhập: Phục dựng theo khung đề</option>
                 <option value="practice_variant">Luồng nhập: Luyện tập tự sinh</option>
                 <option value="original">Luồng nhập: Biên soạn gốc</option>
               </select>
@@ -286,7 +311,7 @@ export function AdminCmsTab({ role, userId, initialSearch = '', onToast }: Admin
         {sub === 'questions' && (
           <>
             <div className="flex flex-wrap gap-1.5 border-t border-[var(--border)] pt-3">
-              {([['all', `Tất cả (${originCounts.all})`], ['past_paper', `📄 Đề thi thật (${originCounts.past_paper})`], ['practice_variant', `✨ Luyện tập tự sinh (${originCounts.practice_variant})`], ['original', `✍️ Biên soạn gốc (${originCounts.original})`]] as const).map(([key, label]) => (
+              {([['all', `Tất cả (${originCounts.all})`], ['past_paper', `📄 Đề thi thật (${originCounts.past_paper})`], ['reconstructed', `🧩 Phục dựng (${originCounts.reconstructed})`], ['practice_variant', `✨ Luyện tập tự sinh (${originCounts.practice_variant})`], ['original', `✍️ Biên soạn gốc (${originCounts.original})`]] as const).map(([key, label]) => (
                 <button key={key} type="button" onClick={() => setOriginTab(key)} className={`rounded-full border px-3 py-1 text-xs font-bold cursor-pointer ${originTab === key ? 'border-[var(--primary)] bg-[var(--primary)] text-white' : 'border-[var(--border)] bg-[var(--bg)] text-[var(--ink-soft)]'}`}>
                   {label}
                 </button>
@@ -303,6 +328,13 @@ export function AdminCmsTab({ role, userId, initialSearch = '', onToast }: Admin
 
             <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
               <div className="flex flex-wrap items-center gap-3">
+                <select value={examSetFilter} onChange={(e) => setExamSetFilter(e.target.value)} className="max-w-xs rounded-lg border border-[var(--border)] bg-[var(--bg)] px-2 py-1 text-[11px] font-bold" aria-label="Lọc theo bộ đề cụ thể">
+                  <option value="all">Mọi bộ đề ({inventoryRows.length})</option>
+                  <option value="unassigned">Chưa gắn bộ đề (kho rời rạc)</option>
+                  {inventoryRows.map((s) => (
+                    <option key={s.id} value={s.id}>{s.name} ({s.total_questions}/{s.expected_question_count ?? '?'})</option>
+                  ))}
+                </select>
                 <select value={fileFilter} onChange={(e) => setFileFilter(e.target.value)} className="max-w-xs rounded-lg border border-[var(--border)] bg-[var(--bg)] px-2 py-1 font-mono text-[11px]"><option value="all">Mọi file nguồn ({fileOptions.length})</option>{fileOptions.map((f) => <option key={f} value={f}>{f}</option>)}</select>
                 <select value={usageFilter} onChange={(e) => setUsageFilter(e.target.value as 'all' | QuestionUsageType)} className="rounded-lg border border-[var(--border)] bg-[var(--bg)] px-2 py-1 text-[11px] font-bold" aria-label="Lọc theo bộ đề">
                   <option value="all">Mọi bộ đề</option>
@@ -327,6 +359,14 @@ export function AdminCmsTab({ role, userId, initialSearch = '', onToast }: Admin
           </>
         )}
       </div>
+
+      {sub === 'questions' && (
+        <AdminExamSetInventoryPanel
+          rows={inventoryRows}
+          activeExamSetId={examSetFilter}
+          onSelectExamSet={(id) => setExamSetFilter(id)}
+        />
+      )}
 
       {sub === 'questions' && bulkOpen && (
         <div className="rounded-2xl border border-[var(--primary)] bg-[var(--card)] p-4 space-y-2 text-xs">
