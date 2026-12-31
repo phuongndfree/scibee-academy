@@ -4,17 +4,17 @@
 
 ---
 
-## 1. Tổng quan Độ phủ Kho tri thức (Cập nhật: 31/12/2026 — Round 15)
+## 1. Tổng quan Độ phủ Kho tri thức (Cập nhật: 31/12/2026 — Round 16)
 
 | Chỉ số | Thực tế trên Cloud hiện tại | Mục tiêu | **Ghi chú** |
 | :--- | :---: | :---: | :--- |
-| **Nguồn tài liệu Olympic đang mở (bỏ `#14 Cambridge`)** | **`4 / 13`** *(đang/đã rút `#1`, `#3`, `#4`, `#7`)* | `13` nguồn | **`#1`, `#3`, `#4` đã hoàn tất digital text** |
-| **Đề thi thật (`past_paper`)** | **`501` câu `approved`** | `~1.000` câu | Gồm cả đề thi (`exam`) & câu ôn tập thật (`practice`) đã nạp 1-click & duyệt `approved` |
-| **Câu phục dựng (`reconstructed` · `F-26` Wave 1–6)** | **`235` câu `approved`** | — | `49` (Wave 1–2) + `186` (Wave 3–6, Hermes soạn + Antigravity kiểm tra chéo 100%) |
-| **Kho luyện tập gốc (`original`)** | **`210` câu `approved`** | `~1.500` câu | Toàn bộ đã duyệt live (`0` `draft`) |
-| **Tổng câu hỏi trên Cloud** | **`946` câu `approved` (`0` `draft`)** | `~2.500` câu | `G2=127 · G3=112 · G4=209 · G5=198 · G6=156 · G7=144` · `bio=265, phy=231, che=199, spa=131, ear=120` |
-| **Thuật ngữ chuyên ngành (`glossary_terms`)** | **`594`** | `~600` từ | Đạt `99%` mục tiêu giai đoạn 1 |
-| **Bộ đề kiểm kê (`public.exam_sets`)** | **`31` bộ** (**`31/31` bộ mở live 100%, `0` đóng**) | — | Phủ đầy đủ Lớp 1–7 (HKISO `27` bộ & IKSC `4` bộ, `0` lỗ hổng/trùng slot) |
+| **Nguồn tài liệu Olympic đang mở (bỏ `#14 Cambridge`)** | **`5 / 13`** *(đang/đã rút `#1`, `#3`, `#4`, `#7`, `#12`)* | `13` nguồn | **`#1`, `#3`, `#4` hoàn tất digital text; `#12 ASMO` đã xong 2020 L1 & L2** |
+| **Đề thi thật (`past_paper`)** | **`547` câu `approved`** | `~1.000` câu | `+46` câu ASMO 2020 L1/L2 đã kiểm tra chéo & duyệt `approved` |
+| **Câu phục dựng (`reconstructed` · `F-26` + ASMO W1)** | **`235` `approved` + `4` `draft`** | — | `4` câu ASMO 2020 thay key lỗi (`L1-Q02/Q11/Q16`, `L2-Q02`) chờ duyệt `#admin` |
+| **Kho luyện tập gốc (`original`)** | **`210` câu `approved`** | `~1.500` câu | Toàn bộ đã duyệt live |
+| **Tổng câu hỏi trên Cloud** | **`996` câu (`992 approved`, `4 draft`)** | `~2.500` câu | `ASMO-2020-W1` đã hoàn tất nạp Cloud 2 luồng |
+| **Thuật ngữ chuyên ngành (`glossary_terms`)** | **`601`** | `~600` từ | **Đạt `100%` mục tiêu giai đoạn 1** (`+7` từ mới từ ASMO 2020) |
+| **Bộ đề kiểm kê (`public.exam_sets`)** | **`33` bộ** (**`31` mở live, `2` ASMO 2020 chờ duyệt**) | — | HKISO `27` + IKSC `4` + ASMO `2` (`0` lỗ hổng/trùng slot) |
 | **Khóa học tương tác 4 bước (`public.courses`)** | **`6`** (đủ 5 trụ cột) | `12` khóa | `50.0%` |
 
 ---
@@ -34,7 +34,7 @@
 | 9 | **P2** | **IMSO** | Thư mục Drive | Drive Folder ID: `1r5DgZREV-yK-YQFE8lMZOWcOkzLxpwiQ` | **Lẫn Math — bắt buộc lọc bỏ Toán** | `pending` | 0 | 0 | 0 |
 | 10 | **P2** | **IMSO** | File (Thầy Đỗ Đức Thành) | Drive File ID: `1IvTpOPTYZ7-nBdgsNJfEoIj4zGSd896G` | Ghi chú cẩn thận đáp án/lời giải | `pending` | 0 | 0 | 0 |
 | 11 | **P2** | **IMSO** | File tổng hợp (2011–2021) | Drive File ID: `1O1CfOKv-z3xCcRgq5l4puHEALybOVCAz` | Lọc theo mức `L2/L3` Khối 4–7 | `pending` | 0 | 0 | 0 |
-| 12 | **P2** | **ASMO** | Thư mục Drive | Drive Folder ID: `1fLxMnDkc04Rl89NZOIDaHUF7u-VBtMyr` | Chỉ lấy phân môn **Science** | `pending` | 0 | 0 | 0 |
+| 12 | **P2** | **ASMO** | Thư mục Drive | Drive Folder ID: `1fLxMnDkc04Rl89NZOIDaHUF7u-VBtMyr` | Chỉ lấy **Science**; 2020 L1/L2 là digital text + key gốc (đã rút Wave 1: `46` `past_paper` `approved` + `4` `reconstructed` `draft`); `2017+2018` là scan (`ch=0`), `2018 ENG` thiếu key | `in_progress` | 50 | 50 | 4 *(+46 approved)* |
 | 13 | **P3** | **Tổng hợp** | Thư mục Drive | Drive Folder ID: `1tTMaii0IOJuOYXGe-GcXSL3FgqQqGFxx` | Phân loại theo kỳ thi & chống trùng | `pending` | 0 | 0 | 0 |
 | 14 | **—** | **Cambridge** | Thư mục Drive | Drive Folder ID: `150KkDfBTr8SLFx-C8Rr8yUp1f9v8nqXp` | Founder chốt **bỏ qua** (tập trung 13 nguồn Olympic cốt lõi) | `skipped_by_founder` | 0 | 0 | 0 |
 
@@ -74,5 +74,6 @@
 | 2026-12-31 | `F26-WAVE4` | `#3,#4` | `reconstructed` / `exam` | 45 | Cân bằng `A/B/C/D` (`maxRun=2`) | `PASS` | 45 | Mở 4 bộ (`G7 Prelim 21–22`, `G4 Heat 19–20`, `G7 Prelim 20–21`, `G4–5 Heat 20–21`); sửa marble=`đá cẩm thạch`, asteroid moon, Da Lat volcano, typo |
 | 2026-12-31 | `F26-WAVE5` | `#4` | `reconstructed` / `exam` | 52 | Cân bằng `A/B/C/D` (`maxRun=2`) | `PASS` | 52 | Mở 4 bộ (`G6/G7 Heat 20–21 & 21–22`); sửa lỗi sinh học vi khuẩn không có lục lạp (`HKG6H2021-Q09`) |
 | 2026-12-31 | `F26-WAVE6` | `#3,#4,#7` | `reconstructed` / `exam` | 60 | Cân bằng `A/B/C/D` (`maxRun=2`) | `PASS` | 60 | Mở 4 bộ cuối (`G5/G6/G7 Heat 19–20` + `IKSC PreEcolier 2019`); xóa 5 thẻ `[[...]]` lọt TV, sửa `hỏa hồn`→`hố thiên thạch`, amylase→đường mạch nha, hoàn tất **`31/31` bộ mở (`946` câu)** |
+| 2026-12-31 | `ASMO-2020-W1` | `#12` | `past_paper` + `reconstructed` / `exam` | 50 | `L1: 6/6/6/7`, `L2: 6/8/5/6` (`maxRun=2`) | `PASS` | 4 *(+46 approved)* | ASMO 2020 L1 & L2 (5→4 đáp án giữ nguyên key BTC); Antigravity kiểm tra chéo 100%, phát hiện & thay `4` key lỗi (`L1-Q02/Q11/Q16`, `L2-Q02`) thành `reconstructed` `draft` chờ duyệt `#admin`, sửa false-alarm quang học `L1-Q14`, thêm `+7` từ vựng (`601` tổng) |
 
 > **Ghi chú:** Toàn bộ `280` câu Hermes HKISO F-25 đã được Founder nạp 1-click và duyệt `approved` cùng `186` câu phục dựng Wave 3–6 (`0` `draft` còn lại trên Cloud).
