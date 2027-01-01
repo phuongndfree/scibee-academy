@@ -53,7 +53,7 @@ export function HomeView({ config, onNavigate, onOpenQr, onOpenPrivacy }: HomeVi
 
         <div className="relative z-10 p-6 sm:p-10 lg:p-12 lg:max-w-[62%] space-y-5">
           <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--primary)]/30 bg-[var(--card)]/90 px-3 py-1 text-xs font-bold text-[var(--primary)] shadow-2xs backdrop-blur-xs">
-            <Sparkles size={13} /> Lớp 2–7 · 37 bộ đề HKISO · IKSC · IMSO · ASMO mở miễn phí
+            <Sparkles size={13} /> Lớp 2–7 · 41 bộ đề HKISO · IKSC · IMSO · ASMO mở miễn phí
           </span>
           <h1 className="text-3xl sm:text-4xl lg:text-[2.65rem] font-black leading-[1.15] tracking-tight text-[var(--ink)]">
             Khoa học bằng Tiếng Anh:{' '}
@@ -65,7 +65,7 @@ export function HomeView({ config, onNavigate, onOpenQr, onOpenPrivacy }: HomeVi
           <p className="text-sm sm:text-base leading-relaxed text-[var(--ink-soft)] max-w-2xl">
             Thay vì học vẹt file PDF khô khan, <strong>{config.brandName}</strong> giúp con tự tay kéo mô phỏng{' '}
             <strong>Mạch điện, Đòn bẩy, Quang học, Tim–Phổi, Nhật thực</strong>, chạm dịch &amp; nghe phát âm{' '}
-            <strong>601 thuật ngữ</strong> ngay trong đề, và tự xuất <strong>Phiếu câu làm sai in A4</strong>.
+            <strong>650 thuật ngữ</strong> ngay trong đề, và tự xuất <strong>Phiếu câu làm sai in A4</strong>.
           </p>
 
           <div className="flex flex-wrap gap-3 pt-1">
@@ -93,7 +93,7 @@ export function HomeView({ config, onNavigate, onOpenQr, onOpenPrivacy }: HomeVi
           </div>
 
           <p className="text-xs font-medium text-[var(--muted)]">
-            ✓ 37 bộ đề mở live (1.138+ câu kiểm định) &nbsp;·&nbsp; ✓ 8 khóa học &amp; 8 Lab đủ 5 trụ cột &nbsp;·&nbsp; ✓ 601 thuật ngữ song ngữ chạm-dịch
+            ✓ 41 bộ đề mở live (1.163+ câu kiểm định) &nbsp;·&nbsp; ✓ 8 khóa học &amp; 8 Lab đủ 5 trụ cột &nbsp;·&nbsp; ✓ 650 thuật ngữ song ngữ chạm-dịch
           </p>
         </div>
 
@@ -115,7 +115,7 @@ export function HomeView({ config, onNavigate, onOpenQr, onOpenPrivacy }: HomeVi
           {
             icon: <Volume2 size={20} className="text-blue-600" />,
             title: 'Chạm-dịch & phát âm',
-            desc: '601 thuật ngữ Lý–Hóa–Sinh–Trái đất–Thiên văn tích hợp ngay trong đề thi và 8 khóa học 4 bước.',
+            desc: '650 thuật ngữ Lý–Hóa–Sinh–Trái đất–Thiên văn tích hợp ngay trong đề thi và 8 khóa học 4 bước.',
           },
           {
             icon: <Atom size={20} className="text-cyan-600" />,
