@@ -366,7 +366,9 @@ export type Database = {
       glossary_terms: {
         Row: {
           audio_url: string | null
+          example_en: string
           example_vi: string
+          explain_en: string
           explain_vi: string
           ipa: string
           strand: string
@@ -377,7 +379,9 @@ export type Database = {
         ComputedFields: never
         Insert: {
           audio_url?: string | null
+          example_en?: string
           example_vi?: string
+          explain_en?: string
           explain_vi: string
           ipa?: string
           strand: string
@@ -387,7 +391,9 @@ export type Database = {
         }
         Update: {
           audio_url?: string | null
+          example_en?: string
           example_vi?: string
+          explain_en?: string
           explain_vi?: string
           ipa?: string
           strand?: string

@@ -80,7 +80,7 @@ export function filterGlossaryEntries(
 
     if (normQuery) {
       const haystack = stripDiacritics(
-        `${key} ${entry.vi} ${entry.explain} ${entry.example} ${normalizedStrand}`
+        `${key} ${entry.vi} ${entry.explain} ${entry.example} ${entry.explainEn ?? ''} ${entry.exampleEn ?? ''} ${normalizedStrand}`
       );
       if (!haystack.includes(normQuery)) continue;
     }

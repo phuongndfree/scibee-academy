@@ -15,6 +15,8 @@ export interface GlossaryEntry {
   strand: string;
   explain: string;
   example: string;
+  explainEn?: string;
+  exampleEn?: string;
 }
 
 export interface QuestionOption {

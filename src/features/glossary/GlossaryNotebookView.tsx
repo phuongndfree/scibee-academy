@@ -8,6 +8,15 @@ interface GlossaryNotebookViewProps {
 }
 
 const SAVED_KEY = 'scibee_saved_glossary_v1';
+const SHOW_VI_KEY = 'scibee_glossary_show_vi_v1';
+
+function loadShowVi(): boolean {
+  try {
+    return localStorage.getItem(SHOW_VI_KEY) === 'true';
+  } catch {
+    return false;
+  }
+}
 
 function loadSavedKeys(): Set<string> {
   try {
@@ -54,6 +63,8 @@ export function GlossaryNotebookView({ glossaryCatalog }: GlossaryNotebookViewPr
   const [flipped, setFlipped] = useState(false);
   const [shuffleSeed, setShuffleSeed] = useState(0);
   const [speechNote, setSpeechNote] = useState('');
+  const [showVi, setShowVi] = useState(loadShowVi);
+  const [viOverrides, setViOverrides] = useState<Set<string>>(() => new Set());
 
   const totalCount = useMemo(() => Object.keys(glossaryCatalog).length, [glossaryCatalog]);
   const strands = useMemo(() => extractGlossaryStrands(glossaryCatalog), [glossaryCatalog]);
@@ -90,6 +101,25 @@ export function GlossaryNotebookView({ glossaryCatalog }: GlossaryNotebookViewPr
     });
   }
 
+  function toggleShowVi() {
+    const next = !showVi;
+    setShowVi(next);
+    try {
+      localStorage.setItem(SHOW_VI_KEY, String(next));
+    } catch {
+      // Keep the in-memory preference when storage is unavailable.
+    }
+  }
+
+  function toggleViFor(key: string) {
+    setViOverrides((prev) => {
+      const next = new Set(prev);
+      if (next.has(key)) next.delete(key);
+      else next.add(key);
+      return next;
+    });
+  }
+
   function handleSpeak(term: string) {
     const ok = speakTerm(term);
     setSpeechNote(ok ? `Đang đọc: "${term}"` : 'Trình duyệt chưa hỗ trợ đọc âm thanh tự động.');
@@ -110,11 +140,15 @@ export function GlossaryNotebookView({ glossaryCatalog }: GlossaryNotebookViewPr
               Sổ từ vựng Khoa học ({totalCount} thuật ngữ)
             </h1>
             <p className="text-xs sm:text-sm text-[var(--muted)]">
-              Tìm kiếm không dấu theo tiếng Anh hoặc tiếng Việt, nghe phát âm chuẩn Mỹ và đánh dấu từ cần ôn bằng thẻ Flashcard.
+              English-English first, with Vietnamese support when needed. Search terms, listen to pronunciation, and save words to review.
             </p>
           </div>
 
-          <div className="inline-flex rounded-xl border border-[var(--border)] bg-[var(--bg)] p-1 gap-1 shrink-0">
+          <div className="flex flex-wrap items-center gap-2">
+            <button type="button" onClick={toggleShowVi} className="rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-xs font-bold text-[var(--ink)] cursor-pointer">
+              Hỗ trợ tiếng Việt: {showVi ? 'Bật' : 'Tắt'}
+            </button>
+            <div className="inline-flex rounded-xl border border-[var(--border)] bg-[var(--bg)] p-1 gap-1 shrink-0">
             <button
               type="button"
               onClick={() => setViewMode('list')}
@@ -133,6 +167,7 @@ export function GlossaryNotebookView({ glossaryCatalog }: GlossaryNotebookViewPr
             >
               <Layers size={13} /> Thẻ Flashcard
             </button>
+          </div>
           </div>
         </div>
 
@@ -234,12 +269,21 @@ export function GlossaryNotebookView({ glossaryCatalog }: GlossaryNotebookViewPr
                     </button>
                   </div>
 
-                  <div className="text-sm font-extrabold text-[var(--primary)]">{entry.vi}</div>
-                  <p className="text-xs leading-relaxed text-[var(--ink-soft)]">{entry.explain}</p>
+                  <div className="space-y-1">
+                    {entry.explainEn ? <p className="text-sm leading-relaxed text-[var(--ink-soft)]">{entry.explainEn}</p> : null}
+                    {entry.exampleEn ? <p className="text-[11px] italic text-[var(--muted)]">Example: {entry.exampleEn}</p> : null}
+                  </div>
+                  {(showVi || viOverrides.has(key) || !entry.explainEn) && <div className="rounded-lg border border-[var(--border)] bg-[var(--bg)] p-2 space-y-1">
+                    <div className="text-sm font-extrabold text-[var(--primary)]">{entry.vi}</div>
+                    <p className="text-xs leading-relaxed text-[var(--ink-soft)]">{entry.explain}</p>
+                    <p className="text-[11px] italic text-[var(--muted)]">Ví dụ: {entry.example}</p>
+                  </div>}
+                  {entry.explainEn && <button type="button" onClick={() => toggleViFor(key)} className="self-start rounded-lg border border-[var(--border)] bg-[var(--bg)] px-2 py-1 text-[10px] font-bold text-[var(--muted)] cursor-pointer">
+                    {showVi || viOverrides.has(key) ? 'Ẩn tiếng Việt' : 'Xem tiếng Việt'}
+                  </button>}
                 </div>
 
                 <div className="space-y-2 border-t border-dashed border-[var(--border)] pt-2.5">
-                  <p className="text-[11px] italic text-[var(--muted)]">Ví dụ: {entry.example}</p>
                   <button
                     type="button"
                     onClick={() => handleSpeak(key)}
@@ -297,11 +341,16 @@ export function GlossaryNotebookView({ glossaryCatalog }: GlossaryNotebookViewPr
 
               {flipped ? (
                 <div className="rounded-2xl border border-[var(--border)] bg-[var(--bg)] p-4 text-left space-y-2 animate-fade-in">
-                  <div className="text-base font-black text-[var(--primary)]">{currentCard.entry.vi}</div>
-                  <p className="text-xs leading-relaxed text-[var(--ink-soft)]">{currentCard.entry.explain}</p>
-                  <p className="text-xs italic text-[var(--muted)] border-t border-dashed border-[var(--border)] pt-2">
-                    <strong>Ví dụ:</strong> {currentCard.entry.example}
-                  </p>
+                  {currentCard.entry.explainEn && <p className="text-sm leading-relaxed text-[var(--ink-soft)]">{currentCard.entry.explainEn}</p>}
+                  {currentCard.entry.exampleEn && <p className="text-xs italic text-[var(--muted)]"><strong>Example:</strong> {currentCard.entry.exampleEn}</p>}
+                  {(showVi || viOverrides.has(currentCard.key) || !currentCard.entry.explainEn) && <div className="border-t border-dashed border-[var(--border)] pt-2 space-y-1">
+                    <div className="text-base font-black text-[var(--primary)]">{currentCard.entry.vi}</div>
+                    <p className="text-xs leading-relaxed text-[var(--ink-soft)]">{currentCard.entry.explain}</p>
+                    <p className="text-xs italic text-[var(--muted)]"><strong>Ví dụ:</strong> {currentCard.entry.example}</p>
+                  </div>}
+                  {currentCard.entry.explainEn && <button type="button" onClick={() => toggleViFor(currentCard.key)} className="rounded-lg border border-[var(--border)] px-2 py-1 text-[10px] font-bold text-[var(--muted)] cursor-pointer">
+                    {showVi || viOverrides.has(currentCard.key) ? 'Ẩn tiếng Việt' : 'Xem tiếng Việt'}
+                  </button>}
                 </div>
               ) : (
                 <button

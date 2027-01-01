@@ -51,6 +51,8 @@ export const GlossaryEntrySchema = z.object({
   strand: z.string().min(1),
   explain: z.string().min(3),
   example: z.string().min(3),
+  explainEn: z.string().optional(),
+  exampleEn: z.string().optional(),
 });
 
 export const SiteConfigSchema = z.object({
