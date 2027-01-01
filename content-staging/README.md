@@ -18,6 +18,8 @@ Mỗi khi mở Pull Request hoặc chạy `npm run verify`, bài test `src/domai
 - Đúng bộ 32 cột `QUESTION_COLUMNS` hoặc 6 cột `GLOSSARY_COLUMNS` (`src/domain/questionsCsv.ts`).
 - **0 vi phạm Clean-room** (không `.pdf`, không `drive.google.com`, không watermark `GSA`/`Fermat Edu`, không chữ nội bộ).
 - Không trùng mã câu (`ma_cau`) hoặc trùng thuật ngữ (`tu`).
+
+> **Không nạp lại lên Cloud** 4 file câu hỏi `g4-5_*` (`pilot`, `b1`, `b2`, `b3`) khi chưa thống nhất: Cloud đã được xáo đáp án riêng ở `F-19`, thứ tự A/B/C/D khác CSV. Nạp lại sẽ ghi đè bản đang chạy.
 - Mọi câu hỏi đủ: đề song ngữ EN/VI, 4 đáp án A–D song ngữ, đủ 4 giải thích `giai_a..giai_d`, ít nhất 2 gợi ý Socratic, `ky_thi`, `nguon`.
 - **Chặn lệch độ khó:** Không cho phép câu mức `L3` nằm trong `khoi` Lớp 1–3.
 

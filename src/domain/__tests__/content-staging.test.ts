@@ -3,7 +3,7 @@ import {
   validateStagingGlossaryCsv,
   validateStagingQuestionsCsv,
 } from '../contentStaging';
-import { GLOSSARY_COLUMNS, QUESTION_COLUMNS, readImport } from '../questionsCsv';
+import { ANSWER_KEYS, GLOSSARY_COLUMNS, QUESTION_COLUMNS, readImport } from '../questionsCsv';
 
 const questionFiles = import.meta.glob<string>('../../../content-staging/questions/*.csv', {
   query: '?raw',
@@ -81,5 +81,52 @@ describe('Automated CI validator for content-staging/ (Zero-PDF Clean-Room)', ()
     const badGloss = `${gHeader}\ncell,/sɛl/,tế bào,Sinh học,,`;
     const gErrs = validateStagingGlossaryCsv(badGloss, 'bad_glossary.csv');
     expect(gErrs.some((e) => e.includes('giai_thich'))).toBe(true);
+  });
+
+  it('guards against unbalanced, clumped, or cyclic A/B/C/D answer patterns across all content-staging/questions/*.csv', () => {
+    const CYCLIC_BAD_8 = [
+      'ABCDABCD', 'BCDABCDA', 'CDABCDAB', 'DABCDABC',
+      'DCBADCBA', 'CBADCBAD', 'BADCBADC', 'ADCBADCB',
+    ];
+    for (const [path, csvText] of Object.entries(questionFiles)) {
+      const parsed = readImport(csvText);
+      expect(parsed.kind, path).toBe('questions');
+      if (parsed.kind !== 'questions') continue;
+
+      const seq = parsed.rows.map((r) => r.correct_key);
+      if (seq.length < 12) continue;
+
+      for (const key of ANSWER_KEYS) {
+        const count = seq.filter((k) => k === key).length;
+        const ratio = count / seq.length;
+        expect(ratio, `${path}: key ${key} count=${count}/${seq.length} too low`).toBeGreaterThanOrEqual(0.15);
+        expect(ratio, `${path}: key ${key} count=${count}/${seq.length} too high`).toBeLessThanOrEqual(0.4);
+      }
+
+      let maxRun = 1;
+      let run = 1;
+      let fwdSteps = 0;
+      let revSteps = 0;
+      for (let i = 1; i < seq.length; i++) {
+        if (seq[i] === seq[i - 1]) {
+          run++;
+          if (run > maxRun) maxRun = run;
+        } else {
+          run = 1;
+        }
+        const prev = ANSWER_KEYS.indexOf(seq[i - 1]);
+        const cur = ANSWER_KEYS.indexOf(seq[i]);
+        if (cur === (prev + 1) % 4) fwdSteps++;
+        if (cur === (prev + 3) % 4) revSteps++;
+      }
+      expect(maxRun, `${path}: too many consecutive identical answers (${seq.join('')})`).toBeLessThanOrEqual(3);
+
+      const joined = seq.join('');
+      for (const pat of CYCLIC_BAD_8) {
+        expect(joined.includes(pat), `${path}: cyclic pattern "${pat}" detected`).toBe(false);
+      }
+      expect(fwdSteps / (seq.length - 1), `${path}: forward cyclic ratio too high`).toBeLessThan(0.6);
+      expect(revSteps / (seq.length - 1), `${path}: reverse cyclic ratio too high`).toBeLessThan(0.6);
+    }
   });
 });

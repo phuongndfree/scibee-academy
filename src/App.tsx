@@ -33,6 +33,9 @@ const QuickDiagnosticView = lazy(() =>
 const GlossaryNotebookView = lazy(() =>
   import('./features/glossary/GlossaryNotebookView').then((m) => ({ default: m.GlossaryNotebookView }))
 );
+const PaperExamView = lazy(() =>
+  import('./features/paper/PaperExamView').then((m) => ({ default: m.PaperExamView }))
+);
 const AdminPortal = lazy(() =>
   import('./features/admin/AdminPortal').then((m) => ({ default: m.AdminPortal }))
 );
@@ -57,6 +60,7 @@ export function App() {
     if (isExamsDirectoryHash(h)) return 'exams';
     if (h === '#diagnostic') return 'diagnostic';
     if (h === '#glossary') return 'glossary';
+    if (h === '#paper') return 'paper';
     return 'home';
   });
   const [selectedExamSlug, setSelectedExamSlug] = useState<ExamSlug | null>(() => parseExamHash(window.location.hash));
@@ -101,6 +105,8 @@ export function App() {
         setTab('diagnostic');
       } else if (h === '#glossary') {
         setTab('glossary');
+      } else if (h === '#paper') {
+        setTab('paper');
       }
     };
     window.addEventListener('hashchange', onHash);
@@ -150,11 +156,14 @@ export function App() {
       window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}#diagnostic`);
     } else if (next === 'glossary') {
       window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}#glossary`);
+    } else if (next === 'paper') {
+      window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}#paper`);
     } else if (
       next !== 'exams' &&
       (isExamsDirectoryHash(window.location.hash) ||
         window.location.hash === '#diagnostic' ||
-        window.location.hash === '#glossary')
+        window.location.hash === '#glossary' ||
+        window.location.hash === '#paper')
     ) {
       window.history.replaceState(null, '', window.location.pathname + window.location.search);
     }
@@ -239,6 +248,16 @@ export function App() {
             onOpenDiagnostic={() => navigate('diagnostic')}
             onAttemptSaved={() => setRefreshTick((n) => n + 1)}
           />
+        )}
+        {tab === 'paper' && (
+          <Suspense fallback={<LazyFallback label="Đang tải Đề giấy A4..." />}>
+            <PaperExamView
+              config={config}
+              questionsCatalog={questionsCatalog}
+              onAttemptSaved={() => setRefreshTick((n) => n + 1)}
+              onOpenParent={() => navigate('parent')}
+            />
+          </Suspense>
         )}
         {tab === 'diagnostic' && (
           <Suspense fallback={<LazyFallback label="Đang tải Test nhanh 5 phút..." />}>
