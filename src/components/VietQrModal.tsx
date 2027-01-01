@@ -117,9 +117,9 @@ export function VietQrModal({ open, config, onClose, onOpenPrivacy }: VietQrModa
               <div className="rounded-xl border border-[var(--border)] bg-[var(--bg)] p-3 space-y-1">
                 <div className="font-extrabold text-[var(--ink)]">Miễn phí (đang mở)</div>
                 <ul className="space-y-0.5 text-[11px] text-[var(--muted)]">
-                  <li>• 15 bộ đề HKISO &amp; IKSC mở sẵn (làm ngay)</li>
-                  <li>• 6 khóa học &amp; 6 Lab tương tác</li>
-                  <li>• Kho 750+ câu hỏi &amp; 590+ thuật ngữ song ngữ</li>
+                  <li>• 37 bộ đề HKISO, IKSC, IMSO &amp; ASMO mở sẵn (làm ngay)</li>
+                  <li>• 8 khóa học &amp; 8 Lab tương tác đủ 5 trụ cột</li>
+                  <li>• Kho 1.138+ câu hỏi &amp; 601 thuật ngữ song ngữ</li>
                 </ul>
               </div>
               <div className="rounded-xl border border-[var(--primary)] bg-[var(--primary-soft)]/50 p-3 space-y-1">

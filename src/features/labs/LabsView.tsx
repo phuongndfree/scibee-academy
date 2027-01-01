@@ -5,6 +5,8 @@ import { EclipseLab } from './EclipseLab';
 import { CoursePhotosynthesisLab } from '../courses/CoursePhotosynthesisLab';
 import { CourseSeparationLab } from '../courses/CourseSeparationLab';
 import { CourseWaterCycleLab } from '../courses/CourseWaterCycleLab';
+import { CourseOpticsLab } from '../courses/CourseOpticsLab';
+import { CourseHumanBodyLab } from '../courses/CourseHumanBodyLab';
 
 interface LabsViewProps {
   activeLab: LabId;
@@ -18,6 +20,8 @@ const LAB_TABS: { id: LabId; label: string }[] = [
   { id: 'photosynthesis', label: '🌿 4. Quang hợp (Sinh)' },
   { id: 'separation', label: '🧪 5. Tách hỗn hợp (Hóa)' },
   { id: 'water_cycle', label: '💧 6. Vòng tuần hoàn Nước (Trái đất)' },
+  { id: 'optics', label: '🔦 7. Quang học (Lý)' },
+  { id: 'human_body', label: '🫀 8. Tim & Phổi (Sinh)' },
 ];
 
 export function LabsView({ activeLab, onSelectLab }: LabsViewProps) {
@@ -28,9 +32,9 @@ export function LabsView({ activeLab, onSelectLab }: LabsViewProps) {
           <span className="text-[11px] font-extrabold uppercase tracking-wider text-[var(--primary)]">
             Mô phỏng Khoa học tương tác thời gian thực
           </span>
-          <h1 className="text-xl font-black text-[var(--ink)]">6 Lab Khoa học Đủ 5 Trụ Cột — Hiểu bản chất thật</h1>
+          <h1 className="text-xl font-black text-[var(--ink)]">8 Lab Khoa học Đủ 5 Trụ Cột — Hiểu bản chất thật</h1>
           <p className="text-xs text-[var(--muted)]">
-            Tính toán trực tiếp bằng công thức vật lý, sinh học, hóa học, trái đất &amp; thiên văn (Ohm, Mô-men lực, Quang hợp, Tách chất, Tuần hoàn nước, Bóng tối).
+            Tính toán trực tiếp bằng công thức vật lý, sinh học, hóa học, trái đất &amp; thiên văn (Ohm, Mô-men, Quang học, Tuần hoàn, Quang hợp, Tách chất, Tuần hoàn nước, Bóng tối).
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -57,6 +61,8 @@ export function LabsView({ activeLab, onSelectLab }: LabsViewProps) {
       {activeLab === 'photosynthesis' && <CoursePhotosynthesisLab />}
       {activeLab === 'separation' && <CourseSeparationLab />}
       {activeLab === 'water_cycle' && <CourseWaterCycleLab />}
+      {activeLab === 'optics' && <CourseOpticsLab />}
+      {activeLab === 'human_body' && <CourseHumanBodyLab />}
     </div>
   );
 }

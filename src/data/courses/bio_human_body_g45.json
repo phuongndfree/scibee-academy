@@ -1,0 +1,156 @@
+{
+  "title_vi": "Hệ Tuần hoàn & Hô hấp Người",
+  "title_en": "Human Circulatory & Respiratory Systems",
+  "strand": "Sinh học",
+  "grades": "Lớp 4–6",
+  "summary": "Hiểu cách tim, phổi và mạch máu phối hợp đưa oxy đi khắp cơ thể và thải CO₂ khi em nghỉ ngơi hay chạy nước rút. Có Lab Tim–Phổi mô phỏng trực tiếp.",
+  "access": "free",
+  "lab": "human_body",
+  "position": 8,
+  "terms": [
+    { "term_id": "t_heart", "term_en": "heart", "ipa": "/hɑːrt/", "term_vi": "tim", "def_vi_simple": "Cơ quan cơ rỗng đóng vai trò máy bơm đẩy máu tuần hoàn liên tục khắp cơ thể.", "example_en": "The heart pumps blood faster during exercise." },
+    { "term_id": "t_lungs", "term_en": "lungs", "ipa": "/lʌŋz/", "term_vi": "phổi", "def_vi_simple": "Hai cơ quan xốp trong lồng ngực nơi oxy đi vào máu và khí CO₂ thoát ra ngoài.", "example_en": "Oxygen enters the blood inside the lungs." },
+    { "term_id": "t_hb_artery", "term_en": "artery", "ipa": "/ˈɑːrtəri/", "term_vi": "động mạch", "def_vi_simple": "Mạch máu đưa máu từ tim đi đến các cơ quan.", "example_en": "Each artery carries blood away from the heart." },
+    { "term_id": "t_hb_vein", "term_en": "vein", "ipa": "/veɪn/", "term_vi": "tĩnh mạch", "def_vi_simple": "Mạch máu đưa máu quay trở về tim.", "example_en": "A vein carries low-oxygen blood back to the heart." },
+    { "term_id": "t_hb_cap", "term_en": "capillary", "ipa": "/ˈkæpəleri/", "term_vi": "mao mạch", "def_vi_simple": "Mạch máu siêu nhỏ thành mỏng giúp trao đổi O₂ và CO₂ với tế bào.", "example_en": "Gas exchange occurs across thin capillary walls." },
+    { "term_id": "t_pulse", "term_en": "heart rate", "ipa": "/hɑːrt reɪt/", "term_vi": "nhịp tim", "def_vi_simple": "Số lần tim co bóp trong một phút (đơn vị: nhịp/phút hoặc BPM).", "example_en": "Resting heart rate is about 72 beats per minute." },
+    { "term_id": "t_hb_resp", "term_en": "breathing rate", "ipa": "/ˈbriːðɪŋ reɪt/", "term_vi": "nhịp thở", "def_vi_simple": "Số lần hít vào và thở ra trong một phút.", "example_en": "Breathing rate rises sharply when you sprint." },
+    { "term_id": "t_rbc", "term_en": "red blood cell", "ipa": "/red blʌd sel/", "term_vi": "hồng cầu", "def_vi_simple": "Tế bào máu mang khí oxy từ phổi đến nuôi mọi mô trong cơ thể.", "example_en": "Each red blood cell transports oxygen." },
+    { "term_id": "t_hb_co2", "term_en": "carbon dioxide", "ipa": "/ˈkɑːrbən daɪˈɒksaɪd/", "term_vi": "khí cacbonic (CO₂)", "def_vi_simple": "Khí thải do tế bào tạo ra khi hô hấp lấy năng lượng, được máu mang về phổi thở ra.", "example_en": "We exhale waste carbon dioxide from our lungs." },
+    { "term_id": "t_hb_diaph", "term_en": "diaphragm", "ipa": "/ˈdaɪəfræm/", "term_vi": "cơ hoành", "def_vi_simple": "Tấm cơ nằm dưới phổi co hạ xuống để hút không khí vào khi hít thở.", "example_en": "The diaphragm moves down when you inhale." }
+  ],
+  "concepts": [
+    { "concept_id": "c_heart_pump", "topic": "The Heart as a Double Pump", "topic_vi": "Tim là máy bơm tuần hoàn" },
+    { "concept_id": "c_vessels", "topic": "Arteries, Veins & Capillaries", "topic_vi": "Hệ thống 3 loại mạch máu" },
+    { "concept_id": "c_exercise", "topic": "Exercise & Oxygen Demand", "topic_vi": "Vận động & Nhu cầu Oxy" },
+    { "concept_id": "c_gas_loop", "topic": "O₂ In, CO₂ Out Loop", "topic_vi": "Vòng trao đổi O₂ và CO₂" }
+  ],
+  "misconceptions": [
+    { "misconception_id": "m_blood_blue", "concept_id": "c_vessels", "label_vi": "Tưởng máu tĩnh mạch thật sự có màu xanh dương", "fix_vi": "Màu xanh trên sơ đồ chỉ là quy ước phân biệt máu ít oxy. Máu người luôn có màu đỏ (đỏ tươi hoặc đỏ sẫm)." },
+    { "misconception_id": "m_heart_only_alone", "concept_id": "c_exercise", "label_vi": "Nghĩ tim đập nhanh lên khi chạy là không liên quan đến phổi", "fix_vi": "Tim và phổi là đội đôi: phổi nạp O₂ nhanh hơn và tim bơm nhanh hơn để giao O₂ tới cơ kịp thời." },
+    { "misconception_id": "m_lungs_store", "concept_id": "c_gas_loop", "label_vi": "Tưởng khí hít vào chỉ chứa oxy tinh khiết 100%", "fix_vi": "Không khí chỉ chứa khoảng 21% oxy (phần lớn là nitơ ~78%)." },
+    { "misconception_id": "m_artery_to_heart", "concept_id": "c_vessels", "label_vi": "Đảo ngược hướng chảy của động mạch và tĩnh mạch", "fix_vi": "Động mạch (Artery) đưa máu ĐI XA tim; tĩnh mạch (Vein) đưa máu QUAY VỀ tim." }
+  ],
+  "questions": [
+    {
+      "question_id": "hq_d1", "stage": "diagnostic", "concept_id": "c_exercise", "term_ids": ["t_pulse", "t_hb_resp"],
+      "stem_en": "Why do both your heart rate and breathing rate increase when you start running?",
+      "stem_vi_hint": "Vì sao cả nhịp tim lẫn nhịp thở đều tăng khi em bắt đầu chạy?",
+      "options": [
+        { "id": "a", "text_en": "Muscles need more oxygen and must clear extra carbon dioxide", "is_correct": true },
+        { "id": "b", "text_en": "The lungs stop exchanging gases while moving", "is_correct": false, "misconception_id": "m_heart_only_alone" },
+        { "id": "c", "text_en": "Blood turns blue in the legs", "is_correct": false, "misconception_id": "m_blood_blue" },
+        { "id": "d", "text_en": "The heart needs to slow blood flow down", "is_correct": false, "misconception_id": "m_artery_to_heart" }
+      ],
+      "explanation_vi": "Cơ bắp cần nhiều năng lượng nên đòi hỏi nhiều O₂ hơn và sinh thêm CO₂; tim và phổi phải tăng tốc đồng bộ."
+    },
+    {
+      "question_id": "hq_d2", "stage": "diagnostic", "concept_id": "c_vessels", "term_ids": ["t_hb_artery", "t_hb_vein"],
+      "stem_en": "Which vessels carry blood away from the heart?",
+      "stem_vi_hint": "Loại mạch nào đưa máu rời khỏi tim?",
+      "options": [
+        { "id": "a", "text_en": "Arteries", "is_correct": true },
+        { "id": "b", "text_en": "Veins", "is_correct": false, "misconception_id": "m_artery_to_heart" },
+        { "id": "c", "text_en": "Lungs", "is_correct": false, "misconception_id": "m_heart_only_alone" },
+        { "id": "d", "text_en": "Diaphragms", "is_correct": false, "misconception_id": "m_heart_only_alone" }
+      ],
+      "explanation_vi": "Động mạch (arteries) luôn mang máu đi ra khỏi tim tới phổi hoặc các cơ quan."
+    },
+    {
+      "question_id": "hq_d3", "stage": "diagnostic", "concept_id": "c_heart_pump", "term_ids": ["t_rbc", "t_heart"],
+      "stem_en": "Which blood component carries oxygen from the lungs to body cells?",
+      "stem_vi_hint": "Thành phần nào trong máu chuyên chở khí oxy từ phổi tới tế bào?",
+      "options": [
+        { "id": "a", "text_en": "Red blood cells", "is_correct": true },
+        { "id": "b", "text_en": "Blue dye particles", "is_correct": false, "misconception_id": "m_blood_blue" },
+        { "id": "c", "text_en": "Solid bone grains", "is_correct": false, "misconception_id": "m_lungs_store" },
+        { "id": "d", "text_en": "Hair fibers", "is_correct": false, "misconception_id": "m_lungs_store" }
+      ],
+      "explanation_vi": "Hồng cầu (red blood cells) có huyết sắc tố hemoglobin giúp gắn và vận chuyển oxy rất hiệu quả."
+    },
+    {
+      "question_id": "hq_d4", "stage": "diagnostic", "concept_id": "c_gas_loop", "term_ids": ["t_lungs", "t_hb_co2"],
+      "stem_en": "Approximately what percentage of the air we breathe in is oxygen?",
+      "stem_vi_hint": "Không khí chúng ta hít vào chứa xấp xỉ bao nhiêu phần trăm là khí oxy?",
+      "options": [
+        { "id": "a", "text_en": "About 21%", "is_correct": true },
+        { "id": "b", "text_en": "100% pure oxygen", "is_correct": false, "misconception_id": "m_lungs_store" },
+        { "id": "c", "text_en": "0% oxygen", "is_correct": false, "misconception_id": "m_lungs_store" },
+        { "id": "d", "text_en": "90% carbon dioxide", "is_correct": false, "misconception_id": "m_lungs_store" }
+      ],
+      "explanation_vi": "Không khí gồm khoảng 78% nitơ, 21% oxy và 1% các khí khác (trong đó có CO₂)."
+    },
+    {
+      "question_id": "hq_p1", "stage": "practice", "concept_id": "c_vessels", "term_ids": ["t_hb_cap", "t_hb_co2"],
+      "stem_en": "In which tiny vessels does oxygen leave the blood to enter muscles while CO₂ enters the blood?",
+      "stem_vi_hint": "Sự trao đổi O₂ và CO₂ trực tiếp với tế bào cơ diễn ra ở mạch nào?",
+      "options": [
+        { "id": "a", "text_en": "Capillaries", "is_correct": true },
+        { "id": "b", "text_en": "Thick main arteries only", "is_correct": false, "misconception_id": "m_artery_to_heart" },
+        { "id": "c", "text_en": "Bones", "is_correct": false, "misconception_id": "m_heart_only_alone" },
+        { "id": "d", "text_en": "Trachea rings", "is_correct": false, "misconception_id": "m_lungs_store" }
+      ],
+      "explanation_vi": "Mao mạch (capillaries) có thành siêu mỏng chỉ 1 lớp tế bào nên O₂ và CO₂ khuếch tán qua lại dễ dàng."
+    },
+    {
+      "question_id": "hq_p2", "stage": "practice", "concept_id": "c_vessels", "term_ids": ["t_hb_vein", "t_rbc"],
+      "stem_en": "Why do science textbooks often draw veins in blue color?",
+      "stem_vi_hint": "Vì sao sách khoa học thường vẽ tĩnh mạch bằng màu xanh dương?",
+      "options": [
+        { "id": "a", "text_en": "Only as a diagram key to distinguish low-oxygen blood returning to the heart", "is_correct": true },
+        { "id": "b", "text_en": "Because human blood literally turns bright blue", "is_correct": false, "misconception_id": "m_blood_blue" },
+        { "id": "c", "text_en": "Because veins carry blue water from the stomach", "is_correct": false, "misconception_id": "m_blood_blue" },
+        { "id": "d", "text_en": "Because red blood cells disappear in veins", "is_correct": false, "misconception_id": "m_blood_blue" }
+      ],
+      "explanation_vi": "Màu xanh chỉ là ký hiệu minh họa. Thực tế máu giàu O₂ màu đỏ tươi, máu ít O₂ màu đỏ sẫm."
+    },
+    {
+      "question_id": "hq_p3", "stage": "practice", "concept_id": "c_exercise", "term_ids": ["t_pulse", "t_heart"],
+      "stem_en": "In our Heart & Lungs Lab, which activity produces the highest blood flow (21 L/min) and heart rate (176 BPM)?",
+      "stem_vi_hint": "Trong Lab Tim & Phổi, hoạt động nào tạo lưu lượng máu cao nhất (21 L/phút) và nhịp tim 176 BPM?",
+      "options": [
+        { "id": "a", "text_en": "Sprinting", "is_correct": true },
+        { "id": "b", "text_en": "Resting", "is_correct": false, "misconception_id": "m_heart_only_alone" },
+        { "id": "c", "text_en": "Sleeping quietly", "is_correct": false, "misconception_id": "m_heart_only_alone" },
+        { "id": "d", "text_en": "Brisk walking", "is_correct": false, "misconception_id": "m_heart_only_alone" }
+      ],
+      "explanation_vi": "Chạy nước rút cần năng lượng tức thời lớn nhất nên tim đập tối đa để cung cấp máu và oxy."
+    },
+    {
+      "question_id": "hq_p4", "stage": "practice", "concept_id": "c_gas_loop", "term_ids": ["t_hb_diaph", "t_lungs"],
+      "stem_en": "When you inhale, how does your diaphragm move to pull fresh air into the lungs?",
+      "stem_vi_hint": "Khi hít vào, cơ hoành chuyển động theo chiều nào để kéo không khí vào phổi?",
+      "options": [
+        { "id": "a", "text_en": "It contracts and flattens downward", "is_correct": true },
+        { "id": "b", "text_en": "It stops moving completely", "is_correct": false, "misconception_id": "m_heart_only_alone" },
+        { "id": "c", "text_en": "It pushes upward to shrink the lungs", "is_correct": false, "misconception_id": "m_lungs_store" },
+        { "id": "d", "text_en": "It leaves the chest cavity", "is_correct": false, "misconception_id": "m_blood_blue" }
+      ],
+      "explanation_vi": "Cơ hoành co hạ xuống làm tăng thể tích lồng ngực, giảm áp suất để hút không khí vào phổi."
+    },
+    {
+      "question_id": "hq_p5", "stage": "practice", "concept_id": "c_heart_pump", "term_ids": ["t_heart", "t_lungs", "t_hb_vein"],
+      "stem_en": "Before being pumped out to leg muscles, where must oxygen-poor blood returning from the body go first?",
+      "stem_vi_hint": "Trước khi được bơm đi nuôi cơ chân, máu nghèo oxy quay về tim phải đi qua cơ quan nào trước?",
+      "options": [
+        { "id": "a", "text_en": "The lungs to pick up fresh oxygen and release CO₂", "is_correct": true },
+        { "id": "b", "text_en": "Straight back down to the feet unchanged", "is_correct": false, "misconception_id": "m_artery_to_heart" },
+        { "id": "c", "text_en": "Into the teeth", "is_correct": false, "misconception_id": "m_heart_only_alone" },
+        { "id": "d", "text_en": "Into the hair follicles", "is_correct": false, "misconception_id": "m_blood_blue" }
+      ],
+      "explanation_vi": "Tim bơm máu nghèo oxy lên phổi để thải CO₂ và nạp thêm O₂ mới trước khi bơm ra vòng tuần hoàn lớn."
+    },
+    {
+      "question_id": "hq_p6", "stage": "practice", "concept_id": "c_gas_loop", "term_ids": ["t_hb_co2", "t_hb_resp"],
+      "stem_en": "Compared to the air you inhale, exhaled air contains…",
+      "stem_vi_hint": "So với không khí hít vào, không khí thở ra chứa…",
+      "options": [
+        { "id": "a", "text_en": "Less oxygen and more carbon dioxide", "is_correct": true },
+        { "id": "b", "text_en": "More oxygen and zero carbon dioxide", "is_correct": false, "misconception_id": "m_lungs_store" },
+        { "id": "c", "text_en": "100% pure oxygen", "is_correct": false, "misconception_id": "m_lungs_store" },
+        { "id": "d", "text_en": "Red blood cells", "is_correct": false, "misconception_id": "m_blood_blue" }
+      ],
+      "explanation_vi": "Cơ thể hấp thụ một phần O₂ để hô hấp và thải ra lượng khí CO₂ tương ứng trong hơi thở ra."
+    }
+  ]
+}
