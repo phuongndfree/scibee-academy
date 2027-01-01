@@ -660,4 +660,65 @@ test.describe('SciBee Academy — E2E Smoke Suite', () => {
     expect(overflow).toBeLessThanOrEqual(2);
     expect(errors).toEqual([]);
   });
+
+  test('18. F-18 Paper Exam: A4 print view with bubble sheet, grade answer string with 4 rules & flow to A4 wrong sheet', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+
+    await page.goto('/');
+    await page.getByRole('tab', { name: /Đề giấy A4/i }).click();
+    await expect(page.getByRole('heading', { name: /In Đề Giấy A4 & Chấm Đề Giấy/i })).toBeVisible();
+    await expect(page.getByText(/Phiếu tô đáp án/i)).toBeVisible();
+    await page.getByRole('button', { name: /^hkiso$/i }).click();
+    const printedCode = ((await page.getByText(/^Mã đề: /).textContent()) ?? '').replace('Mã đề: ', '');
+    expect(printedCode).toMatch(/^K45-Q10-HK-[0-9A-F]{8}$/);
+    await page.getByRole('button', { name: /^iksc$/i }).click();
+
+    // Switch to Grader mode, enter a 10-question answer string, grade with HKISO rule
+    await page.getByRole('button', { name: /2\. Chấm Đề Giấy/i }).click();
+    const gradeButton = page.getByRole('button', { name: /Chấm điểm & Lưu Phiếu câu sai A4/i });
+    const savedCount = () =>
+      page.evaluate(() => JSON.parse(localStorage.getItem('scibee_attempts_v1') || '[]').length);
+    await expect(gradeButton).toBeDisabled(); // blank sheet
+
+    // A code from a paper the bank no longer yields blocks grading; the printed one restores its rule
+    await page.locator('#paper-code-input').fill('K45-Q10-HK-00000000');
+    await page.locator('#paper-answer-input').fill('ABCDA');
+    await expect(page.getByRole('alert')).toContainText(/không khớp/i);
+    await expect(gradeButton).toBeDisabled();
+    await page.locator('#paper-code-input').fill(printedCode);
+    await expect(page.getByText(/Khớp với tờ đề đã in/i)).toBeVisible();
+
+    await page.locator('#paper-answer-input').fill('1A 2B C D');
+    await expect(page.getByText(/Không đọc được: C, D/)).toBeVisible();
+    await expect(gradeButton).toBeDisabled();
+    await page.locator('#paper-answer-input').fill('A B C D A - C D A B');
+    await expect(page.getByText('Đã chọn: 9/10')).toBeVisible();
+    await expect(page.getByText('Bỏ trống: 1')).toBeVisible();
+    await gradeButton.click();
+    await expect(page.getByText(/Đã chấm xong & lưu vào lịch sử Góc Ba Mẹ/i)).toBeVisible();
+    await expect(gradeButton).toBeDisabled(); // no duplicate attempt
+    expect(await savedCount()).toBe(1);
+
+    // Another paper must not keep the previous result on screen
+    await page.locator('#paper-code-input').fill('');
+    await page.getByRole('button', { name: 'Chuyên đề', exact: true }).click();
+    await expect(page.getByText(/Đã chấm xong & lưu/i)).toHaveCount(0);
+    await page.getByRole('button', { name: '10 câu', exact: true }).click();
+    await page.locator('#paper-answer-input').fill('A B C D A - C D A B');
+    await gradeButton.click();
+
+    // Jump straight to Parent Corner A4 sheet & check mobile overflow
+    await page.getByRole('button', { name: /Mở Phiếu câu sai A4/i }).click();
+    await page.getByRole('button', { name: /Mở nhanh bằng PIN/i }).click();
+    await expect(page.getByText(/Tự động gom câu sai từ lần thi gần nhất/i)).toBeVisible();
+
+    await page.getByRole('tab', { name: /Đề giấy A4/i }).click();
+    await page.setViewportSize({ width: 390, height: 844 });
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth
+    );
+    expect(overflow).toBeLessThanOrEqual(2);
+    expect(errors).toEqual([]);
+  });
 });

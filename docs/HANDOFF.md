@@ -1,9 +1,9 @@
 # HANDOFF — SciBee Academy (Single Source of Truth)
 
-- **Updated:** `2027-01-01` · **Round:** `18` · **Status:** `OK`
+- **Updated:** `2027-01-01` · **Round:** `19` · **Status:** `OK`
 - **Repo:** `https://github.com/phuongndfree/scibee-academy` (`main`) · **Live:** `https://anbeescience.com` *(cũ: `https://phuongndfree.github.io/scibee-academy/`)*
 - **Supabase Project ID:** `gnknstycuylfxrxvuowj` (`ap-southeast-1`, Security Advisor: `0` SQL/RLS lints)
-- **Last Completed:** Hoàn tất **`F-32` (Round 18)** — **Hermes CLI** hoàn thiện & Antigravity kiểm tra chéo **8 Lab & 8 Khóa học** (`optics` + `human_body`: sửa nhãn tuần hoàn phổi, hình học tia bóng tam giác đồng dạng, thêm 7 unit test Vitest, cập nhật E2E `15/15`), áp dụng migration **`009_courses_8labs.sql`** (`6 → 8` courses `published`, `0` SQL/RLS lints), đồng thời đưa **Banner V3 linh vật ong SciBee** (`public/hero-scibee-v3.jpg`, `65 KB`), font **`Be Vietnam Pro`** và số liệu Cloud thật (`37` bộ đề · `1.138+` câu · `601` từ điển) lên `HomeView` & `VietQrModal`.
+- **Last Completed:** Hoàn tất **`F-33` (Round 19)** — **Hermes CLI** & Antigravity tích hợp xong **2 nhánh còn dở cuối cùng của Châu**: **`F-18`** (*In đề giấy A4 kèm phiếu tô & Chấm Đề Giấy 4 luật* tại `#paper`, polish chịu câu English-only & mobile `390px`, Test 18 E2E PASS) và **`F-11-Chau-B2`** (`+80` câu `draft` Khối 2–3/6–7 + `+49` từ vựng mới `0` trùng Cloud + 80 `skill_nodes`). Tổng Cloud đạt **`1.243` câu (`1.138 approved`, `105 draft`), `41` bộ đề (`37 open`, `4 closed`), `650` từ điển, `8` khóa học & `8` Lab**.
 - **ĐỌC TRƯỚC (tiết kiệm token, KHÔNG scan toàn repo):** `docs/HANDOFF.md` → `docs/PROGRESS_TRACKER.md` → `docs/KNOWLEDGE_MINING_LEDGER.md`.
 
 ---
@@ -12,9 +12,9 @@
 
 | Hạng mục | Số lượng trên Cloud |
 | :--- | :---: |
-| `public.questions` | **`1.163`** (**`1.138` `approved`, `25` `draft`** — `24` Wave 1 `reconstructed` + `1` ASMO2020 còn lại) |
+| `public.questions` | **`1.243`** (**`1.138` `approved`, `105` `draft`** — `24` Wave 1 `reconstructed` + `1` ASMO2020 + `80` `F-11-Chau-B2`) |
 | `public.exam_sets` | **`41` bộ** (**`37` `is_open = true`, `4` `is_open = false`** chờ duyệt `draft` trong `#admin`, `0` trùng/khuyết slot) |
-| `public.glossary_terms` | **`601`** (`+7` từ mới từ ASMO 2020 Wave 1) |
+| `public.glossary_terms` | **`650`** (`+49` từ mới từ `F-11-Chau-B2`, `0` trùng Cloud) |
 | `public.courses` | **`8` published** (đủ 5 trụ cột + **8 Lab tương tác**, migration `009`) |
 
 - **37 bộ đề đang mở live miễn phí (0 lỗ hổng slot) + 4 bộ chờ duyệt `draft` trong `#admin`:**
