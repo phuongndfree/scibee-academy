@@ -10,6 +10,8 @@ import { CoursePhotosynthesisLab } from './CoursePhotosynthesisLab';
 import { CourseLeverLab } from './CourseLeverLab';
 import { CourseSeparationLab } from './CourseSeparationLab';
 import { CourseWaterCycleLab } from './CourseWaterCycleLab';
+import { CourseOpticsLab } from './CourseOpticsLab';
+import { CourseHumanBodyLab } from './CourseHumanBodyLab';
 import { EclipseLab } from '../labs/EclipseLab';
 
 const STEPS = [
@@ -199,6 +201,8 @@ export function CoursePlayer({ course, onBack }: { course: Course; onBack: () =>
           {course.lab === 'eclipse' && <EclipseLab />}
           {course.lab === 'separation' && <CourseSeparationLab />}
           {course.lab === 'water_cycle' && <CourseWaterCycleLab />}
+          {course.lab === 'optics' && <CourseOpticsLab />}
+          {course.lab === 'human_body' && <CourseHumanBodyLab />}
           {course.lab === 'none' && (
             <div className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-5 space-y-3">
               <h2 className="text-lg font-black text-[var(--ink)]">Tóm tắt các khái niệm cốt lõi</h2>

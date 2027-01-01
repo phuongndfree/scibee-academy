@@ -16,7 +16,7 @@ export const QuestionSchema = z.object({
   strandLabel: z.string().min(1),
   level: z.enum(['L1', 'L2', 'L3']),
   tags: z.array(z.string().min(1)).min(1),
-  labTarget: z.enum(['circuit', 'lever', 'eclipse', 'photosynthesis', 'separation', 'water_cycle']).optional(),
+  labTarget: z.enum(['circuit', 'lever', 'eclipse', 'photosynthesis', 'separation', 'water_cycle', 'optics', 'human_body']).optional(),
   labBtnLabel: z.string().optional(),
   enHtml: z.string().min(5),
   viText: z.string().min(5),

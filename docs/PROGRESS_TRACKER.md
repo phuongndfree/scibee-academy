@@ -2,7 +2,7 @@
 
 > **Rule (Mandatory):** Every time a task is completed, update its checkbox `[x]`, record the exact **Verification Proof** (test suite / SQL count / HTTP status / screenshot), and link the commit or PR. Never mark a task `[x]` without running `npm run verify` (or the relevant cloud check).
 
-**Last Updated:** 2026-12-31 · **Live URL:** https://phuongndfree.github.io/scibee-academy/
+**Last Updated:** 2027-01-01 · **Live URL:** https://anbeescience.com *(dự phòng: https://phuongndfree.github.io/scibee-academy/)*
 
 ---
 
@@ -78,6 +78,7 @@
 | [x] | `F-29` | Polish `#admin` theo Round 7 audit của Hermes (nút tắt trên Dashboard, reset sticky `cmsExamSetId`, đổi nhãn lọc trùng, sticky header/footer modal sửa câu) | PR `#24` merged (`8cdfd901`), live Playwright check PASS |
 | [x] | `F-30` | Kiểm định DeepSeek 100% kho câu (`760/760` câu, **`0` `P0_WRONG_KEY`**, vá hết `13` lỗi P0/P1 Phase-1 + các lỗi Round 7/batch trước đó) + Phục dựng & kiểm tra chéo **F-26 Wave 3–6 (`+186` câu)** → **`31/31` bộ đề mở live (`946/946` `approved`, `0` `draft`, `0` trùng/khuyết slot)** | SQL verify `gnknstycuylfxrxvuowj`: `total=946, approved=946, draft=0, open_sets=31, closed_sets=0, dup_slots=0` |
 | [x] | `F-31` | **Tri-Source Mining Round 17 (`#12 ASMO 2014` + `#9 IMSO 19–22` + `#2 HKISO 2–3 QT`)**: Hermes DeepSeek rút & làm giàu + Antigravity kiểm tra chéo 100%; nạp Wave 1 (`90` câu: `66 past_paper approved` + `24 reconstructed draft`, mở live `IMSO-2425`) + Wave 2 (`77/77 past_paper approved`, 0 trùng Cloud, mở live `HKISO Primary 2–3 Practice Set 1–3` & `Sprint 4`) | SQL verify `gnknstycuylfxrxvuowj`: `total_questions=1163, approved=1138, draft=25, total_sets=41, open_sets=37, closed_sets=4`, `0 missing_vocab` |
+| [x] | `F-32` | **Đóng gói 8-Lab & 8 Khóa học + Banner V3 Ong SciBee (Round 18)**: Hermes hoàn thiện sửa nhãn sinh học `CourseHumanBodyLab`, hình học tia bóng `CourseOpticsLab`, thêm 7 unit test (`courses.test.ts`), cập nhật `e2e/smoke.spec.ts` (`8` Lab / `8` khóa, sửa selector Test 13 `Khối 2`); migration `009_courses_8labs.sql` seed khóa `#7–#8` lên Cloud; tích hợp `public/hero-scibee-v3.jpg` (`65 KB`), font `Be Vietnam Pro` & số liệu Cloud thật (`37` bộ đề / `1.138+` câu / `601` từ điển) | Cloud `009` (`8/8` courses, `0` SQL/RLS lints); `npm run verify` (`18/18` files, `128/128` tests, build green); Playwright E2E `15/15` smoke tests PASS |
 
 ---
 

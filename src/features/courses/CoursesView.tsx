@@ -7,38 +7,24 @@ import phyLeverRaw from '../../data/courses/phy_lever_g45.json';
 import spaEclipseRaw from '../../data/courses/spa_eclipse_g45.json';
 import cheMixturesRaw from '../../data/courses/che_mixtures_g45.json';
 import earWaterCycleRaw from '../../data/courses/ear_water_cycle_g45.json';
+import phyOpticsRaw from '../../data/courses/phy_optics_g45.json';
+import bioHumanBodyRaw from '../../data/courses/bio_human_body_g45.json';
 import { CoursePlayer } from './CoursePlayer';
 
 const AVAILABLE_COURSES: Course[] = [
-  {
-    id: 'mach-dien-co-ban',
-    ...(sampleCircuitRaw as unknown as CourseContent),
-  },
-  {
-    id: 'quang-hop-thoat-hoi-nuoc',
-    ...(bioPhotosynthesisRaw as unknown as CourseContent),
-  },
-  {
-    id: 'luc-don-bay-archimedes',
-    ...(phyLeverRaw as unknown as CourseContent),
-  },
-  {
-    id: 'he-mat-troi-nhat-thuc-pha-trang',
-    ...(spaEclipseRaw as unknown as CourseContent),
-  },
-  {
-    id: 'hon-hop-hoa-tan-tach-chat',
-    ...(cheMixturesRaw as unknown as CourseContent),
-  },
-  {
-    id: 'vong-tuan-hoan-nuoc-khi-hau',
-    ...(earWaterCycleRaw as unknown as CourseContent),
-  },
+  { id: 'mach-dien-co-ban', ...(sampleCircuitRaw as unknown as CourseContent) },
+  { id: 'quang-hop-thoat-hoi-nuoc', ...(bioPhotosynthesisRaw as unknown as CourseContent) },
+  { id: 'luc-don-bay-archimedes', ...(phyLeverRaw as unknown as CourseContent) },
+  { id: 'he-mat-troi-nhat-thuc-pha-trang', ...(spaEclipseRaw as unknown as CourseContent) },
+  { id: 'hon-hop-hoa-tan-tach-chat', ...(cheMixturesRaw as unknown as CourseContent) },
+  { id: 'vong-tuan-hoan-nuoc-khi-hau', ...(earWaterCycleRaw as unknown as CourseContent) },
+  { id: 'anh-sang-phan-xa-khuc-xa', ...(phyOpticsRaw as unknown as CourseContent) },
+  { id: 'he-tuan-hoan-ho-hap-nguoi', ...(bioHumanBodyRaw as unknown as CourseContent) },
 ].sort((a, b) => a.position - b.position);
 
 const UPCOMING_COURSES = [
-  { title: 'Ánh sáng, Phản xạ & Thấu kính', strand: 'Vật lý', grades: 'Lớp 5–7', wave: 'Giai đoạn 2 · Mở rộng IMSO' },
-  { title: 'Tế bào & Cơ thể người chuyên sâu IMSO', strand: 'Sinh học', grades: 'Lớp 5–7', wave: 'Giai đoạn 2 · Mở rộng IMSO' },
+  { title: 'Điện từ & Nam châm điện IMSO', strand: 'Vật lý', grades: 'Lớp 5–7', wave: 'Giai đoạn 2 · Mở rộng IMSO' },
+  { title: 'Di truyền & Vi sinh học THCS', strand: 'Sinh học', grades: 'Lớp 6–8', wave: 'Giai đoạn 2 · Mở rộng IMSO' },
 ];
 
 export function CoursesView() {

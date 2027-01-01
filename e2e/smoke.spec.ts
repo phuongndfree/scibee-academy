@@ -51,12 +51,12 @@ test.describe('SciBee Academy — E2E Smoke Suite', () => {
     expect(errors).toEqual([]);
   });
 
-  test('3. Interactive Labs: 6 labs across all 5 strands render cleanly', async ({ page }) => {
+  test('3. Interactive Labs: 8 labs across all 5 strands render cleanly', async ({ page }) => {
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
 
     await page.goto('/');
-    await page.getByRole('tab', { name: /6 Lab tương tác/i }).click();
+    await page.getByRole('tab', { name: /8 Lab tương tác/i }).click();
     await expect(page.getByText('6.00 W').first()).toBeVisible();
 
     await page.getByRole('button', { name: /Bóng B1/i }).click();
@@ -74,6 +74,12 @@ test.describe('SciBee Academy — E2E Smoke Suite', () => {
 
     await page.getByRole('button', { name: /Vòng tuần hoàn Nước/i }).click();
     await expect(page.getByRole('heading', { name: /Lab Trái đất: Vòng tuần hoàn Nước/i })).toBeVisible();
+
+    await page.getByRole('button', { name: /Quang học/i }).click();
+    await expect(page.getByRole('heading', { name: /Lab Quang học/i })).toBeVisible();
+
+    await page.getByRole('button', { name: /Tim & Phổi/i }).click();
+    await expect(page.getByRole('heading', { name: /Lab Sinh học: Tim & Phổi/i })).toBeVisible();
     expect(errors).toEqual([]);
   });
 
@@ -203,13 +209,15 @@ test.describe('SciBee Academy — E2E Smoke Suite', () => {
     expect(errors).toEqual([]);
   });
 
-  test('11. Sponsor Blitz: 6 courses visible, Separation Lab magnet success, Topic Practice + HKISO rule', async ({ page }) => {
+  test('11. Sponsor Blitz: 8 courses visible, Separation Lab magnet success, Topic Practice + HKISO rule', async ({ page }) => {
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
 
     await page.goto('/');
     await page.getByRole('tab', { name: /Khóa học/i }).click();
-    await expect(page.locator('[data-course-id]')).toHaveCount(6);
+    await expect(page.locator('[data-course-id]')).toHaveCount(8);
+    await expect(page.locator('[data-course-id="anh-sang-phan-xa-khuc-xa"]')).toBeVisible();
+    await expect(page.locator('[data-course-id="he-tuan-hoan-ho-hap-nguoi"]')).toBeVisible();
 
     await page.locator('[data-course-id="hon-hop-hoa-tan-tach-chat"]').getByRole('button', { name: /Vào học miễn phí/i }).click();
     await page.getByRole('button', { name: /2\. Lab/i }).click();
@@ -421,9 +429,9 @@ test.describe('SciBee Academy — E2E Smoke Suite', () => {
       await page.getByRole('button', { name: /Mở khóa Góc Ba Mẹ/i }).click();
       await expect(page.getByText(/aluminium foil/i)).toBeVisible();
 
-      // Verify Grade 2-3 band isolates LIVE-G23-01
+      // Verify Grade 2 filter isolates LIVE-G23-01
       await page.getByRole('tab', { name: /Thi thử & Luyện đề/i }).click();
-      await page.getByRole('button', { name: /^Khối 2–3 \(/ }).click();
+      await page.getByRole('button', { name: /^Khối 2 \(/ }).click();
       await page.getByRole('button', { name: /Bắt đầu làm bài ngay/i }).click();
       await page.getByRole('button', { name: /Vào làm luôn/i }).click();
       await expect(page.getByText(/Grade 2 approved plant root question/i)).toBeVisible();

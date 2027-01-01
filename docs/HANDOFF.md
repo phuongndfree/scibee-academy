@@ -1,9 +1,9 @@
 # HANDOFF — SciBee Academy (Single Source of Truth)
 
-- **Updated:** `2026-12-31` · **Round:** `17` · **Status:** `OK`
+- **Updated:** `2027-01-01` · **Round:** `18` · **Status:** `OK`
 - **Repo:** `https://github.com/phuongndfree/scibee-academy` (`main`) · **Live:** `https://anbeescience.com` *(cũ: `https://phuongndfree.github.io/scibee-academy/`)*
 - **Supabase Project ID:** `gnknstycuylfxrxvuowj` (`ap-southeast-1`, Security Advisor: `0` SQL/RLS lints)
-- **Last Completed:** Hoàn tất **Tri-Source Mining Round 17** (`+167` câu, `+8` bộ đề): **Wave 1** (`#12 ASMO 2014 L2/L3` + `#9 IMSO 19–22 Theory 1`: `90` câu = `66 past_paper approved` + `24 reconstructed draft`, mở live `IMSO-2425`) + **Wave 2** (`#2 HKISO 2–3 QT`: `77/77 past_paper approved`, 0 trùng Cloud, mở live cả 4 bộ `Set 1–3` & `Sprint 4`). Tổng Cloud đạt **`1.163` câu (`1.138 approved`, `25 draft`), `41` bộ đề (`37 open`, `4 closed`), `601` từ điển**.
+- **Last Completed:** Hoàn tất **`F-32` (Round 18)** — **Hermes CLI** hoàn thiện & Antigravity kiểm tra chéo **8 Lab & 8 Khóa học** (`optics` + `human_body`: sửa nhãn tuần hoàn phổi, hình học tia bóng tam giác đồng dạng, thêm 7 unit test Vitest, cập nhật E2E `15/15`), áp dụng migration **`009_courses_8labs.sql`** (`6 → 8` courses `published`, `0` SQL/RLS lints), đồng thời đưa **Banner V3 linh vật ong SciBee** (`public/hero-scibee-v3.jpg`, `65 KB`), font **`Be Vietnam Pro`** và số liệu Cloud thật (`37` bộ đề · `1.138+` câu · `601` từ điển) lên `HomeView` & `VietQrModal`.
 - **ĐỌC TRƯỚC (tiết kiệm token, KHÔNG scan toàn repo):** `docs/HANDOFF.md` → `docs/PROGRESS_TRACKER.md` → `docs/KNOWLEDGE_MINING_LEDGER.md`.
 
 ---
@@ -15,7 +15,7 @@
 | `public.questions` | **`1.163`** (**`1.138` `approved`, `25` `draft`** — `24` Wave 1 `reconstructed` + `1` ASMO2020 còn lại) |
 | `public.exam_sets` | **`41` bộ** (**`37` `is_open = true`, `4` `is_open = false`** chờ duyệt `draft` trong `#admin`, `0` trùng/khuyết slot) |
 | `public.glossary_terms` | **`601`** (`+7` từ mới từ ASMO 2020 Wave 1) |
-| `public.courses` | `6` published (đủ 5 trụ cột) |
+| `public.courses` | **`8` published** (đủ 5 trụ cột + **8 Lab tương tác**, migration `009`) |
 
 - **37 bộ đề đang mở live miễn phí (0 lỗ hổng slot) + 4 bộ chờ duyệt `draft` trong `#admin`:**
   - **HKISO (`31` bộ mở):** `27` bộ gốc + `4` bộ mới từ `#2 HKISO 2–3 QT` (`Practice Set 1–3` × `20`, `Practice Sprint 4` × `17`, 100% `approved`, `0` trùng Cloud).
@@ -50,6 +50,6 @@
 ## 4. Quy tắc Bắt buộc (Guardrails)
 
 - **Windows PowerShell 5.1:** KHÔNG có `git.exe`, KHÔNG dùng `??` hoặc `&&`. Dùng `C:\Users\phuon\.gemini\config\plugins\github\skills\github\scripts\gh.cmd api` và Python qua `@' ... '@ | python -`.
-- **Cấm đẩy lên Git:** các file local 8-Lab chưa đẩy (`optics`, `human_body`, `HomeView.tsx`...), file `.pdf`, link `drive.google.com`, watermark.
+- **Cấm đẩy lên Git:** file `.env.production`, file `.pdf`, link `drive.google.com`, watermark. *(Toàn bộ 8-Lab & 8 Khóa học đã hoàn tất và merge sạch vào `main` ở Round 18 / `F-32`.)*
 - **Phân vùng:** 0% chồng lấn với Agent của Châu (`content-staging/questions/*`, `content-staging/glossary/*`, `src/features/paper/**`).
 - **Tư duy bắt buộc:** Áp dụng rule toàn cục `critical-first-principles`.

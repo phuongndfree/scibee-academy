@@ -39,6 +39,8 @@ const LAB_BTN_LABELS: Record<LabId, string> = {
   photosynthesis: '🌿 Thử ngay Lab Quang hợp',
   separation: '🧪 Thử ngay Lab Tách chất',
   water_cycle: '💧 Thử ngay Lab Vòng tuần hoàn Nước',
+  optics: '🔦 Thử ngay Lab Quang học',
+  human_body: '🫀 Thử ngay Lab Tim & Phổi',
 };
 
 export function mapDbQuestionRow(row: DbQuestionRow): Question | null {

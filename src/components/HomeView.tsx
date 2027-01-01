@@ -41,58 +41,71 @@ export function HomeView({ config, onNavigate, onOpenQr, onOpenPrivacy }: HomeVi
 
   return (
     <div className="space-y-6 animate-fade-in">
-      {/* Hero Section (100% B2C parent/student polished) */}
-      <section
-        className="relative overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--card)] p-6 sm:p-10 shadow-sm"
-        style={{
-          backgroundImage:
-            'radial-gradient(circle at 90% 10%, var(--amber-soft), transparent 40%), radial-gradient(circle at 8% 92%, var(--primary-soft), transparent 42%)',
-        }}
-      >
-        <div className="max-w-3xl space-y-4">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--primary)] bg-[var(--primary-soft)] px-3 py-1 text-xs font-bold text-[var(--primary)]">
-            <Sparkles size={13} /> Khối 4–5 · Chuyên sâu VANDA &amp; IKSC 2027
+      {/* Hero Section — Banner V3 (SciBee Mascot) + Clean Split Typography */}
+      <section className="relative overflow-hidden rounded-3xl border border-[var(--border)] bg-[#FFFBF2] dark:bg-[var(--card)] shadow-sm">
+        {/* Desktop background artwork (right-aligned mascot) */}
+        <img
+          src={`${import.meta.env.BASE_URL}hero-scibee-v3.jpg`}
+          alt="Linh vật ong khoa học SciBee bên bàn thí nghiệm mạch điện, đòn bẩy và quang hợp"
+          className="hidden lg:block pointer-events-none absolute inset-0 h-full w-full object-cover object-right select-none"
+        />
+        <div className="hero-scibee-overlay hidden lg:block pointer-events-none absolute inset-0" aria-hidden="true" />
+
+        <div className="relative z-10 p-6 sm:p-10 lg:p-12 lg:max-w-[62%] space-y-5">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--primary)]/30 bg-[var(--card)]/90 px-3 py-1 text-xs font-bold text-[var(--primary)] shadow-2xs backdrop-blur-xs">
+            <Sparkles size={13} /> Lớp 2–7 · 37 bộ đề HKISO · IKSC · IMSO · ASMO mở miễn phí
           </span>
-          <h1 className="text-3xl sm:text-4xl font-black leading-tight tracking-tight text-[var(--ink)]">
+          <h1 className="text-3xl sm:text-4xl lg:text-[2.65rem] font-black leading-[1.15] tracking-tight text-[var(--ink)]">
             Khoa học bằng Tiếng Anh:{' '}
             <span className="bg-gradient-to-r from-blue-600 to-cyan-500 bg-clip-text text-transparent">
               Đa số bố mẹ đứng hình
             </span>{' '}
             — con lại hiểu sâu nhờ mô phỏng thật!
           </h1>
-          <p className="text-sm sm:text-base leading-relaxed text-[var(--ink-soft)]">
-            Thay vì học vẹt file PDF khô khan, <strong>{config.brandName}</strong> giúp học sinh tự tay kéo mô phỏng{' '}
-            <strong>Mạch điện, Đòn bẩy, Nhật thực</strong>, chạm dịch &amp; nghe phát âm thuật ngữ khoa học ngay trong đề,
-            và tự xuất <strong>Phiếu câu làm sai in A4</strong> cho con ôn lại cùng bố mẹ.
+          <p className="text-sm sm:text-base leading-relaxed text-[var(--ink-soft)] max-w-2xl">
+            Thay vì học vẹt file PDF khô khan, <strong>{config.brandName}</strong> giúp con tự tay kéo mô phỏng{' '}
+            <strong>Mạch điện, Đòn bẩy, Quang học, Tim–Phổi, Nhật thực</strong>, chạm dịch &amp; nghe phát âm{' '}
+            <strong>601 thuật ngữ</strong> ngay trong đề, và tự xuất <strong>Phiếu câu làm sai in A4</strong>.
           </p>
 
           <div className="flex flex-wrap gap-3 pt-1">
             <button
               type="button"
-              onClick={() => onNavigate('diagnostic')}
-              className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 px-5 py-3 text-sm font-extrabold text-white shadow-md hover:opacity-95 cursor-pointer"
-            >
-              <Zap size={17} /> Test nhanh 5 phút (6 câu)
-            </button>
-            <button
-              type="button"
               onClick={() => onNavigate('exam')}
-              className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 px-5 py-3 text-sm font-extrabold text-white shadow-md hover:opacity-95 cursor-pointer"
+              className="inline-flex items-center gap-2 rounded-xl bg-blue-600 hover:bg-blue-700 px-5 py-3 text-sm font-extrabold text-white shadow-md transition cursor-pointer"
             >
               <BookOpenCheck size={17} /> Làm đề thi thử miễn phí
             </button>
             <button
               type="button"
-              onClick={() => onNavigate('labs')}
-              className="inline-flex items-center gap-2 rounded-xl border border-[var(--cyan)] bg-[var(--cyan-soft)] px-5 py-3 text-sm font-bold text-[var(--cyan)] hover:opacity-90 cursor-pointer"
+              onClick={() => onNavigate('diagnostic')}
+              className="inline-flex items-center gap-2 rounded-xl bg-amber-500 hover:bg-amber-600 px-5 py-3 text-sm font-extrabold text-white shadow-sm transition cursor-pointer"
             >
-              <Atom size={17} /> Thử 6 Lab đủ 5 trụ cột
+              <Zap size={17} /> Test nhanh 5 phút (6 câu)
+            </button>
+            <button
+              type="button"
+              onClick={() => onNavigate('labs')}
+              className="inline-flex items-center gap-2 rounded-xl border border-[var(--border-strong)] bg-[var(--card)]/90 px-4 py-3 text-sm font-bold text-[var(--ink)] hover:border-[var(--primary)] hover:text-[var(--primary)] transition cursor-pointer"
+            >
+              <Atom size={17} /> Thử 8 Lab đủ 5 trụ cột
             </button>
           </div>
 
-          <p className="text-xs text-[var(--muted)]">
-            ✓ 6 khóa học 4 bước miễn phí &nbsp;·&nbsp; ✓ 4 luật chấm Olympic (IKSC, VANDA, HKISO, PIMSO) &nbsp;·&nbsp; ✓ 230+ thuật ngữ song ngữ chạm-dịch
+          <p className="text-xs font-medium text-[var(--muted)]">
+            ✓ 37 bộ đề mở live (1.138+ câu kiểm định) &nbsp;·&nbsp; ✓ 8 khóa học &amp; 8 Lab đủ 5 trụ cột &nbsp;·&nbsp; ✓ 601 thuật ngữ song ngữ chạm-dịch
           </p>
+        </div>
+
+        {/* Mobile / tablet mascot preview */}
+        <div className="lg:hidden px-6 pb-6">
+          <div className="overflow-hidden rounded-2xl border border-[var(--border)] bg-[#E8F3FF] shadow-xs">
+            <img
+              src={`${import.meta.env.BASE_URL}hero-scibee-v3.jpg`}
+              alt="Linh vật ong khoa học SciBee"
+              className="h-full w-full aspect-[16/10] object-cover object-[86%_center]"
+            />
+          </div>
         </div>
       </section>
 
@@ -102,12 +115,12 @@ export function HomeView({ config, onNavigate, onOpenQr, onOpenPrivacy }: HomeVi
           {
             icon: <Volume2 size={20} className="text-blue-600" />,
             title: 'Chạm-dịch & phát âm',
-            desc: '230+ thuật ngữ Lý–Hóa–Sinh–Trái đất–Thiên văn tích hợp ngay trong đề thi và 6 khóa học 4 bước.',
+            desc: '601 thuật ngữ Lý–Hóa–Sinh–Trái đất–Thiên văn tích hợp ngay trong đề thi và 8 khóa học 4 bước.',
           },
           {
             icon: <Atom size={20} className="text-cyan-600" />,
-            title: '6 Lab đủ 5 trụ cột',
-            desc: 'Mạch điện, Đòn bẩy, Nhật thực, Quang hợp, Tách hỗn hợp & Vòng tuần hoàn Nước.',
+            title: '8 Lab đủ 5 trụ cột',
+            desc: 'Mạch điện, Đòn bẩy, Quang học Snell, Nhật thực, Quang hợp, Tim–Phổi, Tách hỗn hợp & Vòng tuần hoàn Nước.',
           },
           {
             icon: <FileDown size={20} className="text-emerald-600" />,

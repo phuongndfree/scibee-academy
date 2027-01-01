@@ -259,7 +259,7 @@ export function App() {
           </Suspense>
         )}
         {tab === 'labs' && (
-          <Suspense fallback={<LazyFallback label="Đang tải 6 Lab tương tác..." />}>
+          <Suspense fallback={<LazyFallback label="Đang tải 8 Lab tương tác..." />}>
             <LabsView activeLab={activeLab} onSelectLab={setActiveLab} />
           </Suspense>
         )}
