@@ -16,6 +16,8 @@ export interface DbGlossaryRow {
   strand: string;
   explain_vi: string;
   example_vi: string;
+  explain_en?: string | null;
+  example_en?: string | null;
 }
 
 export interface PublishedCatalog {
@@ -56,6 +58,8 @@ export function mapDbGlossaryRow(row: DbGlossaryRow): [string, GlossaryEntry] {
       strand: row.strand,
       explain: row.explain_vi,
       example: row.example_vi,
+      explainEn: row.explain_en?.trim() || undefined,
+      exampleEn: row.example_en?.trim() || undefined,
     },
   ];
 }
