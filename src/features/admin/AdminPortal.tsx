@@ -101,7 +101,7 @@ export function AdminPortal({ config, onExit, onGlobalConfigUpdated }: AdminPort
     return (
       <div className="mx-auto max-w-md space-y-4 py-10 px-4">
         <button type="button" onClick={onExit} className="inline-flex items-center gap-1 text-xs font-bold text-[var(--muted)] hover:text-[var(--ink)] cursor-pointer">
-          <ArrowLeft size={14} /> Về trang SciBee B2C
+          <ArrowLeft size={14} /> Về trang ANBEE Science B2C
         </button>
         <div className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-6 shadow-sm space-y-4">
           <div className="flex items-center gap-2.5">
@@ -109,7 +109,7 @@ export function AdminPortal({ config, onExit, onGlobalConfigUpdated }: AdminPort
               <ShieldCheck size={20} />
             </div>
             <div>
-              <h1 className="text-lg font-black text-[var(--ink)]">Cổng Quản trị SciBee</h1>
+              <h1 className="text-lg font-black text-[var(--ink)]">Cổng Quản trị ANBEE Science</h1>
               <p className="text-[11px] text-[var(--muted)]">Bảo vệ bằng Supabase Auth + RLS</p>
             </div>
           </div>
@@ -155,7 +155,7 @@ export function AdminPortal({ config, onExit, onGlobalConfigUpdated }: AdminPort
         <div className="mx-auto max-w-6xl flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2.5">
             <ShieldCheck className="text-[var(--primary)]" size={20} />
-            <span className="font-black text-sm text-[var(--ink)]">SciBee Admin</span>
+            <span className="font-black text-sm text-[var(--ink)]">ANBEE Science Admin</span>
             <span className="rounded-full bg-[var(--primary-soft)] px-2 py-0.5 text-[10px] font-extrabold text-[var(--primary)] uppercase">
               {session.role}
             </span>

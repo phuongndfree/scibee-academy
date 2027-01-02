@@ -99,7 +99,7 @@ export function Header({
               className="inline-flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-blue-600 to-indigo-600 px-3 py-1.5 text-xs font-extrabold text-white shadow-sm hover:opacity-95 cursor-pointer"
             >
               <Sparkles size={13} />
-              Giữ suất 249K
+              Chọn gói học
             </button>
           </div>
         </div>

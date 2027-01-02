@@ -161,6 +161,7 @@ export async function saveOrder(order: PreSaleOrder): Promise<SaveOrderResult> {
       amount: current.amount,
       ref_code: current.refCode || null,
       status: 'pending_transfer',
+      package_code: current.packageCode ?? '',
     };
 
     let { error } = await supabase.from('orders').insert({ ...row, household_id: householdId });

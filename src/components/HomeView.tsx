@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Atom, BookOpenCheck, CheckCircle2, FileDown, ShieldCheck, Sparkles, Volume2, Zap } from 'lucide-react';
 import type { AppTab, SiteConfig } from '../types';
-import { DELIVERY_WAVES, formatVnd } from '../config/site';
+import { PricingSection } from './PricingSection';
 import { getRefCodeFromUrl, saveLead } from '../lib/storage';
 import { ConsentFields } from './ConsentFields';
 
@@ -10,9 +10,13 @@ interface HomeViewProps {
   onNavigate: (tab: AppTab) => void;
   onOpenQr: () => void;
   onOpenPrivacy: () => void;
+  stats?: { openExamSetsCount: number; approvedQuestionsCount: number; glossaryCount: number; coursesCount: number; labsCount: number };
+  levels?: { id: string; certificationName: string; gradeFrom: number; gradeTo: number; openSets: number; approvedQuestions: number }[];
+  onSelectPlan?: (selection: import('./pricingTypes').PricingSelection) => void;
+  onStartFree?: () => void;
 }
 
-export function HomeView({ config, onNavigate, onOpenQr, onOpenPrivacy }: HomeViewProps) {
+export function HomeView({ config, onNavigate, onOpenQr, onOpenPrivacy, stats, levels = [], onSelectPlan, onStartFree }: HomeViewProps) {
   const [parentName, setParentName] = useState('');
   const [zaloPhone, setZaloPhone] = useState('');
   const [childGrade, setChildGrade] = useState('Lớp 4');
@@ -39,21 +43,27 @@ export function HomeView({ config, onNavigate, onOpenQr, onOpenPrivacy }: HomeVi
     setMarketing(false);
   }
 
+  const openSets = stats?.openExamSetsCount ?? 0;
+  const approvedQs = stats?.approvedQuestionsCount ?? 0;
+  const glossaryCount = stats?.glossaryCount ?? 0;
+  const coursesCount = stats?.coursesCount ?? 8;
+  const labsCount = stats?.labsCount ?? 8;
+
   return (
     <div className="space-y-6 animate-fade-in">
-      {/* Hero Section — Banner V3 (SciBee Mascot) + Clean Split Typography */}
+      {/* Hero Section — Banner V3 (ANBEE Science Mascot) + Clean Split Typography */}
       <section className="relative overflow-hidden rounded-3xl border border-[var(--border)] bg-[#FFFBF2] dark:bg-[var(--card)] shadow-sm">
         {/* Desktop background artwork (right-aligned mascot) */}
         <img
           src={`${import.meta.env.BASE_URL}hero-scibee-v3.jpg`}
-          alt="Linh vật ong khoa học SciBee bên bàn thí nghiệm mạch điện, đòn bẩy và quang hợp"
+          alt="Linh vật ong khoa học ANBEE Science bên bàn thí nghiệm mạch điện, đòn bẩy và quang hợp"
           className="hidden lg:block pointer-events-none absolute inset-0 h-full w-full object-cover object-right select-none"
         />
         <div className="hero-scibee-overlay hidden lg:block pointer-events-none absolute inset-0" aria-hidden="true" />
 
         <div className="relative z-10 p-6 sm:p-10 lg:p-12 lg:max-w-[62%] space-y-5">
           <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--primary)]/30 bg-[var(--card)]/90 px-3 py-1 text-xs font-bold text-[var(--primary)] shadow-2xs backdrop-blur-xs">
-            <Sparkles size={13} /> Lớp 2–7 · 41 bộ đề HKISO · IKSC · IMSO · ASMO mở miễn phí
+            <Sparkles size={13} /> Lớp 1–9 · {openSets > 0 ? `${openSets} bộ đề` : 'Kho đề'} VANDA · HKISO · IKSC · IMSO · ASMO
           </span>
           <h1 className="text-3xl sm:text-4xl lg:text-[2.65rem] font-black leading-[1.15] tracking-tight text-[var(--ink)]">
             Khoa học bằng Tiếng Anh:{' '}
@@ -64,8 +74,8 @@ export function HomeView({ config, onNavigate, onOpenQr, onOpenPrivacy }: HomeVi
           </h1>
           <p className="text-sm sm:text-base leading-relaxed text-[var(--ink-soft)] max-w-2xl">
             Thay vì học vẹt file PDF khô khan, <strong>{config.brandName}</strong> giúp con tự tay kéo mô phỏng{' '}
-            <strong>Mạch điện, Đòn bẩy, Quang học, Tim–Phổi, Nhật thực</strong>, chạm dịch &amp; nghe phát âm{' '}
-            <strong>650 thuật ngữ</strong> ngay trong đề, và tự xuất <strong>Phiếu câu làm sai in A4</strong>.
+            <strong>Mạch điện, Đòn bẩy, Quang học, Tim–Phổi, Nhật thực</strong>, chạm dịch Anh–Anh &amp; nghe phát âm{' '}
+            <strong>{glossaryCount > 0 ? `${glossaryCount.toLocaleString('vi-VN')} thuật ngữ` : 'thuật ngữ khoa học'}</strong> ngay trong đề, và tự xuất <strong>Phiếu câu làm sai in A4</strong>.
           </p>
 
           <div className="flex flex-wrap gap-3 pt-1">
@@ -88,12 +98,12 @@ export function HomeView({ config, onNavigate, onOpenQr, onOpenPrivacy }: HomeVi
               onClick={() => onNavigate('labs')}
               className="inline-flex items-center gap-2 rounded-xl border border-[var(--border-strong)] bg-[var(--card)]/90 px-4 py-3 text-sm font-bold text-[var(--ink)] hover:border-[var(--primary)] hover:text-[var(--primary)] transition cursor-pointer"
             >
-              <Atom size={17} /> Thử 8 Lab đủ 5 trụ cột
+              <Atom size={17} /> Thử {labsCount} Lab đủ 5 trụ cột
             </button>
           </div>
 
           <p className="text-xs font-medium text-[var(--muted)]">
-            ✓ 41 bộ đề mở live (1.163+ câu kiểm định) &nbsp;·&nbsp; ✓ 8 khóa học &amp; 8 Lab đủ 5 trụ cột &nbsp;·&nbsp; ✓ 650 thuật ngữ song ngữ chạm-dịch
+            ✓ {openSets > 0 ? `${openSets} bộ đề mở live` : 'Bộ đề chuẩn quốc tế'}{approvedQs > 0 ? ` (${approvedQs.toLocaleString('vi-VN')} câu kiểm định)` : ''} &nbsp;·&nbsp; ✓ {coursesCount} khóa học &amp; {labsCount} Lab đủ 5 trụ cột &nbsp;·&nbsp; ✓ {glossaryCount > 0 ? `${glossaryCount.toLocaleString('vi-VN')} thuật ngữ` : 'Từ điển'} Anh–Anh chạm-dịch
           </p>
         </div>
 
@@ -102,7 +112,7 @@ export function HomeView({ config, onNavigate, onOpenQr, onOpenPrivacy }: HomeVi
           <div className="overflow-hidden rounded-2xl border border-[var(--border)] bg-[#E8F3FF] shadow-xs">
             <img
               src={`${import.meta.env.BASE_URL}hero-scibee-v3.jpg`}
-              alt="Linh vật ong khoa học SciBee"
+              alt="Linh vật ong khoa học ANBEE Science"
               className="h-full w-full aspect-[16/10] object-cover object-[86%_center]"
             />
           </div>
@@ -114,12 +124,12 @@ export function HomeView({ config, onNavigate, onOpenQr, onOpenPrivacy }: HomeVi
         {[
           {
             icon: <Volume2 size={20} className="text-blue-600" />,
-            title: 'Chạm-dịch & phát âm',
-            desc: '650 thuật ngữ Lý–Hóa–Sinh–Trái đất–Thiên văn tích hợp ngay trong đề thi và 8 khóa học 4 bước.',
+            title: 'Từ điển Anh–Anh & phát âm',
+            desc: `${glossaryCount > 0 ? `${glossaryCount.toLocaleString('vi-VN')} thuật ngữ` : 'Kho thuật ngữ'} Lý–Hóa–Sinh–Trái đất–Thiên văn giải thích Anh–Anh dễ hiểu, kèm nghĩa Việt tùy chọn trong ${coursesCount} khóa học.`,
           },
           {
             icon: <Atom size={20} className="text-cyan-600" />,
-            title: '8 Lab đủ 5 trụ cột',
+            title: `${labsCount} Lab đủ 5 trụ cột`,
             desc: 'Mạch điện, Đòn bẩy, Quang học Snell, Nhật thực, Quang hợp, Tim–Phổi, Tách hỗn hợp & Vòng tuần hoàn Nước.',
           },
           {
@@ -145,7 +155,7 @@ export function HomeView({ config, onNavigate, onOpenQr, onOpenPrivacy }: HomeVi
       <section className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-6 grid grid-cols-1 md:grid-cols-3 gap-6 items-center shadow-2xs">
         <div className="flex items-center gap-4">
           <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-600 to-cyan-500 text-xl font-black text-white shadow-sm">
-            SB
+            AB
           </div>
           <div>
             <span className="text-[11px] font-extrabold uppercase tracking-wider text-[var(--primary)]">Cố vấn học thuật</span>
@@ -169,58 +179,13 @@ export function HomeView({ config, onNavigate, onOpenQr, onOpenPrivacy }: HomeVi
         </div>
       </section>
 
-      {/* Early-Bird Pre-Sale Offer (Exact Scope: Grade 4–5 VANDA & IKSC) */}
-      <section className="rounded-2xl border-2 border-[var(--primary)] bg-[var(--card)] p-6 sm:p-8 space-y-5 shadow-sm">
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div className="space-y-1.5 max-w-2xl">
-            <span className="inline-flex items-center gap-1 rounded-full border border-[var(--amber)] bg-[var(--amber-soft)] px-2.5 py-0.5 text-xs font-extrabold text-[var(--amber)]">
-              ⏳ SUẤT SỚM EARLY-BIRD ĐẾN {config.pricing.earlyBirdDeadline}
-            </span>
-            <h2 className="text-xl sm:text-2xl font-black text-[var(--ink)]">
-              Gói Luyện Thi Khoa Học Quốc Tế · Khối 4–5 (VANDA &amp; IKSC)
-            </h2>
-            <p className="text-xs sm:text-sm text-[var(--muted)]">
-              1 lõi kiến thức chuẩn hóa <strong>~550 câu (10–12 đề sâu + 10 chuyên đề)</strong> · 5 trụ cột · 6 Lab tương tác · Phiếu câu sai in A4 không giới hạn · Dùng trọn <strong>365 ngày</strong>.
-            </p>
-          </div>
-          <div className="text-left sm:text-right shrink-0">
-            <div className="text-xs text-[var(--muted)] line-through">Niêm yết: {formatVnd(config.pricing.listPrice)}</div>
-            <div className="text-3xl font-black text-[var(--primary)]">{formatVnd(config.pricing.earlyBird)}</div>
-            <div className="text-xs font-semibold text-[var(--ok)]">Rẻ hơn 1 buổi gia sư song ngữ</div>
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-          {DELIVERY_WAVES.map((w) => (
-            <div key={w.wave} className="rounded-xl border border-[var(--border)] bg-[var(--bg)] p-3.5 space-y-1">
-              <div className="text-xs font-extrabold text-[var(--primary)]">
-                {w.wave} · {w.date}
-              </div>
-              <p className="text-xs leading-relaxed text-[var(--ink-soft)]">{w.detail}</p>
-            </div>
-          ))}
-        </div>
-
-        <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-          <div className="text-xs font-semibold text-[var(--ok)]">
-            ✓ Cam kết hoàn tiền <strong>100% trong 72h</strong> nếu Đợt 1 trễ hẹn ngày 15/02/2027 · Đơn vị nhận: {config.bank.accountNameDisplay} ({config.bank.name})
-          </div>
-          <button
-            type="button"
-            onClick={onOpenQr}
-            className="rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 px-6 py-3 text-sm font-extrabold text-white shadow-md hover:opacity-95 cursor-pointer"
-          >
-            Giữ suất Early-bird {formatVnd(config.pricing.earlyBird)} →
-          </button>
-        </div>
-      </section>
-
+      <PricingSection config={config} levels={levels} coursesCount={coursesCount} labsCount={labsCount} glossaryCount={glossaryCount} onSelect={onSelectPlan ?? (() => onOpenQr())} onStartFree={onStartFree ?? (() => onNavigate('diagnostic'))} />
       {/* Free Lead Capture (Zalo Vocabulary Pack) */}
       <section className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-6 grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
         <div className="space-y-2">
           <span className="text-[11px] font-extrabold uppercase tracking-wider text-[var(--cyan)]">Tài liệu miễn phí</span>
           <h2 className="text-lg font-extrabold text-[var(--ink)]">
-            Nhận Bộ 100 Từ vựng Khoa học Song ngữ Khối 4–5 &amp; Nhắc lịch thi VANDA/IKSC
+            Nhận Bộ Từ vựng Khoa học Anh–Anh &amp; Lịch nhắc các kỳ thi Quốc tế
           </h2>
           <p className="text-xs leading-relaxed text-[var(--muted)]">
             Để lại số Zalo để nhận PDF từ vựng cốt lõi 5 mảng và thông báo ngay khi các kỳ thi Khoa học 2027 mở cổng đăng ký.

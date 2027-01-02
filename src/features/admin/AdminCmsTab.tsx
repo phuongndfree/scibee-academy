@@ -384,8 +384,8 @@ export function AdminCmsTab({ role, userId, initialSearch = '', initialExamSetId
               </select>
               <button type="button" onClick={() => setBulkOpen((v) => !v)} className="inline-flex items-center gap-1 rounded-lg bg-[var(--primary)] px-3 py-1.5 font-bold text-white cursor-pointer"><Upload size={13} /> JSON</button>
               <button type="button" onClick={() => fileRef.current?.click()} className="inline-flex items-center gap-1 rounded-lg border border-[var(--primary)] bg-[var(--primary-soft)] px-3 py-1.5 font-bold text-[var(--primary)] cursor-pointer"><Upload size={13} /> CSV</button>
-              <button type="button" onClick={() => downloadCsvFile('scibee-questions-template.csv', templateCsv('questions'))} className="inline-flex items-center gap-1 rounded-lg border border-[var(--border)] bg-[var(--bg)] px-2 py-1.5 font-bold cursor-pointer"><Download size={12} /> Mẫu câu hỏi</button>
-              <button type="button" onClick={() => downloadCsvFile('scibee-glossary-template.csv', templateCsv('glossary'))} className="inline-flex items-center gap-1 rounded-lg border border-[var(--border)] bg-[var(--bg)] px-2 py-1.5 font-bold cursor-pointer"><Download size={12} /> Mẫu từ điển</button>
+              <button type="button" onClick={() => downloadCsvFile('ANBEE Science-questions-template.csv', templateCsv('questions'))} className="inline-flex items-center gap-1 rounded-lg border border-[var(--border)] bg-[var(--bg)] px-2 py-1.5 font-bold cursor-pointer"><Download size={12} /> Mẫu câu hỏi</button>
+              <button type="button" onClick={() => downloadCsvFile('ANBEE Science-glossary-template.csv', templateCsv('glossary'))} className="inline-flex items-center gap-1 rounded-lg border border-[var(--border)] bg-[var(--bg)] px-2 py-1.5 font-bold cursor-pointer"><Download size={12} /> Mẫu từ điển</button>
               <input ref={fileRef} type="file" accept=".csv,text/csv" className="hidden" onChange={(e) => void handleCsvFile(e)} />
             </div>
           )}

@@ -26,7 +26,7 @@ export function PlanCard({ family, onOpenQr }: { family: Family; onOpenQr: () =>
       {!hasActive && (
         <div className="space-y-2">
           <p className="text-[var(--muted)]">Chưa có gói đang dùng. Đặt mua khi đang đăng nhập thì gói tự mở cho tài khoản này ngay khi nhận được tiền.</p>
-          <button type="button" className={PRIMARY} onClick={onOpenQr}>Xem gói Early-bird</button>
+          <button type="button" className={PRIMARY} onClick={onOpenQr}>Chọn gói học</button>
         </div>
       )}
       {family.orders.length > 0 && (

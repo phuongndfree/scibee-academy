@@ -22,7 +22,7 @@ export function ConsentFields(p: ConsentFieldsProps) {
           className="mt-0.5 h-4 w-4 shrink-0"
         />
         <span>
-          Tôi là bố/mẹ hoặc người giám hộ, từ đủ 18 tuổi. Tôi đồng ý để SciBee dùng tên, số Zalo và khối lớp của con để {p.purpose}. *
+          Tôi là bố/mẹ hoặc người giám hộ, từ đủ 18 tuổi. Tôi đồng ý để ANBEE Science dùng tên, số Zalo và khối lớp của con để {p.purpose}. *
         </span>
       </label>
       <label className="flex items-start gap-2 cursor-pointer">
@@ -32,13 +32,13 @@ export function ConsentFields(p: ConsentFieldsProps) {
           onChange={(e) => p.onMarketing(e.target.checked)}
           className="mt-0.5 h-4 w-4 shrink-0"
         />
-        <span>Tôi muốn nhận thêm tin ưu đãi của SciBee qua Zalo (không bắt buộc).</span>
+        <span>Tôi muốn nhận thêm tin ưu đãi của ANBEE Science qua Zalo (không bắt buộc).</span>
       </label>
       <button type="button" onClick={p.onOpenPrivacy} className="font-bold text-[var(--primary)] underline cursor-pointer">
         Xem chính sách dữ liệu cá nhân
       </button>
       <div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden">
-        <input name="scibee_extra" tabIndex={-1} autoComplete="off" value={p.trap} onChange={(e) => p.onTrap(e.target.value)} />
+        <input name="ANBEE Science_extra" tabIndex={-1} autoComplete="off" value={p.trap} onChange={(e) => p.onTrap(e.target.value)} />
       </div>
     </div>
   );

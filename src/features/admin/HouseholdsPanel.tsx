@@ -111,7 +111,7 @@ export function HouseholdsPanel({ packages, onToast }: HouseholdsPanelProps) {
             {orders.map((o) => <p key={o.id}><strong className="font-mono">{o.order_code}</strong> · {formatVnd(o.amount)} · {o.status}</p>)}
             <form className="flex flex-wrap items-end gap-2" onSubmit={(e) => { e.preventDefault(); void run(() => linkOrder(orderCode.trim().toUpperCase(), picked.id), 'Đã gắn đơn'); }}>
               <label className="flex-1 min-w-40 font-bold">Gắn đơn đặt lúc chưa đăng nhập
-                <input className={INPUT} required placeholder="SCIBEE 123456" value={orderCode} onChange={(e) => setOrderCode(e.target.value)} />
+                <input className={INPUT} required placeholder="ANBEE Science 123456" value={orderCode} onChange={(e) => setOrderCode(e.target.value)} />
               </label>
               <button type="submit" disabled={busy} className={SECONDARY}>Gắn đơn</button>
             </form>

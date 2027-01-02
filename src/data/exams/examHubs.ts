@@ -3,7 +3,7 @@ import type { ExamHub } from '../../domain/exams/types';
 /**
  * Clean-room structured catalog of International Science Olympiad Exam Hubs.
  * ZERO third-party PDFs, ZERO external Drive links, ZERO watermarks.
- * All descriptions, levels, packages, and APP ANBEE resource suggestions are authored natively for SciBee Academy.
+ * All descriptions, levels, packages, and APP ANBEE resource suggestions are authored natively for ANBEE Science.
  */
 export const EXAM_HUBS: ExamHub[] = [
   {
@@ -33,7 +33,7 @@ export const EXAM_HUBS: ExamHub[] = [
     },
     schedule: {
       registrationPolicyNote:
-        'SciBee hỗ trợ nhắc lịch và hướng dẫn quy trình đăng ký miễn phí. Chúng tôi không thu hộ lệ phí dự thi khi chưa có văn bản ủy quyền từ Ban Tổ chức.',
+        'ANBEE Science hỗ trợ nhắc lịch và hướng dẫn quy trình đăng ký miễn phí. Chúng tôi không thu hộ lệ phí dự thi khi chưa có văn bản ủy quyền từ Ban Tổ chức.',
       rounds: [
         { round: 'Vòng loại Quốc gia (dự kiến)', dateLabel: 'Đăng ký dự kiến giữa tháng 1/2027', targetIso: '2027-01-18T17:00:00+07:00', status: 'Sắp mở đăng ký' },
         { round: 'Vòng Quốc gia (dự kiến)', dateLabel: 'Dự kiến tháng 4/2027 (tiền lệ 19/04)', targetIso: '2027-04-19T09:00:00+07:00', status: 'Theo dõi thông báo BTC VN' },
@@ -78,14 +78,14 @@ export const EXAM_HUBS: ExamHub[] = [
         suitability: 'Lớp 4–5 · Nền tảng khái niệm & từ vựng chuẩn',
         whyRecommended: 'Xây gốc tư duy khoa học thực nghiệm đúng chuẩn thuật ngữ xuất hiện trong HKISO.',
         vendorNote: 'Liên hệ Hộ kinh doanh sách APP ANBEE để được tư vấn bản sách phù hợp độ tuổi.',
-        actionLabel: 'Mở khóa học 4 bước SciBee',
+        actionLabel: 'Mở khóa học 4 bước ANBEE Science',
         internalTab: 'courses',
       },
       {
         id: 'hkiso-app-1',
         kind: 'app',
-        title: 'Phòng Lab tương tác SciBee (Mạch điện · Đòn bẩy · Nhật thực)',
-        publisherOrSource: 'SciBee Academy',
+        title: 'Phòng Lab tương tác ANBEE Science (Mạch điện · Đòn bẩy · Nhật thực)',
+        publisherOrSource: 'ANBEE Science',
         suitability: 'Lớp 3–7 · Trực quan hóa hiện tượng Vật lý & Thiên văn',
         whyRecommended: 'Giúp học sinh nhìn trực tiếp nguyên lý dòng điện, mô-men lực và bóng che thay vì học thuộc lòng.',
         vendorNote: 'Miễn phí ngay trên trình duyệt, không cần cài đặt.',
@@ -122,7 +122,7 @@ export const EXAM_HUBS: ExamHub[] = [
     },
     schedule: {
       registrationPolicyNote:
-        'Phụ huynh đăng ký chính thức qua kênh của đơn vị tổ chức tại Việt Nam. SciBee hỗ trợ nhắc lịch & hướng dẫn chiến thuật làm bài tránh mất điểm oan.',
+        'Phụ huynh đăng ký chính thức qua kênh của đơn vị tổ chức tại Việt Nam. ANBEE Science hỗ trợ nhắc lịch & hướng dẫn chiến thuật làm bài tránh mất điểm oan.',
       rounds: [
         { round: 'Kỳ thi IKSC 2027 (dự kiến)', dateLabel: 'Dự kiến tháng 3–4/2027', targetIso: '2027-03-21T09:00:00+07:00', status: 'Đang mở gói Early-bird Khối 4–5' },
       ],
@@ -174,8 +174,8 @@ export const EXAM_HUBS: ExamHub[] = [
       {
         id: 'iksc-app-1',
         kind: 'app',
-        title: 'Phòng Lab Mạch điện & Khóa học 4 bước SciBee',
-        publisherOrSource: 'SciBee Academy',
+        title: 'Phòng Lab Mạch điện & Khóa học 4 bước ANBEE Science',
+        publisherOrSource: 'ANBEE Science',
         suitability: 'Lớp 4–5 · Chuyển từ học mẹo sang hiểu sâu',
         whyRecommended: 'Phụ huynh thấy rõ con sai vì hổng khái niệm nào trước khi bước vào luyện đề bấm giờ.',
         vendorNote: 'Có sẵn bài học mẫu miễn phí ngay trên web.',
@@ -256,18 +256,18 @@ export const EXAM_HUBS: ExamHub[] = [
         publisherOrSource: 'Hộ kinh doanh sách APP ANBEE',
         suitability: 'Lớp 3–7 · Gỡ rào cản từ vựng tiếng Anh trước kỳ thi',
         whyRecommended: 'Học sinh Việt thường mất điểm VANDA vì không hiểu từ khóa câu hỏi chứ không phải yếu tư duy khoa học.',
-        vendorNote: 'Hỗ trợ kèm bản tra cứu số ngay trong mỗi câu hỏi trên SciBee.',
+        vendorNote: 'Hỗ trợ kèm bản tra cứu số ngay trong mỗi câu hỏi trên ANBEE Science.',
         actionLabel: 'Làm đề thi thử VANDA',
         internalTab: 'exam',
       },
       {
         id: 'vanda-app-1',
         kind: 'app',
-        title: 'PhET Interactive Simulations (CC-BY 4.0) & SciBee Labs',
-        publisherOrSource: 'ĐH Colorado (Open Source) + SciBee Academy',
+        title: 'PhET Interactive Simulations (CC-BY 4.0) & ANBEE Science Labs',
+        publisherOrSource: 'ĐH Colorado (Open Source) + ANBEE Science',
         suitability: 'Lớp 4–9 · Thực hành biến kiểm soát ảo',
         whyRecommended: 'Đúng trọng tâm câu hỏi Scientific Inquiry: thay đổi 1 biến và quan sát kết quả thay đổi.',
-        vendorNote: 'Tích hợp theo lộ trình Lab chuẩn hóa của SciBee.',
+        vendorNote: 'Tích hợp theo lộ trình Lab chuẩn hóa của ANBEE Science.',
         actionLabel: 'Mở 3 Lab tương tác',
         internalTab: 'labs',
       },
@@ -412,7 +412,7 @@ export const EXAM_HUBS: ExamHub[] = [
     gradeBands: ['g1-3', 'g4-5', 'g6-8', 'g9-12'],
     languages: 'Tiếng Anh học thuật',
     heroSummary:
-      'Kỳ thi bao phủ đầy đủ cả 5 trụ cột gồm Thiên văn học (Space Sciences). Do mùa VN 2026 đã hoàn tất vào tháng 11/2026, SciBee mở gói chuẩn bị dài hơi cho mùa 2027–2028.',
+      'Kỳ thi bao phủ đầy đủ cả 5 trụ cột gồm Thiên văn học (Space Sciences). Do mùa VN 2026 đã hoàn tất vào tháng 11/2026, ANBEE Science mở gói chuẩn bị dài hơi cho mùa 2027–2028.',
     mockScoringMode: 'pimso',
     mockTagHint: 'PIMSO',
     overview: {
@@ -456,11 +456,11 @@ export const EXAM_HUBS: ExamHub[] = [
       {
         id: 'pimso-lab-1',
         kind: 'app',
-        title: 'Lab Nhật thực & Pha Mặt Trăng (SciBee)',
-        publisherOrSource: 'SciBee Academy',
+        title: 'Lab Nhật thực & Pha Mặt Trăng (ANBEE Science)',
+        publisherOrSource: 'ANBEE Science',
         suitability: 'Lớp 4–8 · Phần Space Sciences',
         whyRecommended: 'Pha Mặt Trăng và Nhật thực/Nguyệt thực là câu hỏi kinh điển của PIMSO nhưng cực khó tưởng tượng qua sách giấy.',
-        vendorNote: 'Dùng miễn phí trực tiếp trên SciBee Academy.',
+        vendorNote: 'Dùng miễn phí trực tiếp trên ANBEE Science.',
         actionLabel: 'Mở Lab Nhật thực',
         internalTab: 'labs',
       },
@@ -492,7 +492,7 @@ export const EXAM_HUBS: ExamHub[] = [
     },
     schedule: {
       registrationPolicyNote:
-        'SciBee theo dõi lịch thi SIMSO hằng năm và nhắc lịch miễn phí. Chúng tôi không liên kết chính thức với Ban Tổ chức và không thu hộ lệ phí dự thi.',
+        'ANBEE Science theo dõi lịch thi SIMSO hằng năm và nhắc lịch miễn phí. Chúng tôi không liên kết chính thức với Ban Tổ chức và không thu hộ lệ phí dự thi.',
       rounds: [
         { round: 'Mùa giải SIMSO 2027 (dự kiến)', dateLabel: 'Dự kiến Quý 3/2027', targetIso: '2027-08-22T09:00:00+07:00', status: 'Lộ trình mở gói Q3/2027' },
       ],
@@ -532,8 +532,8 @@ export const EXAM_HUBS: ExamHub[] = [
       {
         id: 'simso-app-1',
         kind: 'app',
-        title: 'Phòng Lab tương tác SciBee (Đủ 5 trụ cột)',
-        publisherOrSource: 'SciBee Academy',
+        title: 'Phòng Lab tương tác ANBEE Science (Đủ 5 trụ cột)',
+        publisherOrSource: 'ANBEE Science',
         suitability: 'Lớp 3–7 · Trực quan hóa thí nghiệm',
         whyRecommended: 'Kéo thả biến số để hiểu bản chất thay vì học thuộc đáp án.',
         vendorNote: 'Miễn phí ngay trên trình duyệt.',
@@ -558,7 +558,7 @@ export const EXAM_HUBS: ExamHub[] = [
     mockTagHint: 'StemCo',
     overview: {
       formatSummary: 'Bài thi trực tuyến kết hợp tình huống ứng dụng đời sống và phân tích dữ liệu nhanh.',
-      scoringRule: 'Thông tin luật chấm chính thức sẽ được cập nhật đầy đủ khi SciBee hoàn tất đối chiếu thể lệ mùa 2027.',
+      scoringRule: 'Thông tin luật chấm chính thức sẽ được cập nhật đầy đủ khi ANBEE Science hoàn tất đối chiếu thể lệ mùa 2027.',
       strands: ['Tư duy Khoa học ứng dụng', 'Thiết kế kỹ thuật cơ bản', 'Phân tích số liệu thực tế'],
       levels: [
         { code: 'G1–G6', name: 'Primary', grades: 'Lớp 1–6', gradeBands: ['g1-3', 'g4-5'], questionCount: 'Theo thể lệ năm thi', durationMin: 60, notes: 'Đang xây dựng ma trận kỹ năng STEM' },
@@ -595,8 +595,8 @@ export const EXAM_HUBS: ExamHub[] = [
       {
         id: 'stemco-app-1',
         kind: 'app',
-        title: '3 Lab tương tác STEM của SciBee',
-        publisherOrSource: 'SciBee Academy',
+        title: '3 Lab tương tác STEM của ANBEE Science',
+        publisherOrSource: 'ANBEE Science',
         suitability: 'Lớp 3–9 · Thực hành nguyên lý kỹ thuật & Vật lý',
         whyRecommended: 'Tự kéo biến số để quan sát định luật Ohm, mô-men lực đòn bẩy và bóng che thiên văn.',
         vendorNote: 'Miễn phí ngay trên trình duyệt.',
@@ -636,7 +636,7 @@ export const EXAM_HUBS: ExamHub[] = [
     },
     freeMock: {
       title: 'Kiểm tra nhanh vốn thuật ngữ & tư duy Sinh học',
-      description: 'Dùng bộ câu hỏi mẫu hiện có trên SciBee để đánh giá phản xạ đọc thuật ngữ khoa học tiếng Anh trước khi vào lộ trình chuyên sâu.',
+      description: 'Dùng bộ câu hỏi mẫu hiện có trên ANBEE Science để đánh giá phản xạ đọc thuật ngữ khoa học tiếng Anh trước khi vào lộ trình chuyên sâu.',
       questionCount: 10,
       durationMin: 15,
       scoringMode: 'vanda',

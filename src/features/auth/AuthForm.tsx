@@ -72,7 +72,7 @@ export function AuthForm({ onOpenPrivacy }: { onOpenPrivacy: () => void }) {
           <div className="space-y-1">
             <label className="flex items-start gap-2 cursor-pointer">
               <input type="checkbox" required checked={form.agreed} onChange={(e) => set({ agreed: e.target.checked })} className="mt-0.5 h-4 w-4 shrink-0" />
-              <span>Tôi là bố/mẹ hoặc người giám hộ, từ đủ 18 tuổi. Tôi đồng ý để SciBee lưu thông tin liên hệ, tên gọi, lớp và bài làm của con để phục vụ việc học.</span>
+              <span>Tôi là bố/mẹ hoặc người giám hộ, từ đủ 18 tuổi. Tôi đồng ý để ANBEE Science lưu thông tin liên hệ, tên gọi, lớp và bài làm của con để phục vụ việc học.</span>
             </label>
             <button type="button" onClick={onOpenPrivacy} className="font-bold text-[var(--primary)] underline cursor-pointer">Xem chính sách dữ liệu cá nhân</button>
           </div>

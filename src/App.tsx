@@ -4,6 +4,16 @@ import { getSiteConfig } from './config/site';
 import { getAttempts, getExamSetReviewCache } from './lib/storage';
 import { fetchPublicSiteSettings } from './lib/adminService';
 import { fetchPublishedCatalog } from './lib/contentService';
+import { onFamilyAuthChange } from './lib/accountService';
+import {
+  fetchPricingCatalogAndAccess,
+  FREE_DEFAULT_ACCESS,
+  type LevelCatalogOption,
+  type LiveCatalogStats,
+} from './lib/pricingCatalogService';
+import type { UserAccess } from './lib/entitlementGate';
+import type { PricingSelection } from './components/pricingTypes';
+import { PricingModal } from './components/PricingSection';
 import { isExamsDirectoryHash, parseExamHash } from './domain/exams/catalog';
 import type { ExamSlug } from './domain/exams/types';
 import { ALL_QUESTIONS, GLOSSARY } from './data';
@@ -69,12 +79,37 @@ export function App() {
   const [highlightKeywords, setHighlightKeywords] = useState(true);
   const [theme, setTheme] = useState<ThemeMode>('light');
   const glossaryKeys = useMemo(() => Object.keys(glossaryCatalog), [glossaryCatalog]);
-  const [activeLab, setActiveLab] = useState<LabId>('circuit');
+  const [activeLab, setActiveLab] = useState<LabId>('lever');
   const [glossaryKey, setGlossaryKey] = useState<string | null>(null);
+  const [pricingOpen, setPricingOpen] = useState(false);
+  const [pricingInitialGrade, setPricingInitialGrade] = useState<number>(5);
+  const [pricingInitialCert, setPricingInitialCert] = useState<string | undefined>(undefined);
+  const [selectedPlan, setSelectedPlan] = useState<PricingSelection | undefined>(undefined);
   const [qrOpen, setQrOpen] = useState(false);
   const [privacyOpen, setPrivacyOpen] = useState(false);
   const [policyOpen, setPolicyOpen] = useState(false);
   const [refreshTick, setRefreshTick] = useState(0);
+  const [catalogLevels, setCatalogLevels] = useState<LevelCatalogOption[]>([]);
+  const [liveStats, setLiveStats] = useState<LiveCatalogStats>({
+    openExamSetsCount: 0,
+    approvedQuestionsCount: ALL_QUESTIONS.length,
+    glossaryCount: Object.keys(GLOSSARY).length,
+    coursesCount: 8,
+    labsCount: 8,
+  });
+  const [userAccess, setUserAccess] = useState<UserAccess>(FREE_DEFAULT_ACCESS);
+
+  function openPricingModal(grade = 5, certName?: string) {
+    setPricingInitialGrade(grade);
+    setPricingInitialCert(certName);
+    setPricingOpen(true);
+  }
+
+  function handleSelectPlan(selection: PricingSelection) {
+    setSelectedPlan(selection);
+    setPricingOpen(false);
+    setQrOpen(true);
+  }
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
@@ -85,6 +120,17 @@ export function App() {
       setQuestionsCatalog(cat.questions);
       setGlossaryCatalog(cat.glossary);
     });
+    void fetchPricingCatalogAndAccess().then((res) => {
+      setCatalogLevels(res.levels);
+      setUserAccess(res.access);
+      setLiveStats((prev) => ({
+        openExamSetsCount: res.openExamSetsCount || prev.openExamSetsCount,
+        approvedQuestionsCount: res.approvedQuestionsCount || prev.approvedQuestionsCount,
+        glossaryCount: res.glossaryCount || Object.keys(glossaryCatalog).length,
+        coursesCount: res.coursesCount || prev.coursesCount,
+        labsCount: 8,
+      }));
+    });
   }
 
   useEffect(() => {
@@ -92,6 +138,12 @@ export function App() {
       if (remote) setConfig((prev) => ({ ...remote, parentPin: prev.parentPin }));
     });
     refreshCatalog();
+    return onFamilyAuthChange(() => {
+      void fetchPricingCatalogAndAccess().then((res) => {
+        setCatalogLevels(res.levels);
+        setUserAccess(res.access);
+      });
+    });
   }, []);
 
   useEffect(() => {
@@ -117,6 +169,7 @@ export function App() {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setGlossaryKey(null);
+        setPricingOpen(false);
         setQrOpen(false);
         setPrivacyOpen(false);
         setPolicyOpen(false);
@@ -200,11 +253,25 @@ export function App() {
         onTab={navigate}
         onToggleKeywords={() => setHighlightKeywords((v) => !v)}
         onTheme={() => setTheme((t) => (t === 'light' ? 'dark' : 'light'))}
-        onOpenQr={() => setQrOpen(true)}
+        onOpenQr={() => openPricingModal()}
       />
 
       <main className="mx-auto w-full max-w-6xl flex-1 overflow-x-clip px-4 py-6">
-        {tab === 'home' && <HomeView config={config} onNavigate={navigate} onOpenQr={() => setQrOpen(true)} onOpenPrivacy={() => setPrivacyOpen(true)} />}
+        {tab === 'home' && (
+          <HomeView
+            config={config}
+            stats={{
+              ...liveStats,
+              glossaryCount: liveStats.glossaryCount || glossaryKeys.length,
+            }}
+            levels={catalogLevels}
+            onSelectPlan={handleSelectPlan}
+            onStartFree={() => navigate('diagnostic')}
+            onNavigate={navigate}
+            onOpenQr={() => openPricingModal()}
+            onOpenPrivacy={() => setPrivacyOpen(true)}
+          />
+        )}
         {tab === 'exams' && (
           <Suspense fallback={<LazyFallback label="Đang tải Các Kỳ Thi..." />}>
             <ExamHubsView
@@ -214,14 +281,14 @@ export function App() {
                 setPreferredScoringMode(mode);
                 navigate('exam');
               }}
-              onOpenQr={() => setQrOpen(true)}
+              onOpenQr={() => openPricingModal()}
               onNavigate={navigate}
             />
           </Suspense>
         )}
         {tab === 'courses' && (
           <Suspense fallback={<LazyFallback label="Đang tải Khóa học..." />}>
-            <CoursesView />
+            <CoursesView access={userAccess} onOpenPricing={() => openPricingModal()} />
           </Suspense>
         )}
         {tab === 'exam' && (
@@ -244,7 +311,7 @@ export function App() {
             onOpenLab={openLab}
             onOpenReview={() => navigate('parent')}
             onOpenParent={() => navigate('parent')}
-            onOpenQr={() => setQrOpen(true)}
+            onOpenQr={() => openPricingModal()}
             onOpenDiagnostic={() => navigate('diagnostic')}
             onAttemptSaved={() => setRefreshTick((n) => n + 1)}
           />
@@ -268,7 +335,7 @@ export function App() {
               onOpenGlossary={setGlossaryKey}
               onOpenExamHub={openExamHub}
               onNavigate={navigate}
-              onOpenQr={() => setQrOpen(true)}
+              onOpenQr={() => openPricingModal()}
             />
           </Suspense>
         )}
@@ -278,21 +345,22 @@ export function App() {
           </Suspense>
         )}
         {tab === 'labs' && (
-          <Suspense fallback={<LazyFallback label="Đang tải 8 Lab tương tác..." />}>
-            <LabsView activeLab={activeLab} onSelectLab={setActiveLab} />
+          <Suspense fallback={<LazyFallback label="Đang tải Lab tương tác..." />}>
+            <LabsView activeLab={activeLab} onSelectLab={setActiveLab} access={userAccess} onOpenPricing={() => openPricingModal()} />
           </Suspense>
         )}
-        {tab === 'calendar' && <CalendarView onNavigate={navigate} onOpenExamHub={openExamHub} onOpenQr={() => setQrOpen(true)} />}
+        {tab === 'calendar' && <CalendarView onNavigate={navigate} onOpenExamHub={openExamHub} onOpenQr={() => openPricingModal()} />}
         {tab === 'parent' && (
           <ParentCornerView
             config={config}
             questionsCatalog={combinedReviewCatalog}
             glossaryCatalog={glossaryCatalog}
+            access={userAccess}
             refreshTick={refreshTick}
             onConfigChange={setConfig}
             onOpenGlossary={setGlossaryKey}
             onOpenPrivacy={() => setPrivacyOpen(true)}
-            onOpenQr={() => setQrOpen(true)}
+            onOpenQr={() => openPricingModal()}
             onStudentChange={() => setRefreshTick((n) => n + 1)}
           />
         )}
@@ -306,7 +374,29 @@ export function App() {
       />
 
       <GlossaryModal termKey={glossaryKey} glossary={glossaryCatalog} onClose={() => setGlossaryKey(null)} />
-      <VietQrModal open={qrOpen} config={config} onClose={() => setQrOpen(false)} onOpenPrivacy={() => setPrivacyOpen(true)} />
+      <PricingModal
+        open={pricingOpen}
+        onClose={() => setPricingOpen(false)}
+        config={config}
+        levels={catalogLevels}
+        coursesCount={liveStats.coursesCount}
+        labsCount={liveStats.labsCount}
+        glossaryCount={liveStats.glossaryCount || glossaryKeys.length}
+        initialGrade={pricingInitialGrade}
+        initialCertName={pricingInitialCert}
+        onSelect={handleSelectPlan}
+        onStartFree={() => {
+          setPricingOpen(false);
+          navigate('diagnostic');
+        }}
+      />
+      <VietQrModal
+        open={qrOpen}
+        config={config}
+        selection={selectedPlan}
+        onClose={() => setQrOpen(false)}
+        onOpenPrivacy={() => setPrivacyOpen(true)}
+      />
       <PrivacyModal open={privacyOpen} config={config} onClose={() => setPrivacyOpen(false)} />
       <PolicyModal open={policyOpen} config={config} onClose={() => setPolicyOpen(false)} />
     </div>

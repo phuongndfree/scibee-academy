@@ -35,7 +35,7 @@ export function CalendarView({ onNavigate, onOpenExamHub, onOpenQr }: CalendarVi
           Lịch thi Khoa học Quốc tế 2027 (Cập nhật ngày VN)
         </h1>
         <p className="text-xs sm:text-sm text-[var(--muted)]">
-          Toàn bộ mốc ngày được theo dõi theo thông báo của đơn vị tổ chức tại Việt Nam. SciBee hỗ trợ <strong>nhắc lịch &amp; hướng dẫn đăng ký miễn phí</strong> (không thu hộ lệ phí khi chưa có thỏa thuận đối tác BTC).
+          Toàn bộ mốc ngày được theo dõi theo thông báo của đơn vị tổ chức tại Việt Nam. ANBEE Science hỗ trợ <strong>nhắc lịch &amp; hướng dẫn đăng ký miễn phí</strong> (không thu hộ lệ phí khi chưa có thỏa thuận đối tác BTC).
         </p>
       </div>
 
