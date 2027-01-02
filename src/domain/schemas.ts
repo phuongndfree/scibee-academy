@@ -70,6 +70,9 @@ export const SiteConfigSchema = z.object({
     earlyBird: z.number().int().positive(),
     listPrice: z.number().int().positive(),
     bundleTwo: z.number().int().positive(),
+    exam90: z.number().int().positive(),
+    exam90List: z.number().int().positive(),
+    pro365: z.number().int().positive(),
     earlyBirdDeadline: z.string().min(1),
   }),
   contact: z.object({
