@@ -8,11 +8,14 @@ import { WrongAnswerSheet } from './WrongAnswerSheet';
 import { ParentHistoryTab } from './ParentHistoryTab';
 import { ParentSettingsTab } from './ParentSettingsTab';
 import { FamilyPanel } from '../auth/FamilyPanel';
+import type { UserAccess } from '../../lib/entitlementGate';
+import { FREE_DEFAULT_ACCESS } from '../../lib/pricingCatalogService';
 
 interface ParentCornerViewProps {
   config: SiteConfig;
   questionsCatalog?: Question[];
   glossaryCatalog?: Record<string, GlossaryEntry>;
+  access?: UserAccess;
   refreshTick: number;
   onConfigChange: (cfg: SiteConfig) => void;
   onOpenGlossary: (term: string) => void;
@@ -25,6 +28,7 @@ export function ParentCornerView({
   config,
   questionsCatalog = ALL_QUESTIONS,
   glossaryCatalog = GLOSSARY,
+  access = FREE_DEFAULT_ACCESS,
   refreshTick,
   onConfigChange,
   onOpenGlossary,
@@ -122,7 +126,7 @@ export function ParentCornerView({
       </div>
 
       {subTab === 'print' && (
-        <WrongAnswerSheet config={config} latest={latest} wrongItems={wrongItems} glossary={glossaryCatalog} sampleMode={sampleMode} onEnableSample={() => setSampleMode(true)} onOpenGlossary={onOpenGlossary} />
+        <WrongAnswerSheet config={config} latest={latest} wrongItems={wrongItems} glossary={glossaryCatalog} sampleMode={sampleMode} access={access} onEnableSample={() => setSampleMode(true)} onOpenGlossary={onOpenGlossary} onOpenPricing={onOpenQr} />
       )}
       {subTab === 'history' && <ParentHistoryTab attempts={attempts} bugs={bugs} />}
       {subTab === 'family' && <FamilyPanel onOpenPrivacy={onOpenPrivacy} onOpenQr={onOpenQr} onStudentChange={onStudentChange} />}

@@ -1,8 +1,8 @@
 import type { SiteConfig } from '../types';
 
 export const DEFAULT_SITE_CONFIG: SiteConfig = {
-  brandName: 'SciBee Academy',
-  tagline: 'Khoa học Quốc tế Song ngữ Tương tác · Khối 4–5',
+  brandName: 'ANBEE Science',
+  tagline: 'Khoa học Quốc tế Song ngữ Tương tác · Lớp 1–9',
   parentPin: '2027',
   bank: {
     name: 'VPBank',
@@ -15,6 +15,9 @@ export const DEFAULT_SITE_CONFIG: SiteConfig = {
     earlyBird: 249000,
     listPrice: 399000,
     bundleTwo: 699000,
+    exam90: 149000,
+    exam90List: 199000,
+    pro365: 249000,
     earlyBirdDeadline: '08/01/2027',
   },
   contact: {

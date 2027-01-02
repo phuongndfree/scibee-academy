@@ -1,5 +1,7 @@
-import { Printer, Sparkles } from 'lucide-react';
+import { Lock, Printer, Sparkles } from 'lucide-react';
 import type { ExamAttempt, GlossaryEntry, Question, SiteConfig } from '../../types';
+import { isPdfAndWrongSheetUnlocked, type UserAccess } from '../../lib/entitlementGate';
+import { FREE_DEFAULT_ACCESS } from '../../lib/pricingCatalogService';
 
 interface WrongAnswerSheetProps {
   config: SiteConfig;
@@ -7,8 +9,10 @@ interface WrongAnswerSheetProps {
   wrongItems: Question[];
   glossary: Record<string, GlossaryEntry>;
   sampleMode: boolean;
+  access?: UserAccess;
   onEnableSample: () => void;
   onOpenGlossary: (term: string) => void;
+  onOpenPricing?: () => void;
 }
 
 export function WrongAnswerSheet({
@@ -17,9 +21,12 @@ export function WrongAnswerSheet({
   wrongItems,
   glossary,
   sampleMode,
+  access = FREE_DEFAULT_ACCESS,
   onEnableSample,
   onOpenGlossary,
+  onOpenPricing,
 }: WrongAnswerSheetProps) {
+  const canPrintReal = sampleMode || isPdfAndWrongSheetUnlocked(access);
   return (
     <div className="space-y-4">
       <div className="print-only hidden border-b-2 border-black pb-3 mb-4">
@@ -30,7 +37,7 @@ export function WrongAnswerSheet({
               Họ tên: _________________________ &nbsp; Lớp: ______ &nbsp; Ngày in: {new Date().toLocaleDateString('vi-VN')}
             </p>
           </div>
-          <div className="text-right text-xs print-muted">Khối 4–5 · VANDA &amp; IKSC</div>
+          <div className="text-right text-xs print-muted">{config.brandName} · Khoa học Quốc tế</div>
         </div>
       </div>
 
@@ -50,13 +57,23 @@ export function WrongAnswerSheet({
           >
             <Sparkles size={13} /> Nạp 3 câu sai mẫu
           </button>
-          <button
-            type="button"
-            onClick={() => window.print()}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--primary)] px-4 py-2 text-xs font-extrabold text-white cursor-pointer"
-          >
-            <Printer size={14} /> In Phiếu A4 / Lưu PDF
-          </button>
+          {canPrintReal ? (
+            <button
+              type="button"
+              onClick={() => window.print()}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--primary)] px-4 py-2 text-xs font-extrabold text-white cursor-pointer"
+            >
+              <Printer size={14} /> In Phiếu A4 / Lưu PDF
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={() => onOpenPricing?.()}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-4 py-2 text-xs font-extrabold text-white cursor-pointer hover:bg-blue-700"
+            >
+              <Lock size={13} /> Mở khóa In PDF (từ 149.000đ)
+            </button>
+          )}
         </div>
       </div>
 

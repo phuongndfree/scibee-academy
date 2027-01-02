@@ -60,7 +60,7 @@ export function PolicyModal({ open, config, onClose }: PolicyModalProps) {
               <li>Phát sinh lỗi hệ thống khiến tài khoản đã thanh toán nhưng không thể mở khóa bộ đề.</li>
             </ul>
             <p>
-              Tiền được hoàn trực tiếp về tài khoản ngân hàng của phụ huynh sau khi đối chiếu mã đơn hàng <code>SCIBEE xxxxxxxx</code>.
+              Tiền được hoàn trực tiếp về tài khoản ngân hàng của phụ huynh sau khi đối chiếu mã đơn hàng <code>ANBEE Science xxxxxxxx</code>.
             </p>
           </section>
 

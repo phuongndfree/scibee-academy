@@ -112,7 +112,7 @@ export function ExamHubsView({
         <div className="flex items-start gap-2 rounded-xl border border-[var(--border)] bg-[var(--bg-soft)] p-3 text-xs text-[var(--muted)]">
           <ShieldCheck size={15} className="mt-0.5 shrink-0 text-[var(--ok)]" />
           <span>
-            Toàn bộ ngân hàng đề luyện và từ điển của SciBee được <strong>biên soạn độc lập</strong> theo khung 5 trụ cột khoa học quốc tế, dùng chung cho nhiều kỳ thi — không sao chép nguyên bản tài liệu có bản quyền của đơn vị thứ ba.
+            Toàn bộ ngân hàng đề luyện và từ điển của ANBEE Science được <strong>biên soạn độc lập</strong> theo khung 5 trụ cột khoa học quốc tế, dùng chung cho nhiều kỳ thi — không sao chép nguyên bản tài liệu có bản quyền của đơn vị thứ ba.
           </span>
         </div>
       </section>

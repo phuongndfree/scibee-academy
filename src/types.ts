@@ -88,6 +88,9 @@ export interface SiteConfig {
     earlyBird: number;
     listPrice: number;
     bundleTwo: number;
+    exam90: number;
+    exam90List: number;
+    pro365: number;
     earlyBirdDeadline: string;
   };
   contact: {
@@ -132,6 +135,7 @@ export interface PreSaleOrder {
   refCode: string;
   amount: number;
   memo: string;
+  packageCode?: string;
   createdAt: string;
   status: 'pending_transfer' | 'notified_paid';
 }

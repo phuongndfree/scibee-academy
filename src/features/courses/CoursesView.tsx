@@ -1,6 +1,8 @@
 import { useState } from 'react';
-import { BookOpen, Lock, PlayCircle } from 'lucide-react';
+import { BookOpen, Lock, PlayCircle, Sparkles } from 'lucide-react';
 import type { Course, CourseContent } from '../../domain/courses/types';
+import { isCourseUnlocked, type UserAccess } from '../../lib/entitlementGate';
+import { FREE_DEFAULT_ACCESS } from '../../lib/pricingCatalogService';
 import sampleCircuitRaw from '../../data/course_circuit_sample.json';
 import bioPhotosynthesisRaw from '../../data/courses/bio_photosynthesis_g45.json';
 import phyLeverRaw from '../../data/courses/phy_lever_g45.json';
@@ -27,7 +29,7 @@ const UPCOMING_COURSES = [
   { title: 'Di truyền & Vi sinh học THCS', strand: 'Sinh học', grades: 'Lớp 6–8', wave: 'Giai đoạn 2 · Mở rộng IMSO' },
 ];
 
-export function CoursesView() {
+export function CoursesView({ access = FREE_DEFAULT_ACCESS, onOpenPricing }: { access?: UserAccess; onOpenPricing?: () => void }) {
   const [selected, setSelected] = useState<Course | null>(null);
 
   if (selected) {
@@ -47,39 +49,62 @@ export function CoursesView() {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {AVAILABLE_COURSES.map((course) => (
-          <article
-            key={course.id}
-            data-course-id={course.id}
-            className="rounded-2xl border-2 border-[var(--primary)] bg-[var(--card)] p-5 space-y-3 shadow-sm flex flex-col justify-between"
-          >
-            <div className="space-y-3">
-              <div className="flex items-center justify-between gap-2">
-                <span className="rounded-full bg-[var(--ok-soft)] px-2.5 py-0.5 text-[11px] font-extrabold text-[var(--ok)]">
-                  MIỄN PHÍ · HỌC NGAY
-                </span>
-                <span className="text-xs font-bold text-[var(--muted)]">{course.strand} · {course.grades}</span>
-              </div>
-              <div>
-                <h2 className="text-lg font-black text-[var(--ink)]">{course.title_vi}</h2>
-                <p className="text-xs text-[var(--muted)]" lang="en">{course.title_en}</p>
-              </div>
-              <p className="text-xs leading-relaxed text-[var(--ink-soft)]">{course.summary}</p>
-              <div className="flex flex-wrap gap-3 text-[11px] font-semibold text-[var(--muted)]">
-                <span className="inline-flex items-center gap-1"><BookOpen size={12} /> {course.terms.length} thuật ngữ</span>
-                <span>{course.questions.length} câu hỏi có bẫy hiểu sai</span>
-                <span>{course.lab === 'none' ? 'Tóm tắt khái niệm' : '1 Lab tương tác'}</span>
-              </div>
-            </div>
-            <button
-              type="button"
-              onClick={() => setSelected(course)}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[var(--primary)] py-2.5 text-sm font-extrabold text-white cursor-pointer hover:opacity-95"
+        {AVAILABLE_COURSES.map((course, idx) => {
+          const unlocked = isCourseUnlocked(idx, access);
+          return (
+            <article
+              key={course.id}
+              data-course-id={course.id}
+              className={`rounded-2xl border-2 ${unlocked ? 'border-[var(--primary)]' : 'border-[var(--border)]'} bg-[var(--card)] p-5 space-y-3 shadow-sm flex flex-col justify-between`}
             >
-              <PlayCircle size={16} /> Vào học miễn phí →
-            </button>
-          </article>
-        ))}
+              <div className="space-y-3">
+                <div className="flex items-center justify-between gap-2">
+                  {idx === 0 ? (
+                    <span className="rounded-full bg-[var(--ok-soft)] px-2.5 py-0.5 text-[11px] font-extrabold text-[var(--ok)]">
+                      MIỄN PHÍ · HỌC NGAY
+                    </span>
+                  ) : unlocked ? (
+                    <span className="rounded-full bg-[var(--ok-soft)] px-2.5 py-0.5 text-[11px] font-extrabold text-[var(--ok)]">
+                      ANBEE PRO · ĐÃ MỞ KHÓA
+                    </span>
+                  ) : (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-indigo-100 dark:bg-indigo-950 px-2.5 py-0.5 text-[11px] font-extrabold text-indigo-700 dark:text-indigo-300">
+                      <Lock size={11} /> ANBEE PRO
+                    </span>
+                  )}
+                  <span className="text-xs font-bold text-[var(--muted)]">{course.strand} · {course.grades}</span>
+                </div>
+                <div>
+                  <h2 className="text-lg font-black text-[var(--ink)]">{course.title_vi}</h2>
+                  <p className="text-xs text-[var(--muted)]" lang="en">{course.title_en}</p>
+                </div>
+                <p className="text-xs leading-relaxed text-[var(--ink-soft)]">{course.summary}</p>
+                <div className="flex flex-wrap gap-3 text-[11px] font-semibold text-[var(--muted)]">
+                  <span className="inline-flex items-center gap-1"><BookOpen size={12} /> {course.terms.length} thuật ngữ</span>
+                  <span>{course.questions.length} câu hỏi có bẫy hiểu sai</span>
+                  <span>{course.lab === 'none' ? 'Tóm tắt khái niệm' : '1 Lab tương tác'}</span>
+                </div>
+              </div>
+              {unlocked ? (
+                <button
+                  type="button"
+                  onClick={() => setSelected(course)}
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[var(--primary)] py-2.5 text-sm font-extrabold text-white cursor-pointer hover:opacity-95"
+                >
+                  <PlayCircle size={16} /> {idx === 0 ? 'Vào học miễn phí →' : 'Vào học ngay →'}
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => onOpenPricing?.()}
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-blue-600 py-2.5 text-sm font-extrabold text-white cursor-pointer hover:opacity-95"
+                >
+                  <Sparkles size={15} /> Mở khóa với ANBEE Pro · 249.000đ/năm
+                </button>
+              )}
+            </article>
+          );
+        })}
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3">

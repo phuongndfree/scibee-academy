@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
 import { Check, Copy, ShieldCheck, X } from 'lucide-react';
 import type { PreSaleOrder, SiteConfig } from '../types';
-import { buildVietQrUrl, DELIVERY_WAVES, formatVnd } from '../config/site';
+import type { PricingSelection } from './pricingTypes';
+
+import { buildVietQrUrl, formatVnd } from '../config/site';
 import { generateOrderCode } from '../domain/webhook';
 import { getRefCodeFromUrl, saveOrder, updateOrderStatus } from '../lib/storage';
 import { ConsentFields } from './ConsentFields';
@@ -9,14 +11,15 @@ import { ConsentFields } from './ConsentFields';
 interface VietQrModalProps {
   open: boolean;
   config: SiteConfig;
+  selection?: PricingSelection;
   onClose: () => void;
   onOpenPrivacy: () => void;
 }
 
-export function VietQrModal({ open, config, onClose, onOpenPrivacy }: VietQrModalProps) {
+export function VietQrModal({ open, config, selection, onClose, onOpenPrivacy }: VietQrModalProps) {
   const [parentName, setParentName] = useState('');
   const [zaloPhone, setZaloPhone] = useState('');
-  const [childGrade, setChildGrade] = useState('Lớp 4–5');
+  const [childGrade, setChildGrade] = useState(selection ? `${selection.gradeLabel} · ${selection.certName}` : 'Lớp 5');
   const [refCode, setRefCode] = useState('');
   const [order, setOrder] = useState<PreSaleOrder | null>(null);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
@@ -32,8 +35,12 @@ export function VietQrModal({ open, config, onClose, onOpenPrivacy }: VietQrModa
       setRefCode(getRefCodeFromUrl());
       setQrFailed(false);
       setSaveError('');
+      setOrder(null);
+      if (selection) {
+        setChildGrade(`${selection.gradeLabel} · ${selection.certName}`);
+      }
     }
-  }, [open]);
+  }, [open, selection]);
 
   if (!open) return null;
 
@@ -48,13 +55,15 @@ export function VietQrModal({ open, config, onClose, onOpenPrivacy }: VietQrModa
     setSaving(true);
     setSaveError('');
     const code = generateOrderCode();
+    const resolvedAmount = selection?.amount ?? config.pricing.pro365 ?? config.pricing.earlyBird;
     const newOrder: PreSaleOrder = {
       orderCode: code,
       parentName: parentName.trim() || 'Phụ huynh',
       zaloPhone: digits,
-      childGrade,
+      childGrade: selection ? `${selection.gradeLabel} · ${selection.certName}` : childGrade,
       refCode: refCode.trim().toUpperCase(),
-      amount: config.pricing.earlyBird,
+      amount: resolvedAmount,
+      packageCode: selection?.packageCode,
       memo: code,
       createdAt: new Date().toISOString(),
       status: 'pending_transfer',
@@ -81,7 +90,9 @@ export function VietQrModal({ open, config, onClose, onOpenPrivacy }: VietQrModa
     setOrder({ ...order, status: 'notified_paid' });
   }
 
-  const amount = config.pricing.earlyBird;
+  const amount = selection?.amount ?? config.pricing.pro365 ?? config.pricing.earlyBird;
+  const days = selection?.days ?? 365;
+  const planTitle = selection?.packageName ?? `ANBEE Pro (${days} ngày)`;
   const qrUrl = order ? buildVietQrUrl(config, order.amount, order.memo) : '';
 
   return (
@@ -98,7 +109,7 @@ export function VietQrModal({ open, config, onClose, onOpenPrivacy }: VietQrModa
               Thanh toán chuyển khoản VietQR · {config.bank.name}
             </span>
             <h3 className="text-lg font-black text-[var(--ink)]">
-              Giữ suất Early-bird {formatVnd(amount)} — Khối 4–5 (VANDA &amp; IKSC)
+              {planTitle} — {formatVnd(amount)} / {days} ngày
             </h3>
           </div>
           <button
@@ -113,23 +124,24 @@ export function VietQrModal({ open, config, onClose, onOpenPrivacy }: VietQrModa
 
         {!order ? (
           <form onSubmit={handleCreateOrder} className="space-y-4">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
-              <div className="rounded-xl border border-[var(--border)] bg-[var(--bg)] p-3 space-y-1">
-                <div className="font-extrabold text-[var(--ink)]">Miễn phí (đang mở)</div>
-                <ul className="space-y-0.5 text-[11px] text-[var(--muted)]">
-                  <li>• 41 bộ đề HKISO, IKSC, IMSO &amp; ASMO mở sẵn (làm ngay)</li>
-                  <li>• 8 khóa học &amp; 8 Lab tương tác đủ 5 trụ cột</li>
-                  <li>• Kho 1.163+ câu hỏi &amp; 650 thuật ngữ song ngữ</li>
-                </ul>
+            <div className="rounded-xl border border-[var(--primary)] bg-[var(--primary-soft)]/50 p-3.5 space-y-1.5 text-xs">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="font-extrabold text-[var(--primary)]">{planTitle}</span>
+                <span className="font-black text-[var(--ink)]">
+                  {formatVnd(amount)} · {days} ngày
+                </span>
               </div>
-              <div className="rounded-xl border border-[var(--primary)] bg-[var(--primary-soft)]/50 p-3 space-y-1">
-                <div className="font-extrabold text-[var(--primary)]">Gói {formatVnd(amount)} · Dùng trọn 365 ngày</div>
-                <ul className="space-y-0.5 text-[11px] text-[var(--ink-soft)]">
-                  <li>• Mở khóa kho luyện sâu chuyên đề VANDA &amp; IKSC 2027</li>
-                  <li>• Lưu hồ sơ nhiều con &amp; lịch sử tiến bộ dài hạn</li>
-                  <li>• Phiếu câu sai in A4 không giới hạn</li>
-                </ul>
-              </div>
+              <ul className="space-y-0.5 text-[11px] text-[var(--ink-soft)]">
+                {selection && (
+                  <li>
+                    • Mở khóa đúng tài nguyên <strong>{selection.certName} · {selection.gradeLabel}</strong> ({selection.openSetsCount} bộ đề · {selection.approvedQsCount} câu hỏi kiểm định)
+                  </li>
+                )}
+                <li>• Chấm bài + giải thích 4 phương án A/B/C/D, phiếu câu sai, in PDF &amp; gửi email kết quả</li>
+                {days >= 365 && (
+                  <li>• Bao gồm toàn bộ Khóa học tương tác, Lab mô phỏng &amp; Từ điển Khoa học Anh–Anh</li>
+                )}
+              </ul>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -156,17 +168,14 @@ export function VietQrModal({ open, config, onClose, onOpenPrivacy }: VietQrModa
                 />
               </label>
               <label className="space-y-1 text-xs font-bold text-[var(--ink)]">
-                Khối lớp của con
-                <select
+                Lớp &amp; Kỳ thi đã chọn
+                <input
+                  type="text"
+                  readOnly={Boolean(selection)}
                   value={childGrade}
                   onChange={(e) => setChildGrade(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg)] px-3 py-2 text-sm font-normal text-[var(--ink)] outline-none focus:border-[var(--primary)]"
-                >
-                  <option value="Lớp 4–5">Lớp 4–5 (VANDA &amp; IKSC — mở 15/02)</option>
-                  <option value="Lớp 4">Lớp 4 (Ôn luyện Khối 4–5)</option>
-                  <option value="Lớp 5">Lớp 5 (Ôn luyện Khối 4–5)</option>
-                  <option value="Lớp 3">Lớp 3 (Ôn sớm Khối 4–5)</option>
-                </select>
+                  className="mt-1 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg)] px-3 py-2 text-sm font-semibold text-[var(--ink)] outline-none"
+                />
               </label>
               <label className="space-y-1 text-xs font-bold text-[var(--ink)]">
                 Mã giới thiệu CTV / Giáo viên (nếu có)
@@ -181,17 +190,11 @@ export function VietQrModal({ open, config, onClose, onOpenPrivacy }: VietQrModa
             </div>
 
             <div className="rounded-xl border border-[var(--border)] bg-[var(--bg)] p-3.5 space-y-1.5 text-xs">
-              <div className="font-extrabold text-[var(--ink)]">Lộ trình mở gói minh bạch (né Tết Đinh Mùi 2027):</div>
-              {DELIVERY_WAVES.map((w) => (
-                <div key={w.wave} className="text-[var(--ink-soft)]">
-                  • <strong>{w.wave} ({w.date}):</strong> {w.detail}
-                </div>
-              ))}
-              <div className="pt-1 text-[var(--ink-soft)]">
-                Thụ hưởng: <strong>{config.bank.accountNameDisplay}</strong> ({config.bank.name} · <strong>{config.bank.accountNumber}</strong>). Sau khi chuyển khoản đúng mã đơn <code>SCIBEE xxxxxxxx</code>, đội ngũ sẽ đối soát và kích hoạt qua Zalo trong <strong>5–15 phút</strong>.
+              <div className="text-[var(--ink-soft)]">
+                Thụ hưởng: <strong>{config.bank.accountNameDisplay}</strong> ({config.bank.name} · <strong>{config.bank.accountNumber}</strong>). Sau khi chuyển khoản đúng nội dung mã đơn, tài khoản sẽ được kích hoạt ngay qua hệ thống đối soát &amp; Zalo hỗ trợ.
               </div>
               <div className="pt-0.5 font-bold text-[var(--ok)] flex items-center gap-1.5">
-                <ShieldCheck size={14} /> Hoàn tiền 100% trong 72h nếu Đợt 1 trễ hẹn 15/02/2027.
+                <ShieldCheck size={14} /> Thanh toán 1 lần bằng VietQR · Không tự động gia hạn · Không phí ẩn.
               </div>
             </div>
 
